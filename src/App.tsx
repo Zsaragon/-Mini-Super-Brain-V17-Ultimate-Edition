@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   Bookmark,
@@ -6,6 +6,7 @@ import {
   Brain,
   Castle,
   ClipboardCheck,
+  Command,
   Compass,
   Download,
   Flame,
@@ -18,12 +19,16 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
+import { CommandPalette } from './components/CommandPalette';
 import { ForgeTowerStudio } from './components/ForgeTowerStudio';
-import { DeepDiveProvider } from './components/DeepDive';
+import { DeepDiveProvider, useDeepDive } from './components/DeepDive';
 import { DrillWorkbench } from './components/InteractiveDrills';
 import { ManualReader } from './components/ManualReader';
 import { PatternAndKnowledgeStudio } from './components/PalaceAndPatternStudio';
+import { QuickLogDrawer } from './components/QuickLogDrawer';
 import { ScorecardAndGates } from './components/ScorecardAndGates';
+import { ToastProvider, useToast } from './components/ToastProvider';
+import { useAndroidBackButton } from './hooks/useAndroidBackButton';
 import { EXIT_GATES, MANUAL_CHAPTERS, PHASES } from './data/manualData';
 import {
   DIAGNOSTIC_MATRIX,
@@ -42,10 +47,30 @@ interface SearchHit {
 }
 
 export function App() {
+  return (
+    <ToastProvider>
+      <AppRoot />
+    </ToastProvider>
+  );
+}
+
+function AppRoot() {
+  const store = useCosStore();
+  const { lens, deepDiveMode } = store.state.profile;
+
+  return (
+    <DeepDiveProvider deepDiveMode={deepDiveMode} lens={lens}>
+      <AppShell store={store} />
+    </DeepDiveProvider>
+  );
+}
+
+function AppShell({ store }: { store: ReturnType<typeof useCosStore> }) {
   const {
     state,
     activePhase,
     pacingDirective,
+    streakMetrics,
     setLens,
     setModality,
     setActivePhase,
@@ -53,41 +78,127 @@ export function App() {
     toggleExplorerMode,
     toggleSound,
     toggleDeepDiveMode,
+    setLastWorkspaceTab,
+    setLastChapterId,
+    setChapterScrollPosition,
+    updateReaderPrefs,
     toggleBookmark,
     toggleGate,
     addDailyLog,
     deleteDailyLog,
+    restoreDailyLog,
     addBossTest,
     addDrillRun,
     updatePalaceSpot,
     updatePalaceMeta,
     upsertForgeRun,
     deleteForgeRun,
+    restoreForgeRun,
     addQuickDecision,
     addPattern,
     deletePattern,
+    restorePattern,
     addBlindspotAudit,
     addFieldNote,
     deleteFieldNote,
+    restoreFieldNote,
     addKnowledgeNode,
     deleteKnowledgeNode,
+    restoreKnowledgeNode,
     addMentalModel,
     deleteMentalModel,
+    restoreMentalModel,
     addStudySession,
     exportBackupJson,
+    copyBackupToClipboard,
     importBackupJson,
     resetAllData,
     getPhaseGateProgress,
-  } = useCosStore();
+  } = store;
 
-  const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>('manual');
-  const [chapterId, setChapterId] = useState<ManualChapterId>('overview');
+  const { showToast } = useToast();
+  const deepDive = useDeepDive();
+
+  const [workspaceTab, setWorkspaceTabState] = useState<WorkspaceTab>(
+    () => state.profile.lastWorkspaceTab || 'manual'
+  );
+  const [chapterId, setChapterIdState] = useState<ManualChapterId>(
+    () => state.profile.lastChapterId || 'overview'
+  );
   const [tocOpenDesktop, setTocOpenDesktop] = useState(true);
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
   const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [quickLogOpen, setQuickLogOpen] = useState(false);
   const [globalQuery, setGlobalQuery] = useState('');
 
   const { lens, modality, soundEnabled, deepDiveMode, currentMonth, bookmarks } = state.profile;
+  const restoredInitialScrollRef = useRef(false);
+  const prevWorkspaceTabRef = useRef<WorkspaceTab>(workspaceTab);
+  const lastBackPressRef = useRef(0);
+
+  const setWorkspaceTab = useCallback(
+    (tab: WorkspaceTab) => {
+      setWorkspaceTabState(tab);
+      setLastWorkspaceTab(tab);
+    },
+    [setLastWorkspaceTab]
+  );
+
+  // Restore saved chapter scroll position on initial launch or when returning to Manual tab
+  useEffect(() => {
+    const returningToManual =
+      workspaceTab === 'manual' && prevWorkspaceTabRef.current !== 'manual';
+    prevWorkspaceTabRef.current = workspaceTab;
+
+    if (!restoredInitialScrollRef.current) {
+      restoredInitialScrollRef.current = true;
+      if (workspaceTab !== 'manual') return;
+      const savedY = state.profile.chapterScrollPositions?.[chapterId] ?? 0;
+      if (savedY > 0) {
+        window.requestAnimationFrame(() => {
+          window.scrollTo({ top: savedY, behavior: 'auto' });
+        });
+      }
+      return;
+    }
+
+    if (returningToManual) {
+      const savedY = state.profile.chapterScrollPositions?.[chapterId] ?? 0;
+      window.requestAnimationFrame(() => {
+        window.scrollTo({ top: savedY, behavior: 'auto' });
+      });
+    }
+  }, [chapterId, state.profile.chapterScrollPositions, workspaceTab]);
+
+  // Persist manual reading scroll position (debounced)
+  useEffect(() => {
+    if (workspaceTab !== 'manual') return;
+    let timer: number | null = null;
+    const onScroll = () => {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        setChapterScrollPosition(chapterId, window.scrollY || 0);
+      }, 250);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (timer !== null) window.clearTimeout(timer);
+    };
+  }, [chapterId, setChapterScrollPosition, workspaceTab]);
+
+  // Global Cmd+K / Ctrl+K shortcut for Command Palette
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandPaletteOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const searchHits = useMemo<SearchHit[]>(() => {
     const q = globalQuery.trim().toLowerCase();
@@ -169,13 +280,213 @@ export function App() {
     return hits.slice(0, 10);
   }, [globalQuery]);
 
-  const handleJumpChapter = (id: ManualChapterId) => {
-    setChapterId(id);
-    setWorkspaceTab('manual');
-    setGlobalQuery('');
-    setMobileTocOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const handleJumpChapter = useCallback(
+    (id: ManualChapterId) => {
+      setChapterIdState(id);
+      setLastChapterId(id);
+      setWorkspaceTab('manual');
+      setGlobalQuery('');
+      setMobileTocOpen(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [setLastChapterId, setWorkspaceTab]
+  );
+
+  // Android hardware back-button priority stack
+  useAndroidBackButton(() => {
+    if (commandPaletteOpen) {
+      setCommandPaletteOpen(false);
+      return true;
+    }
+    if (quickLogOpen) {
+      setQuickLogOpen(false);
+      return true;
+    }
+    if (mobileTocOpen) {
+      setMobileTocOpen(false);
+      return true;
+    }
+    if (mobileControlsOpen) {
+      setMobileControlsOpen(false);
+      return true;
+    }
+    if (deepDive?.activeId) {
+      deepDive.close();
+      return true;
+    }
+    if (workspaceTab !== 'manual') {
+      setWorkspaceTab('manual');
+      return true;
+    }
+    if (chapterId !== 'overview') {
+      handleJumpChapter('overview');
+      return true;
+    }
+    const now = Date.now();
+    if (now - lastBackPressRef.current < 2000) {
+      return false;
+    }
+    lastBackPressRef.current = now;
+    showToast({ tone: 'info', title: 'Press back again to exit', durationMs: 2000 });
+    return true;
+  });
+
+  // Toast + Undo wrappers
+  const handleAddDailyLogWithToast = useCallback(
+    (entry: Parameters<typeof addDailyLog>[0]) => {
+      addDailyLog(entry);
+      showToast({
+        tone: 'success',
+        title:
+          entry.symbol === 'full'
+            ? '⭐ Full session logged'
+            : entry.symbol === 'mini'
+            ? '🔸 Mini session logged'
+            : '⭕ Rest day logged',
+        detail: `${entry.date}${entry.durationMinutes > 0 ? ` · ${entry.durationMinutes}m` : ''}`,
+      });
+    },
+    [addDailyLog, showToast]
+  );
+
+  const handleDeleteDailyLogWithUndo = useCallback(
+    (id: string) => {
+      const removed = deleteDailyLog(id);
+      if (!removed) return;
+      showToast({
+        tone: 'info',
+        title: 'Daily log deleted',
+        detail: `${removed.date} (${removed.symbol})`,
+        actionLabel: 'Undo',
+        onAction: () => restoreDailyLog(removed),
+      });
+    },
+    [deleteDailyLog, restoreDailyLog, showToast]
+  );
+
+  const handleDeleteFieldNoteWithUndo = useCallback(
+    (id: string) => {
+      const removed = deleteFieldNote(id);
+      if (!removed) return;
+      showToast({
+        tone: 'info',
+        title: 'Field note deleted',
+        detail: removed.sectionTitle,
+        actionLabel: 'Undo',
+        onAction: () => restoreFieldNote(removed),
+      });
+    },
+    [deleteFieldNote, restoreFieldNote, showToast]
+  );
+
+  const handleDeleteForgeRunWithUndo = useCallback(
+    (id: string) => {
+      const removed = deleteForgeRun(id);
+      if (!removed) return;
+      showToast({
+        tone: 'info',
+        title: 'Forge Tower run deleted',
+        detail: removed.title,
+        actionLabel: 'Undo',
+        onAction: () => restoreForgeRun(removed),
+      });
+    },
+    [deleteForgeRun, restoreForgeRun, showToast]
+  );
+
+  const handleDeletePatternWithUndo = useCallback(
+    (id: string) => {
+      const removed = deletePattern(id);
+      if (!removed) return;
+      showToast({
+        tone: 'info',
+        title: 'Pattern removed',
+        detail: removed.title,
+        actionLabel: 'Undo',
+        onAction: () => restorePattern(removed),
+      });
+    },
+    [deletePattern, restorePattern, showToast]
+  );
+
+  const handleDeleteKnowledgeNodeWithUndo = useCallback(
+    (id: string) => {
+      const removed = deleteKnowledgeNode(id);
+      if (!removed) return;
+      showToast({
+        tone: 'info',
+        title: 'Knowledge node removed',
+        detail: removed.label,
+        actionLabel: 'Undo',
+        onAction: () => restoreKnowledgeNode(removed),
+      });
+    },
+    [deleteKnowledgeNode, restoreKnowledgeNode, showToast]
+  );
+
+  const handleDeleteMentalModelWithUndo = useCallback(
+    (id: string) => {
+      const removed = deleteMentalModel(id);
+      if (!removed) return;
+      showToast({
+        tone: 'info',
+        title: 'Mental model removed',
+        detail: removed.title,
+        actionLabel: 'Undo',
+        onAction: () => restoreMentalModel(removed),
+      });
+    },
+    [deleteMentalModel, restoreMentalModel, showToast]
+  );
+
+  const handleToggleBookmarkWithToast = useCallback(
+    (id: string) => {
+      const wasBookmarked = bookmarks.includes(id);
+      toggleBookmark(id);
+      const title = MANUAL_CHAPTERS.find((c) => c.id === id)?.title || 'Chapter';
+      showToast({
+        tone: 'success',
+        title: wasBookmarked ? 'Bookmark removed' : 'Chapter bookmarked',
+        detail: title,
+        durationMs: 2200,
+      });
+    },
+    [bookmarks, showToast, toggleBookmark]
+  );
+
+  const handleToggleGateWithToast = useCallback(
+    (gateId: string) => {
+      const wasVerified = Boolean(state.verifiedGates[gateId]);
+      toggleGate(gateId);
+      const gate = EXIT_GATES.find((g) => g.id === gateId);
+      showToast({
+        tone: wasVerified ? 'info' : 'success',
+        title: wasVerified ? 'Exit Gate unmarked' : 'Exit Gate verified GREEN',
+        detail: gate?.title,
+        durationMs: 2400,
+      });
+    },
+    [showToast, state.verifiedGates, toggleGate]
+  );
+
+  const handleExportBackupWithToast = useCallback(() => {
+    exportBackupJson();
+    showToast({
+      tone: 'success',
+      title: 'JSON backup downloaded',
+      detail: 'Store safely for device transfer or recovery.',
+    });
+  }, [exportBackupJson, showToast]);
+
+  const handleCopyBackupWithToast = useCallback(async () => {
+    const res = await copyBackupToClipboard();
+    showToast({
+      tone: res.ok ? 'success' : 'warning',
+      title: res.ok ? 'Backup JSON copied' : 'Copy unavailable',
+      detail: res.message,
+    });
+    return res;
+  }, [copyBackupToClipboard, showToast]);
 
   const totalGatesDone = Object.keys(state.verifiedGates).length;
 
@@ -345,7 +656,6 @@ export function App() {
   );
 
   return (
-    <DeepDiveProvider deepDiveMode={deepDiveMode} lens={lens}>
     <div className="min-h-screen bg-[#0B111E] text-[#F1F5F9] flex flex-col">
       {/* ==================================================================== */}
       {/* STRICT 3-ZONE TOP HEADER                                             */}
@@ -392,7 +702,7 @@ export function App() {
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={exportBackupJson}
+              onClick={handleExportBackupWithToast}
               className="inline-flex items-center gap-1.5 rounded-md bg-sky-500 px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-sky-400 whitespace-nowrap shrink-0"
             >
               <Download className="h-3.5 w-3.5" />
@@ -470,6 +780,35 @@ export function App() {
                 </div>
               )}
             </div>
+
+            {/* Command Palette Quick Trigger (Cmd/Ctrl+K) */}
+            <button
+              type="button"
+              onClick={() => setCommandPaletteOpen(true)}
+              title="Open Command Palette (Cmd/Ctrl + K)"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:border-sky-400 hover:text-sky-200 whitespace-nowrap shrink-0 transition-colors"
+            >
+              <Command className="h-3.5 w-3.5 text-sky-400" />
+              <span className="hidden sm:inline font-mono-tabular">⌘K</span>
+            </button>
+
+            {/* Quick-Log & Streak Drawer Trigger */}
+            <button
+              type="button"
+              onClick={() => setQuickLogOpen(true)}
+              title="Open Daily Quick-Log & Streak"
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                streakMetrics.todayLogged
+                  ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-200 hover:border-emerald-400'
+                  : 'border-amber-500/45 bg-amber-500/15 text-amber-200 hover:border-amber-400'
+              }`}
+            >
+              <Flame className="h-3.5 w-3.5 shrink-0" />
+              <span className="font-mono-tabular">{streakMetrics.currentStreak}d</span>
+              <span className="hidden sm:inline">
+                · {streakMetrics.todayLogged ? 'Logged' : 'Log Today'}
+              </span>
+            </button>
 
             {/* Mobile Controls Expander Button */}
             <button
@@ -652,19 +991,20 @@ export function App() {
               state={state}
               onSelectChapter={handleJumpChapter}
               onNavigateWorkspace={(tab) => setWorkspaceTab(tab)}
-              onToggleBookmark={toggleBookmark}
-              onToggleGate={toggleGate}
-              onAddDailyLog={addDailyLog}
+              onToggleBookmark={handleToggleBookmarkWithToast}
+              onToggleGate={handleToggleGateWithToast}
+              onAddDailyLog={handleAddDailyLogWithToast}
               onLogDrill={addDrillRun}
               onSaveQuickDecision={addQuickDecision}
               onSaveStudySession={addStudySession}
               onUpdateSpot={updatePalaceSpot}
               onUpdatePalaceMeta={updatePalaceMeta}
               onUpsertForgeRun={upsertForgeRun}
-              onDeleteForgeRun={deleteForgeRun}
+              onDeleteForgeRun={handleDeleteForgeRunWithUndo}
               onAddFieldNote={addFieldNote}
-              onDeleteFieldNote={deleteFieldNote}
+              onDeleteFieldNote={handleDeleteFieldNoteWithUndo}
               onSetActivePhase={setActivePhase}
+              onUpdateReaderPrefs={updateReaderPrefs}
             />
           )}
 
@@ -684,7 +1024,7 @@ export function App() {
               lens={lens}
               runs={state.forgeRuns}
               onUpsertRun={upsertForgeRun}
-              onDeleteRun={deleteForgeRun}
+              onDeleteRun={handleDeleteForgeRunWithUndo}
             />
           )}
 
@@ -698,12 +1038,12 @@ export function App() {
               onUpdateSpot={updatePalaceSpot}
               onUpdatePalaceMeta={updatePalaceMeta}
               onAddPattern={addPattern}
-              onDeletePattern={deletePattern}
+              onDeletePattern={handleDeletePatternWithUndo}
               onAddAudit={addBlindspotAudit}
               onAddKnowledgeNode={addKnowledgeNode}
-              onDeleteKnowledgeNode={deleteKnowledgeNode}
+              onDeleteKnowledgeNode={handleDeleteKnowledgeNodeWithUndo}
               onAddMentalModel={addMentalModel}
-              onDeleteMentalModel={deleteMentalModel}
+              onDeleteMentalModel={handleDeleteMentalModelWithUndo}
             />
           )}
 
@@ -712,15 +1052,16 @@ export function App() {
               state={state}
               pacingDirective={pacingDirective}
               lens={lens}
-              onAddDailyLog={addDailyLog}
-              onDeleteDailyLog={deleteDailyLog}
+              onAddDailyLog={handleAddDailyLogWithToast}
+              onDeleteDailyLog={handleDeleteDailyLogWithUndo}
               onAddBossTest={addBossTest}
-              onToggleGate={toggleGate}
+              onToggleGate={handleToggleGateWithToast}
               onToggleExplorerMode={toggleExplorerMode}
               onSetActivePhase={setActivePhase}
               onSetModality={setModality}
-              onDeleteFieldNote={deleteFieldNote}
-              onExportBackup={exportBackupJson}
+              onDeleteFieldNote={handleDeleteFieldNoteWithUndo}
+              onExportBackup={handleExportBackupWithToast}
+              onCopyBackup={handleCopyBackupWithToast}
               onImportBackup={importBackupJson}
               onResetAll={resetAllData}
               defaultTab={workspaceTab === 'logbook' ? 'logbook' : 'scorecard'}
@@ -763,8 +1104,39 @@ export function App() {
           })}
         </div>
       </nav>
+
+      <CommandPalette
+        open={commandPaletteOpen}
+        onClose={() => setCommandPaletteOpen(false)}
+        lens={lens}
+        modality={modality}
+        soundEnabled={soundEnabled}
+        deepDiveMode={deepDiveMode}
+        bookmarks={bookmarks}
+        onJumpChapter={handleJumpChapter}
+        onNavigateWorkspace={setWorkspaceTab}
+        onOpenQuickLog={() => setQuickLogOpen(true)}
+        onToggleLens={() => setLens(lens === 'crew' ? 'neuro' : 'crew')}
+        onToggleModality={() => setModality(modality === 'embodied' ? 'silent' : 'embodied')}
+        onToggleDeepDive={toggleDeepDiveMode}
+        onToggleSound={toggleSound}
+        onCopyBackup={() => {
+          void handleCopyBackupWithToast();
+        }}
+        onExportBackup={handleExportBackupWithToast}
+      />
+
+      <QuickLogDrawer
+        open={quickLogOpen}
+        onClose={() => setQuickLogOpen(false)}
+        activePhaseId={activePhase.id}
+        modality={modality}
+        dailyLogs={state.dailyLogs}
+        streakMetrics={streakMetrics}
+        onAddDailyLog={handleAddDailyLogWithToast}
+        onDeleteDailyLog={handleDeleteDailyLogWithUndo}
+      />
     </div>
-    </DeepDiveProvider>
   );
 }
 

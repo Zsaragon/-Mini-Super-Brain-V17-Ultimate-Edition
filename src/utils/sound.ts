@@ -44,3 +44,14 @@ export function speakLetter(letter: string): void {
     playTone(520, 80, 0.06);
   }
 }
+
+export function triggerHapticTap(ms = 12): void {
+  if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+    try {
+      navigator.vibrate(ms);
+    } catch {
+      // Ignore unsupported environments
+    }
+  }
+}
+

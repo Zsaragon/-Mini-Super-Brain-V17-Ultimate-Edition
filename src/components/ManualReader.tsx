@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUp,
   Bookmark,
   BookmarkCheck,
   CheckCircle2,
@@ -13,6 +14,7 @@ import {
   Search,
   Sparkles,
   Trash2,
+  Type,
 } from 'lucide-react';
 import {
   BRAIN_CREW_MEMBERS,
@@ -69,6 +71,7 @@ import type {
   ManualChapterId,
   PalaceSpot,
   PhaseOverviewData,
+  ReaderPrefs,
   StudySessionEntry,
   WorkspaceTab,
 } from '../types/cos';
@@ -125,6 +128,7 @@ interface ManualReaderProps {
   onAddFieldNote: (chapterId: ManualChapterId, sectionTitle: string, content: string) => void;
   onDeleteFieldNote: (id: string) => void;
   onSetActivePhase: (phaseId: string) => void;
+  onUpdateReaderPrefs?: (patch: Partial<ReaderPrefs>) => void;
 }
 
 const SectionHeading: React.FC<{ kicker?: string; title: string; subtitle?: string }> = ({
@@ -422,8 +426,35 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
   onAddFieldNote,
   onDeleteFieldNote,
   onSetActivePhase,
+  onUpdateReaderPrefs,
 }) => {
   const { lens, modality, soundEnabled } = state.profile;
+  const readerPrefs: ReaderPrefs = state.profile.readerPrefs || {
+    fontSize: 'base',
+    lineSpacing: 'relaxed',
+    measure: 'focused',
+  };
+  const [typographyOpen, setTypographyOpen] = useState(false);
+  const [scrollPct, setScrollPct] = useState(0);
+  const [showBackTop, setShowBackTop] = useState(false);
+
+  useEffect(() => {
+    const updateProgress = () => {
+      const doc = document.documentElement;
+      const scrollTop = window.scrollY || doc.scrollTop || 0;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      setScrollPct(Math.min(100, Math.max(0, Math.round((scrollTop / maxScroll) * 100))));
+      setShowBackTop(scrollTop > 520);
+    };
+    updateProgress();
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateProgress);
+      window.removeEventListener('resize', updateProgress);
+    };
+  }, [chapterId]);
+
   const chapterIndex = MANUAL_CHAPTERS.findIndex((c) => c.id === chapterId);
   const currentMeta = MANUAL_CHAPTERS[chapterIndex] || MANUAL_CHAPTERS[0];
   const prevChapter = chapterIndex > 0 ? MANUAL_CHAPTERS[chapterIndex - 1] : null;
@@ -508,7 +539,25 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
   const chapterPalette = DOMAIN_PALETTES[chapterVisual.color];
 
   return (
-    <article key={chapterId} className="space-y-8 animate-cockpit-enter">
+    <article
+      key={chapterId}
+      data-font-size={readerPrefs.fontSize}
+      data-line-spacing={readerPrefs.lineSpacing}
+      className={`reader-prose space-y-8 animate-cockpit-enter ${
+        readerPrefs.measure === 'focused' ? 'max-w-4xl mx-auto' : ''
+      }`}
+    >
+      {/* Fixed thin scroll progress line */}
+      <div
+        aria-hidden="true"
+        className="fixed top-0 left-0 right-0 z-50 h-0.5 bg-transparent pointer-events-none"
+      >
+        <div
+          className={`h-full ${chapterPalette.barFill} transition-[width] duration-150`}
+          style={{ width: `${scrollPct}%` }}
+        />
+      </div>
+
       {/* Chapter Ribbon Header */}
       <div className={`rounded-lg border ${chapterPalette.border} bg-[#121A2B] px-5 py-4 space-y-3`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -525,6 +574,8 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
               <span className="text-slate-400">
                 Section {chapterIndex + 1} of {MANUAL_CHAPTERS.length}
               </span>
+              <span className="text-slate-600">·</span>
+              <span className="font-mono-tabular text-slate-400">{scrollPct}% read</span>
             </div>
             <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-slate-100 mt-1 flex items-center gap-2.5">
               <span aria-hidden="true">{chapterVisual.emoji}</span>
@@ -533,19 +584,117 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             <p className="text-sm text-slate-400 mt-0.5">{currentMeta.subtitle}</p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onToggleBookmark(chapterId)}
-            className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-              isBookmarked
-                ? 'border-amber-400/50 bg-amber-500/15 text-amber-300'
-                : 'border-slate-700 bg-[#0B111E] text-slate-300 hover:border-slate-500'
-            }`}
-          >
-            {isBookmarked ? <BookmarkCheck className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
-            {isBookmarked ? '🔖 Bookmarked' : 'Bookmark Chapter'}
-          </button>
+          <div className="flex items-center gap-2">
+            {onUpdateReaderPrefs && (
+              <button
+                type="button"
+                onClick={() => setTypographyOpen((o) => !o)}
+                aria-expanded={typographyOpen}
+                title="Adjust reading font size, spacing, and width"
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+                  typographyOpen
+                    ? 'border-sky-400/70 bg-sky-500/15 text-sky-200'
+                    : 'border-slate-700 bg-[#0B111E] text-slate-300 hover:border-slate-500'
+                }`}
+              >
+                <Type className="h-3.5 w-3.5" />
+                <span>Aa</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => onToggleBookmark(chapterId)}
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+                isBookmarked
+                  ? 'border-amber-400/50 bg-amber-500/15 text-amber-300'
+                  : 'border-slate-700 bg-[#0B111E] text-slate-300 hover:border-slate-500'
+              }`}
+            >
+              {isBookmarked ? <BookmarkCheck className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
+              {isBookmarked ? '🔖 Bookmarked' : 'Bookmark Chapter'}
+            </button>
+          </div>
         </div>
+
+        {/* Inline Reader Comfort Controls */}
+        {typographyOpen && onUpdateReaderPrefs && (
+          <div className="rounded-md border border-slate-700/80 bg-[#0B111E] p-3 text-xs space-y-2.5 animate-panel-reveal">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-slate-400 mr-1">Text Size:</span>
+                {(
+                  [
+                    { id: 'sm', label: 'Compact' },
+                    { id: 'base', label: 'Standard' },
+                    { id: 'lg', label: 'Large' },
+                    { id: 'xl', label: 'XL' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => onUpdateReaderPrefs({ fontSize: opt.id })}
+                    className={`min-h-[32px] rounded px-2.5 py-1 font-medium transition-colors ${
+                      readerPrefs.fontSize === opt.id
+                        ? 'bg-sky-500/20 text-sky-300 border border-sky-400/50'
+                        : 'text-slate-400 hover:text-slate-200 border border-slate-800'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-slate-400 mr-1">Spacing:</span>
+                {(
+                  [
+                    { id: 'snug', label: 'Snug' },
+                    { id: 'relaxed', label: 'Comfort' },
+                    { id: 'loose', label: 'Airy' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => onUpdateReaderPrefs({ lineSpacing: opt.id })}
+                    className={`min-h-[32px] rounded px-2.5 py-1 font-medium transition-colors ${
+                      readerPrefs.lineSpacing === opt.id
+                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/50'
+                        : 'text-slate-400 hover:text-slate-200 border border-slate-800'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-slate-400 mr-1">Width:</span>
+                {(
+                  [
+                    { id: 'focused', label: 'Focused' },
+                    { id: 'wide', label: 'Wide' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => onUpdateReaderPrefs({ measure: opt.id })}
+                    className={`min-h-[32px] rounded px-2.5 py-1 font-medium transition-colors ${
+                      readerPrefs.measure === opt.id
+                        ? 'bg-amber-500/20 text-amber-300 border border-amber-400/50'
+                        : 'text-slate-400 hover:text-slate-200 border border-slate-800'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Plain-English TL;DR Strip */}
         <div className={`rounded-md border px-3.5 py-2.5 text-xs leading-relaxed ${chapterPalette.border} ${chapterPalette.surface}`}>
@@ -2469,6 +2618,17 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
           </button>
         )}
       </footer>
+
+      {showBackTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Scroll back to top"
+          className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-700 bg-[#121A2B]/95 text-slate-200 shadow-lg backdrop-blur hover:border-sky-400 hover:text-sky-300 transition-colors animate-panel-reveal"
+        >
+          <ArrowUp className="h-4 w-4" />
+        </button>
+      )}
     </article>
   );
 };

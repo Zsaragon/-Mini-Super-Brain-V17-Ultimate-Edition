@@ -31,6 +31,7 @@ import type {
   TrainingModality,
 } from '../types/cos';
 import { playTone, speakLetter } from '../utils/sound';
+import { useWakeLock, useWakeLockStatus } from '../hooks/useWakeLock';
 import {
   MockScheduleAndSequenceTrainer,
   PhaseRitualAndSupportRunner,
@@ -73,6 +74,7 @@ export const SpeedThinkingTrainer: React.FC<DrillBaseProps> = ({
   const [beatCount, setBeatCount] = useState(0);
   const [accuracy, setAccuracy] = useState(95);
   const [savedNotice, setSavedNotice] = useState(false);
+  useWakeLock(running);
 
   const startRef = useRef<number | null>(null);
 
@@ -842,6 +844,7 @@ export const DualNBackTrainer: React.FC<DrillBaseProps> = ({
   const [respondedAudio, setRespondedAudio] = useState(false);
   const [stats, setStats] = useState({ hits: 0, totalTargets: 0, falseAlarms: 0 });
   const [finished, setFinished] = useState(false);
+  useWakeLock(running);
 
   const totalTrials = 16;
 
@@ -1056,6 +1059,7 @@ export const ReverseInhibitionTrainer: React.FC<DrillBaseProps> = ({ modality, o
   const [elapsedMs, setElapsedMs] = useState(0);
   const [errors, setErrors] = useState(0);
   const [logged, setLogged] = useState(false);
+  useWakeLock(running);
   const startRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -1192,6 +1196,7 @@ export const VisualizationTimer: React.FC<DrillBaseProps> = ({
   const [heatBefore, setHeatBefore] = useState(7);
   const [heatAfter, setHeatAfter] = useState(4);
   const [logged, setLogged] = useState(false);
+  useWakeLock(running);
 
   const closetSteps = [
     '1. Isolate: Visualize a heavy, lead-lined iron closet door.',
@@ -1631,6 +1636,7 @@ export const CategoryFluencyTrainer: React.FC<DrillBaseProps> = ({ modality, onL
   const [items, setItems] = useState<string[]>([]);
   const [errorMsg, setErrorMsg] = useState('');
   const [logged, setLogged] = useState(false);
+  useWakeLock(running);
 
   useEffect(() => {
     if (!running) return;
@@ -1833,6 +1839,7 @@ export const DecisionChainAndGlyphRunner: React.FC<{
   const [rolledOption, setRolledOption] = useState<string | null>(null);
   const [oracleTimer, setOracleTimer] = useState(60);
   const [oracleRunning, setOracleRunning] = useState(false);
+  useWakeLock(running || oracleRunning);
 
   const steps = mode === 'chain' ? CHAIN_STEPS : GLYPH_STEPS;
 
@@ -2106,6 +2113,7 @@ export const FocusBlockTimer: React.FC<DrillBaseProps> = ({ modality, soundEnabl
   const [elapsedSec, setElapsedSec] = useState(0);
   const [drifts, setDrifts] = useState<number[]>([]);
   const [logged, setLogged] = useState(false);
+  useWakeLock(running);
 
   useEffect(() => {
     if (!running) return;
@@ -2342,23 +2350,31 @@ export const DrillWorkbench: React.FC<{
   const activeDomainVisual = DRILL_DOMAIN_VISUALS[activeDomain.id] || DRILL_DOMAIN_VISUALS.core;
   const activeDomainPalette = DOMAIN_PALETTES[activeDomainVisual.color];
   const visibleTabs = tabs.filter((t) => activeDomain.drillIds.includes(t.id));
+  const { held: wakeHeld, activeCount: wakeCount } = useWakeLockStatus();
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-xs font-medium text-emerald-400">
-          ⚡ Live H-Lab &amp; Core Skill Bench · 24 Interactive Drills
-        </p>
-        <h2 className="mt-1 text-2xl font-semibold text-slate-50">
-          Interactive Training Simulators &amp; Timers
-        </h2>
-        <p className="mt-1 text-sm text-slate-400">
-          Every drill automatically adapts cues to your active{' '}
-          <span className="text-slate-200 font-medium">
-            {modality === 'embodied' ? '🗣️ Embodied (Voice/Tap/Breath)' : '🤫 Silent (Inner Voice/Color)'}
-          </span>{' '}
-          modality and records results straight into your Cognitive Logbook.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-xs font-medium text-emerald-400">
+            ⚡ Live H-Lab &amp; Core Skill Bench · 24 Interactive Drills
+          </p>
+          <h2 className="mt-1 text-2xl font-semibold text-slate-50">
+            Interactive Training Simulators &amp; Timers
+          </h2>
+          <p className="mt-1 text-sm text-slate-400">
+            Every drill automatically adapts cues to your active{' '}
+            <span className="text-slate-200 font-medium">
+              {modality === 'embodied' ? '🗣️ Embodied (Voice/Tap/Breath)' : '🤫 Silent (Inner Voice/Color)'}
+            </span>{' '}
+            modality and records results straight into your Cognitive Logbook.
+          </p>
+        </div>
+        {wakeCount > 0 && (
+          <div className="text-xs font-medium text-emerald-300 font-mono-tabular">
+            {wakeHeld ? 'Screen Awake Active' : 'Timer Running'}
+          </div>
+        )}
       </div>
 
       <div className={`space-y-2.5 rounded-lg bg-[#121A2B] p-3.5 border ${activeDomainPalette.border}`}>

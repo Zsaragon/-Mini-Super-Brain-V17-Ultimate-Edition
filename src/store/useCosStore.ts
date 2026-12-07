@@ -15,12 +15,20 @@ import type {
   MentalModelEntry,
   PalaceSpot,
   PatternEntry,
+  ReaderPrefs,
   StudySessionEntry,
   TrainingModality,
   ViewLens,
+  WorkspaceTab,
 } from '../types/cos';
 
 const STORAGE_KEY = 'msb_v17_cos_state_v1';
+
+const DEFAULT_READER_PREFS: ReaderPrefs = {
+  fontSize: 'base',
+  lineSpacing: 'relaxed',
+  measure: 'focused',
+};
 
 const DEFAULT_STATE: CosUserState = {
   version: 1,
@@ -33,6 +41,10 @@ const DEFAULT_STATE: CosUserState = {
     soundEnabled: true,
     deepDiveMode: true,
     bookmarks: ['overview', 'part-1b-phase-1', 'part-7-forge-tower'],
+    lastWorkspaceTab: 'manual',
+    lastChapterId: 'overview',
+    chapterScrollPositions: {},
+    readerPrefs: DEFAULT_READER_PREFS,
   },
   verifiedGates: {},
   dailyLogs: [],
@@ -106,6 +118,13 @@ function loadInitialState(): CosUserState {
         ...DEFAULT_STATE.profile,
         ...(parsed.profile || {}),
         deepDiveMode: parsed.profile?.deepDiveMode ?? true,
+        lastWorkspaceTab: parsed.profile?.lastWorkspaceTab ?? 'manual',
+        lastChapterId: parsed.profile?.lastChapterId ?? 'overview',
+        chapterScrollPositions: parsed.profile?.chapterScrollPositions ?? {},
+        readerPrefs: {
+          ...DEFAULT_READER_PREFS,
+          ...(parsed.profile?.readerPrefs || {}),
+        },
       },
       palaces: parsed.palaces && parsed.palaces.length > 0 ? parsed.palaces : DEFAULT_PALACES,
       patterns: parsed.patterns && parsed.patterns.length > 0 ? parsed.patterns : SEED_PATTERNS,
@@ -196,6 +215,51 @@ export function useCosStore() {
 
   const pacingDirective = useMemo(() => evaluatePacingDirective(state.bossTests), [state.bossTests]);
 
+  const streakMetrics = useMemo(() => {
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const byDate = new Map<string, DailyLogEntry>();
+    state.dailyLogs.forEach((entry) => {
+      if (!byDate.has(entry.date)) {
+        byDate.set(entry.date, entry);
+      }
+    });
+
+    const todayEntry = byDate.get(todayIso) || null;
+
+    // Calculate consecutive logged days ending today (or yesterday if today not logged yet)
+    let currentStreak = 0;
+    const cursor = new Date();
+    if (!todayEntry) {
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    for (let i = 0; i < 365; i += 1) {
+      const iso = cursor.toISOString().slice(0, 10);
+      if (byDate.has(iso)) {
+        currentStreak += 1;
+        cursor.setDate(cursor.getDate() - 1);
+      } else {
+        break;
+      }
+    }
+
+    const cutoff7 = new Date();
+    cutoff7.setDate(cutoff7.getDate() - 6);
+    const cutoff7Iso = cutoff7.toISOString().slice(0, 10);
+    const trainingDaysLast7 = new Set(
+      state.dailyLogs
+        .filter((d) => d.date >= cutoff7Iso && (d.symbol === 'full' || d.symbol === 'mini'))
+        .map((d) => d.date)
+    ).size;
+
+    return {
+      todayIso,
+      todayLogged: Boolean(todayEntry),
+      todaySymbol: todayEntry?.symbol ?? null,
+      currentStreak,
+      trainingDaysLast7,
+    };
+  }, [state.dailyLogs]);
+
   const setLens = (lens: ViewLens) =>
     setState((s) => ({ ...s, profile: { ...s.profile, lens } }));
 
@@ -216,6 +280,37 @@ export function useCosStore() {
 
   const toggleDeepDiveMode = () =>
     setState((s) => ({ ...s, profile: { ...s.profile, deepDiveMode: !s.profile.deepDiveMode } }));
+
+  const setLastWorkspaceTab = (lastWorkspaceTab: WorkspaceTab) =>
+    setState((s) => ({ ...s, profile: { ...s.profile, lastWorkspaceTab } }));
+
+  const setLastChapterId = (lastChapterId: ManualChapterId) =>
+    setState((s) => ({ ...s, profile: { ...s.profile, lastChapterId } }));
+
+  const setChapterScrollPosition = (chapterId: ManualChapterId, scrollY: number) =>
+    setState((s) => ({
+      ...s,
+      profile: {
+        ...s.profile,
+        chapterScrollPositions: {
+          ...(s.profile.chapterScrollPositions || {}),
+          [chapterId]: Math.max(0, Math.round(scrollY)),
+        },
+      },
+    }));
+
+  const updateReaderPrefs = (patch: Partial<ReaderPrefs>) =>
+    setState((s) => ({
+      ...s,
+      profile: {
+        ...s.profile,
+        readerPrefs: {
+          ...DEFAULT_READER_PREFS,
+          ...(s.profile.readerPrefs || {}),
+          ...patch,
+        },
+      },
+    }));
 
   const toggleBookmark = (chapterId: string) =>
     setState((s) => {
@@ -250,8 +345,19 @@ export function useCosStore() {
       ],
     }));
 
-  const deleteDailyLog = (id: string) =>
+  const deleteDailyLog = (id: string): DailyLogEntry | null => {
+    const removed = state.dailyLogs.find((d) => d.id === id) || null;
     setState((s) => ({ ...s, dailyLogs: s.dailyLogs.filter((d) => d.id !== id) }));
+    return removed;
+  };
+
+  const restoreDailyLog = (entry: DailyLogEntry) =>
+    setState((s) => ({
+      ...s,
+      dailyLogs: s.dailyLogs.some((d) => d.id === entry.id)
+        ? s.dailyLogs
+        : [entry, ...s.dailyLogs].sort((a, b) => b.date.localeCompare(a.date)),
+    }));
 
   const addBossTest = (entry: Omit<BossTestEntry, 'id' | 'createdAt'>) =>
     setState((s) => ({
@@ -311,8 +417,17 @@ export function useCosStore() {
       };
     });
 
-  const deleteForgeRun = (id: string) =>
+  const deleteForgeRun = (id: string): ForgeTowerRun | null => {
+    const removed = state.forgeRuns.find((r) => r.id === id) || null;
     setState((s) => ({ ...s, forgeRuns: s.forgeRuns.filter((r) => r.id !== id) }));
+    return removed;
+  };
+
+  const restoreForgeRun = (run: ForgeTowerRun) =>
+    setState((s) => ({
+      ...s,
+      forgeRuns: s.forgeRuns.some((r) => r.id === run.id) ? s.forgeRuns : [run, ...s.forgeRuns],
+    }));
 
   const addQuickDecision = (entry: Omit<DecisionQuickLogEntry, 'id'>) =>
     setState((s) => ({
@@ -332,8 +447,17 @@ export function useCosStore() {
       ],
     }));
 
-  const deletePattern = (id: string) =>
+  const deletePattern = (id: string): PatternEntry | null => {
+    const removed = state.patterns.find((p) => p.id === id) || null;
     setState((s) => ({ ...s, patterns: s.patterns.filter((p) => p.id !== id) }));
+    return removed;
+  };
+
+  const restorePattern = (pattern: PatternEntry) =>
+    setState((s) => ({
+      ...s,
+      patterns: s.patterns.some((p) => p.id === pattern.id) ? s.patterns : [pattern, ...s.patterns],
+    }));
 
   const addBlindspotAudit = (entry: Omit<BlindspotAuditEntry, 'id'>) =>
     setState((s) => ({
@@ -356,8 +480,17 @@ export function useCosStore() {
       ],
     }));
 
-  const deleteFieldNote = (id: string) =>
+  const deleteFieldNote = (id: string): FieldNoteEntry | null => {
+    const removed = state.fieldNotes.find((n) => n.id === id) || null;
     setState((s) => ({ ...s, fieldNotes: s.fieldNotes.filter((n) => n.id !== id) }));
+    return removed;
+  };
+
+  const restoreFieldNote = (note: FieldNoteEntry) =>
+    setState((s) => ({
+      ...s,
+      fieldNotes: s.fieldNotes.some((n) => n.id === note.id) ? s.fieldNotes : [note, ...s.fieldNotes],
+    }));
 
   const addKnowledgeNode = (node: Omit<KnowledgeMapNode, 'id'>) =>
     setState((s) => ({
@@ -365,8 +498,19 @@ export function useCosStore() {
       knowledgeNodes: [{ ...node, id: `kn-${Date.now()}` }, ...s.knowledgeNodes],
     }));
 
-  const deleteKnowledgeNode = (id: string) =>
+  const deleteKnowledgeNode = (id: string): KnowledgeMapNode | null => {
+    const removed = state.knowledgeNodes.find((n) => n.id === id) || null;
     setState((s) => ({ ...s, knowledgeNodes: s.knowledgeNodes.filter((n) => n.id !== id) }));
+    return removed;
+  };
+
+  const restoreKnowledgeNode = (node: KnowledgeMapNode) =>
+    setState((s) => ({
+      ...s,
+      knowledgeNodes: s.knowledgeNodes.some((n) => n.id === node.id)
+        ? s.knowledgeNodes
+        : [node, ...s.knowledgeNodes],
+    }));
 
   const addMentalModel = (model: Omit<MentalModelEntry, 'id' | 'createdAt'>) =>
     setState((s) => ({
@@ -377,8 +521,19 @@ export function useCosStore() {
       ],
     }));
 
-  const deleteMentalModel = (id: string) =>
+  const deleteMentalModel = (id: string): MentalModelEntry | null => {
+    const removed = state.mentalModels.find((m) => m.id === id) || null;
     setState((s) => ({ ...s, mentalModels: s.mentalModels.filter((m) => m.id !== id) }));
+    return removed;
+  };
+
+  const restoreMentalModel = (model: MentalModelEntry) =>
+    setState((s) => ({
+      ...s,
+      mentalModels: s.mentalModels.some((m) => m.id === model.id)
+        ? s.mentalModels
+        : [model, ...s.mentalModels],
+    }));
 
   const addStudySession = (session: Omit<StudySessionEntry, 'id'>) =>
     setState((s) => ({
@@ -400,6 +555,34 @@ export function useCosStore() {
     URL.revokeObjectURL(url);
   };
 
+  const copyBackupToClipboard = async (): Promise<{ ok: boolean; message: string }> => {
+    const payload = JSON.stringify(state, null, 2);
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(payload);
+        return { ok: true, message: 'Backup JSON copied to clipboard.' };
+      }
+    } catch {
+      // Fallback below for restricted WebViews
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = payload;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const copied = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return copied
+        ? { ok: true, message: 'Backup JSON copied to clipboard.' }
+        : { ok: false, message: 'Clipboard access blocked. Use Download JSON instead.' };
+    } catch {
+      return { ok: false, message: 'Clipboard access blocked. Use Download JSON instead.' };
+    }
+  };
+
   const importBackupJson = (rawText: string): { ok: boolean; message: string } => {
     try {
       const parsed = JSON.parse(rawText) as Partial<CosUserState>;
@@ -413,6 +596,13 @@ export function useCosStore() {
           ...DEFAULT_STATE.profile,
           ...parsed.profile,
           deepDiveMode: parsed.profile.deepDiveMode ?? true,
+          lastWorkspaceTab: parsed.profile.lastWorkspaceTab ?? 'manual',
+          lastChapterId: parsed.profile.lastChapterId ?? 'overview',
+          chapterScrollPositions: parsed.profile.chapterScrollPositions ?? {},
+          readerPrefs: {
+            ...DEFAULT_READER_PREFS,
+            ...(parsed.profile.readerPrefs || {}),
+          },
         },
         palaces: Array.isArray(parsed.palaces) && parsed.palaces.length > 0 ? parsed.palaces : DEFAULT_PALACES,
         patterns: Array.isArray(parsed.patterns) ? parsed.patterns : SEED_PATTERNS,
@@ -449,6 +639,7 @@ export function useCosStore() {
     state,
     activePhase,
     pacingDirective,
+    streakMetrics,
     setLens,
     setModality,
     setActivePhase,
@@ -456,29 +647,40 @@ export function useCosStore() {
     toggleExplorerMode,
     toggleSound,
     toggleDeepDiveMode,
+    setLastWorkspaceTab,
+    setLastChapterId,
+    setChapterScrollPosition,
+    updateReaderPrefs,
     toggleBookmark,
     toggleGate,
     addDailyLog,
     deleteDailyLog,
+    restoreDailyLog,
     addBossTest,
     addDrillRun,
     updatePalaceSpot,
     updatePalaceMeta,
     upsertForgeRun,
     deleteForgeRun,
+    restoreForgeRun,
     addQuickDecision,
     addPattern,
     deletePattern,
+    restorePattern,
     addBlindspotAudit,
     addFieldNote,
     deleteFieldNote,
+    restoreFieldNote,
     addKnowledgeNode,
     deleteKnowledgeNode,
+    restoreKnowledgeNode,
     addMentalModel,
     deleteMentalModel,
+    restoreMentalModel,
     addStudySession,
     deleteStudySession,
     exportBackupJson,
+    copyBackupToClipboard,
     importBackupJson,
     resetAllData,
     getPhaseGateProgress,

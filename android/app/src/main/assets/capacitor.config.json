@@ -1,0 +1,12 @@
+{
+	"appId": "com.minibrain.v17",
+	"appName": "Mini Super Brain V17",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "https"
+	},
+	"android": {
+		"backgroundColor": "#0B111E",
+		"allowMixedContent": false
+	}
+}

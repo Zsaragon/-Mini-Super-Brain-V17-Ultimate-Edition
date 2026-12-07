@@ -25,6 +25,11 @@
   body {
     letter-spacing: 0.008em;
     line-height: 1.65;
+    -webkit-tap-highlight-color: transparent;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
   }
 
   h1,
@@ -121,6 +126,36 @@
 .animate-hold-fill {
   animation: holdFill 450ms linear forwards;
   will-change: transform;
+}
+
+.reader-prose[data-font-size="sm"] p,
+.reader-prose[data-font-size="sm"] li {
+  font-size: 0.8125rem;
+}
+
+.reader-prose[data-font-size="lg"] p,
+.reader-prose[data-font-size="lg"] li {
+  font-size: 1rem;
+}
+
+.reader-prose[data-font-size="xl"] p,
+.reader-prose[data-font-size="xl"] li {
+  font-size: 1.09375rem;
+}
+
+.reader-prose[data-line-spacing="snug"] p,
+.reader-prose[data-line-spacing="snug"] li {
+  line-height: 1.5;
+}
+
+.reader-prose[data-line-spacing="relaxed"] p,
+.reader-prose[data-line-spacing="relaxed"] li {
+  line-height: 1.72;
+}
+
+.reader-prose[data-line-spacing="loose"] p,
+.reader-prose[data-line-spacing="loose"] li {
+  line-height: 1.92;
 }
 
 @media (prefers-reduced-motion: reduce) {

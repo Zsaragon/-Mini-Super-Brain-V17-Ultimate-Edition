@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { DrillRunEntry, TrainingModality } from '../types/cos';
 import { playTone } from '../utils/sound';
+import { useWakeLock } from '../hooks/useWakeLock';
 
 interface LabProps {
   modality: TrainingModality;
@@ -61,6 +62,7 @@ export const WrapAndNarrativeLab: React.FC<LabProps> = ({ modality, soundEnabled
   const [fillerGuess, setFillerGuess] = useState('');
   const [recallInput, setRecallInput] = useState('');
   const [delayedResult, setDelayedResult] = useState<{ hits: number; intrusions: number } | null>(null);
+  useWakeLock(wrapTimerActive || delayedPhase === 'study' || delayedPhase === 'filler');
 
   // H1.3 Aid-Weaning Ladder state
   const [weanStage, setWeanStage] = useState<1 | 2 | 3>(1);
@@ -528,6 +530,7 @@ export const CardExposureTrainer: React.FC<LabProps> = ({ modality, soundEnabled
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [flashLeft, setFlashLeft] = useState(0);
   const [pickElapsed, setPickElapsed] = useState(0);
+  useWakeLock(phase === 'flash' || phase === 'pick');
 
   const targetCount = tier === 'p1' ? 5 : 8;
   const flashSec = tier === 'p1' ? 5 : 3;
@@ -741,6 +744,7 @@ export const AuditoryAndListeningLab: React.FC<LabProps> = ({ modality, soundEna
   const [h63Notes, setH63Notes] = useState('');
   const [h63Summary, setH63Summary] = useState('');
   const [h63Playing, setH63Playing] = useState(false);
+  useWakeLock(h21Running || h63Playing);
 
   const expectedSignals = AUDITORY_STREAM.filter((w) => w === 'SIGNAL').length; // 6
 
@@ -1003,6 +1007,7 @@ export const VisualDiffAndSequenceLab: React.FC<LabProps> = ({ modality, soundEn
   const [h43UserGrid, setH43UserGrid] = useState<(string | null)[]>(Array(8).fill(null));
   const [h43StudyLeft, setH43StudyLeft] = useState(20);
   const [activeObj, setActiveObj] = useState<string>(DESK_OBJECTS[0]);
+  useWakeLock(diffRunning || h43Stage === 'study');
 
   useEffect(() => {
     if (!diffRunning) return;
@@ -1315,6 +1320,7 @@ export const SpatialDrawAndScribeLab: React.FC<LabProps> = ({ modality, soundEna
   const [scribePhrase, setScribePhrase] = useState('FREEDOM');
   const [scribeScore, setScribeScore] = useState(10);
   const h44CanvasRef = useRef<HTMLCanvasElement | null>(null);
+  useWakeLock((h42Stage === 'view' && h42Timer > 0) || sprintRunning);
 
   useEffect(() => {
     if (h42Stage !== 'view' || h42Timer <= 0) return;
@@ -1675,6 +1681,7 @@ export const AppliedDualTaskLab: React.FC<LabProps> = ({ modality, soundEnabled,
   const [h62Sec, setH62Sec] = useState(60);
   const [h62Words, setH62Words] = useState<string[]>([]);
   const [h62Input, setH62Input] = useState('');
+  useWakeLock(cookRunning || metroOn);
 
   useEffect(() => {
     if (!cookRunning) return;

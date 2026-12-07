@@ -3,6 +3,8 @@ import {
   AlertTriangle,
   ArrowRightLeft,
   CheckCircle2,
+  ClipboardPaste,
+  Copy,
   Download,
   FileText,
   Lock,
@@ -40,6 +42,7 @@ interface ScorecardAndGatesProps {
   onSetModality: (modality: TrainingModality) => void;
   onDeleteFieldNote: (id: string) => void;
   onExportBackup: () => void;
+  onCopyBackup?: () => Promise<{ ok: boolean; message: string }>;
   onImportBackup: (raw: string) => { ok: boolean; message: string };
   onResetAll: () => void;
   defaultTab?: 'scorecard' | 'logbook';
@@ -58,6 +61,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
   onSetModality,
   onDeleteFieldNote,
   onExportBackup,
+  onCopyBackup,
   onImportBackup,
   onResetAll,
   defaultTab = 'scorecard',
@@ -239,6 +243,28 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
     const res = onImportBackup(importPaste.trim());
     setBackupNotice({ ok: res.ok, msg: res.message });
     if (res.ok) setImportPaste('');
+  };
+
+  const handleCopyBackup = async () => {
+    if (!onCopyBackup) return;
+    const res = await onCopyBackup();
+    setBackupNotice({ ok: res.ok, msg: res.message });
+  };
+
+  const handleReadClipboardPaste = async () => {
+    try {
+      if (navigator.clipboard?.readText) {
+        const txt = await navigator.clipboard.readText();
+        if (txt) {
+          setImportPaste(txt);
+          setBackupNotice({ ok: true, msg: 'Pasted JSON from clipboard. Click Restore to apply.' });
+          return;
+        }
+      }
+      setBackupNotice({ ok: false, msg: 'Clipboard empty or blocked — long-press the box and tap Paste.' });
+    } catch {
+      setBackupNotice({ ok: false, msg: 'Clipboard read blocked — paste manually into the text box.' });
+    }
   };
 
   const symbolDisplay = (sym: DailySymbol) => {
@@ -1004,14 +1030,26 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   All daily logs, Boss Tests, 5 Palaces, Forge Tower runs, Patterns, and Field Notes live locally in your browser. Export regularly.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={onExportBackup}
-                className="inline-flex items-center gap-2 rounded-md bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
-              >
-                <Download className="h-4 w-4" />
-                Download JSON Backup
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {onCopyBackup && (
+                  <button
+                    type="button"
+                    onClick={handleCopyBackup}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-slate-700 bg-[#0B111E] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-sky-400"
+                  >
+                    <Copy className="h-3.5 w-3.5 text-sky-400" />
+                    Copy JSON
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onExportBackup}
+                  className="inline-flex min-h-[38px] items-center gap-2 rounded-md bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
+                >
+                  <Download className="h-4 w-4" />
+                  Download JSON Backup
+                </button>
+              </div>
             </div>
 
             {backupNotice && (
@@ -1031,7 +1069,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                 <label className="block text-xs font-medium text-slate-300">
                   Restore from JSON File
                 </label>
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-slate-700 bg-[#121A2B] px-3 py-2 text-xs font-medium text-slate-200 hover:border-sky-400">
+                <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-slate-700 bg-[#121A2B] px-3 py-2 text-xs font-medium text-slate-200 hover:border-sky-400">
                   <Upload className="h-3.5 w-3.5 text-sky-400" />
                   Choose .json Backup File
                   <input type="file" accept=".json,application/json" onChange={handleFileImport} className="hidden" />
@@ -1039,25 +1077,34 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
               </div>
 
               <div className="space-y-2 rounded-md border border-slate-800 bg-[#0B111E] p-3.5">
-                <label className="block text-xs font-medium text-slate-300">
-                  Or Paste Backup JSON
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={importPaste}
-                    onChange={(e) => setImportPaste(e.target.value)}
-                    placeholder='{"version":1,"profile":...}'
-                    className="flex-1 rounded-md border border-slate-700 bg-[#121A2B] px-2.5 py-1.5 text-xs text-slate-100"
-                  />
+                <div className="flex items-center justify-between gap-2">
+                  <label className="block text-xs font-medium text-slate-300">
+                    Or Paste Backup JSON
+                  </label>
                   <button
                     type="button"
-                    onClick={handlePasteImport}
-                    className="rounded-md bg-sky-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-sky-400"
+                    onClick={handleReadClipboardPaste}
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-400 hover:text-sky-300"
                   >
-                    Restore
+                    <ClipboardPaste className="h-3 w-3" />
+                    Paste Clipboard
                   </button>
                 </div>
+                <textarea
+                  rows={3}
+                  value={importPaste}
+                  onChange={(e) => setImportPaste(e.target.value)}
+                  placeholder='{"version":1,"profile":...}'
+                  className="w-full rounded-md border border-slate-700 bg-[#121A2B] px-2.5 py-1.5 text-xs font-mono-tabular text-slate-100 placeholder:text-slate-600 focus:border-sky-400 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  disabled={!importPaste.trim()}
+                  onClick={handlePasteImport}
+                  className="min-h-[38px] rounded-md bg-sky-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-40"
+                >
+                  Restore from Pasted JSON
+                </button>
               </div>
             </div>
 

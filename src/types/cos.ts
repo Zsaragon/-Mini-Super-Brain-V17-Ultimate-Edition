@@ -318,6 +318,16 @@ export interface StudySessionEntry {
   notes: string;
 }
 
+export type ReaderFontSize = 'sm' | 'base' | 'lg' | 'xl';
+export type ReaderLineSpacing = 'snug' | 'relaxed' | 'loose';
+export type ReaderMeasure = 'focused' | 'wide';
+
+export interface ReaderPrefs {
+  fontSize: ReaderFontSize;
+  lineSpacing: ReaderLineSpacing;
+  measure: ReaderMeasure;
+}
+
 export interface CosUserState {
   version: number;
   profile: {
@@ -329,6 +339,10 @@ export interface CosUserState {
     soundEnabled: boolean;
     deepDiveMode: boolean; // Global hover/tap step-by-step explanation mode
     bookmarks: string[];
+    lastWorkspaceTab?: WorkspaceTab;
+    lastChapterId?: ManualChapterId;
+    chapterScrollPositions?: Partial<Record<ManualChapterId, number>>;
+    readerPrefs?: ReaderPrefs;
   };
   verifiedGates: Record<string, string>; // gateId -> ISO timestamp
   dailyLogs: DailyLogEntry[];

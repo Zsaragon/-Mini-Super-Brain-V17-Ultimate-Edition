@@ -14,6 +14,7 @@ import type {
   TrainingModality,
 } from '../types/cos';
 import { playTone, speakLetter } from '../utils/sound';
+import { useWakeLock } from '../hooks/useWakeLock';
 
 interface DrillBaseProps {
   modality: TrainingModality;
@@ -105,6 +106,7 @@ export const TrailMakingTrainer: React.FC<DrillBaseProps> = ({
   const [elapsedMs, setElapsedMs] = useState(0);
   const [finished, setFinished] = useState(false);
   const [logged, setLogged] = useState(false);
+  useWakeLock(startedAt !== null && !finished);
 
   useEffect(() => {
     if (startedAt === null || finished) return;
@@ -280,6 +282,7 @@ export const WorkingMemoryArithmeticSuite: React.FC<DrillBaseProps> = ({
   const [h31TimeLeft, setH31TimeLeft] = useState(180);
   const [h31Answer, setH31Answer] = useState('');
   const [h31Result, setH31Result] = useState<string | null>(null);
+  useWakeLock(h31Running);
 
   // H3.2 Computational Memory Chain (timed reveal -> hide -> answer)
   const [compOps, setCompOps] = useState<{ label: string; delta: number }[]>([
@@ -648,6 +651,7 @@ export const SpeedReadingTrainer: React.FC<DrillBaseProps> = ({
   const [wordIdx, setWordIdx] = useState(0);
   const [quizChoice, setQuizChoice] = useState<number | null>(null);
   const [logged, setLogged] = useState(false);
+  useWakeLock(running);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const oscNodesRef = useRef<OscillatorNode[]>([]);
@@ -896,6 +900,7 @@ export const StudyLoopRunner: React.FC<
   const [cycles, setCycles] = useState(1);
   const [notes, setNotes] = useState('');
   const [savedMsg, setSavedMsg] = useState(false);
+  useWakeLock(feynmanRunning);
 
   useEffect(() => {
     if (!feynmanRunning) return;
@@ -1122,6 +1127,7 @@ export const MockScheduleAndSequenceTrainer: React.FC<DrillBaseProps> = ({
   const [seqPhase, setSeqPhase] = useState<'study' | 'solve' | 'checked'>('study');
   const [scrambled, setScrambled] = useState<string[]>([]);
   const [userSeq, setUserSeq] = useState<string[]>([]);
+  useWakeLock(schedRunning);
 
   useEffect(() => {
     if (!schedRunning) return;
@@ -1381,6 +1387,7 @@ export const TimedSudokuTrainer: React.FC<DrillBaseProps> = ({ modality, onLogDr
   const [running, setRunning] = useState(false);
   const [sec, setSec] = useState(0);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  useWakeLock(running);
 
   useEffect(() => {
     if (!running) return;
@@ -1526,6 +1533,7 @@ export const PhaseRitualAndSupportRunner: React.FC<DrillBaseProps> = ({
   const [walkStartNum] = useState(() => 240 + Math.floor(Math.random() * 50));
   const [walkRunning, setWalkRunning] = useState(false);
   const [walkSec, setWalkSec] = useState(300);
+  useWakeLock(biRunning || walkRunning);
 
   // H7.3 Sunday Brain Shower 5 stages
   const [showerChecked, setShowerChecked] = useState<boolean[]>([false, false, false, false, false]);
