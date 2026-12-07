@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix 🧠 MINI BRAIN V17 ",
+  "description": "just teaches you a few tricks on how to use your mind",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

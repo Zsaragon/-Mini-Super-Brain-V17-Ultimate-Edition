@@ -1,0 +1,746 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Pin, PinOff, Search, X } from 'lucide-react';
+import { DEEP_DIVE_ENTRIES, DEEP_DIVE_TERM_PATTERNS } from '../data/deepDiveData';
+import { DOMAIN_PALETTES } from '../data/visualSemantics';
+import type { ViewLens } from '../types/cos';
+
+interface AnchorRect {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+  width: number;
+}
+
+interface DeepDiveContextValue {
+  deepDiveMode: boolean;
+  lens: ViewLens;
+  activeId: string | null;
+  pinned: boolean;
+  openOnHover: (id: string, el: HTMLElement) => void;
+  scheduleClose: () => void;
+  cancelClose: () => void;
+  togglePin: (id: string, el: HTMLElement) => void;
+  openPinned: (id: string, el: HTMLElement) => void;
+  close: () => void;
+}
+
+const DeepDiveContext = createContext<DeepDiveContextValue | null>(null);
+
+export function useDeepDive() {
+  return useContext(DeepDiveContext);
+}
+
+function readAnchorRect(el: HTMLElement): AnchorRect {
+  const r = el.getBoundingClientRect();
+  return {
+    top: r.top,
+    bottom: r.bottom,
+    left: r.left,
+    right: r.right,
+    width: r.width,
+  };
+}
+
+export const DeepDiveProvider: React.FC<{
+  deepDiveMode: boolean;
+  lens: ViewLens;
+  children: React.ReactNode;
+}> = ({ deepDiveMode, lens, children }) => {
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [pinned, setPinned] = useState(false);
+  const [anchorRect, setAnchorRect] = useState<AnchorRect | null>(null);
+  const [localLens, setLocalLens] = useState<ViewLens | 'both' | null>(null);
+  const [viewport, setViewport] = useState(() =>
+    typeof window !== 'undefined'
+      ? { w: window.innerWidth, h: window.innerHeight }
+      : { w: 1280, h: 800 }
+  );
+
+  const openTimerRef = useRef<number | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
+
+  const clearTimers = useCallback(() => {
+    if (openTimerRef.current !== null) {
+      window.clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    setLocalLens(null);
+  }, [lens, activeId]);
+
+  useEffect(() => {
+    const onResize = () => setViewport({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && activeId) {
+        clearTimers();
+        setActiveId(null);
+        setPinned(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeId, clearTimers]);
+
+  useEffect(() => () => clearTimers(), [clearTimers]);
+
+  const cancelClose = useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
+  const openOnHover = useCallback(
+    (id: string, el: HTMLElement) => {
+      if (!DEEP_DIVE_ENTRIES[id]) return;
+      if (pinned && activeId !== id) return;
+      cancelClose();
+      if (openTimerRef.current !== null) {
+        window.clearTimeout(openTimerRef.current);
+      }
+      const rect = readAnchorRect(el);
+      openTimerRef.current = window.setTimeout(() => {
+        setActiveId(id);
+        setAnchorRect(rect);
+      }, 120);
+    },
+    [activeId, cancelClose, pinned]
+  );
+
+  const scheduleClose = useCallback(() => {
+    if (openTimerRef.current !== null) {
+      window.clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    if (pinned) return;
+    cancelClose();
+    closeTimerRef.current = window.setTimeout(() => {
+      setActiveId(null);
+    }, 180);
+  }, [cancelClose, pinned]);
+
+  const togglePin = useCallback(
+    (id: string, el: HTMLElement) => {
+      if (!DEEP_DIVE_ENTRIES[id]) return;
+      clearTimers();
+      if (pinned && activeId === id) {
+        setPinned(false);
+        setActiveId(null);
+        return;
+      }
+      setActiveId(id);
+      setAnchorRect(readAnchorRect(el));
+      setPinned(true);
+    },
+    [activeId, clearTimers, pinned]
+  );
+
+  const openPinned = useCallback(
+    (id: string, el: HTMLElement) => {
+      if (!DEEP_DIVE_ENTRIES[id]) return;
+      clearTimers();
+      setActiveId(id);
+      setAnchorRect(readAnchorRect(el));
+      setPinned(true);
+    },
+    [clearTimers]
+  );
+
+  const close = useCallback(() => {
+    clearTimers();
+    setPinned(false);
+    setActiveId(null);
+  }, [clearTimers]);
+
+  const ctxValue = useMemo<DeepDiveContextValue>(
+    () => ({
+      deepDiveMode,
+      lens,
+      activeId,
+      pinned,
+      openOnHover,
+      scheduleClose,
+      cancelClose,
+      togglePin,
+      openPinned,
+      close,
+    }),
+    [activeId, cancelClose, close, deepDiveMode, lens, openOnHover, openPinned, pinned, scheduleClose, togglePin]
+  );
+
+  const activeEntry = activeId ? DEEP_DIVE_ENTRIES[activeId] : null;
+  const effectiveLens = localLens ?? lens;
+  const isMobile = viewport.w < 768;
+
+  const desktopStyle = useMemo<React.CSSProperties>(() => {
+    if (!anchorRect || isMobile) return {};
+    const cardWidth = Math.min(480, viewport.w - 24);
+    const spaceBelow = viewport.h - anchorRect.bottom;
+    const placeAbove = spaceBelow < 380 && anchorRect.top > spaceBelow;
+    const clampedLeft = Math.max(
+      12,
+      Math.min(anchorRect.left, viewport.w - cardWidth - 12)
+    );
+    if (placeAbove) {
+      return {
+        position: 'fixed',
+        left: clampedLeft,
+        bottom: Math.max(12, viewport.h - anchorRect.top + 8),
+        width: cardWidth,
+      };
+    }
+    return {
+      position: 'fixed',
+      left: clampedLeft,
+      top: Math.max(12, Math.min(anchorRect.bottom + 8, viewport.h - 440)),
+      width: cardWidth,
+    };
+  }, [anchorRect, isMobile, viewport.h, viewport.w]);
+
+  const pal = activeEntry ? DOMAIN_PALETTES[activeEntry.color] : DOMAIN_PALETTES.sky;
+
+  return (
+    <DeepDiveContext.Provider value={ctxValue}>
+      {children}
+
+      {activeEntry &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <>
+            {pinned && isMobile && (
+              <div
+                className="fixed inset-0 z-[65] bg-black/55 backdrop-blur-[1px]"
+                onClick={close}
+                aria-hidden="true"
+              />
+            )}
+            <div
+              role="dialog"
+              aria-label={`${activeEntry.title} step-by-step explanation`}
+              style={isMobile ? undefined : desktopStyle}
+              onMouseEnter={cancelClose}
+              onMouseLeave={scheduleClose}
+              className={`${
+                isMobile
+                  ? 'fixed inset-x-3 bottom-20 z-[70] max-h-[72vh] overflow-y-auto'
+                  : 'z-[70] max-h-[82vh] overflow-y-auto'
+              } rounded-xl border ${pal.border} bg-[#131C30] p-4 shadow-2xl shadow-black/60 animate-panel-reveal`}
+            >
+              {/* Header */}
+              <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-2.5">
+                <div className="min-w-0">
+                  <div className={`text-[11px] font-semibold tracking-wide ${pal.softText}`}>
+                    {activeEntry.emoji} {activeEntry.category}
+                  </div>
+                  <h4 className="text-sm font-semibold text-slate-100 leading-snug mt-0.5">
+                    {activeEntry.title}
+                  </h4>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setPinned((p) => !p)}
+                    title={pinned ? 'Unpin card' : 'Pin card open'}
+                    className={`rounded-md border px-2 py-1 text-[11px] font-medium inline-flex items-center gap-1 transition-colors ${
+                      pinned
+                        ? 'border-sky-400/60 bg-sky-500/20 text-sky-200'
+                        : 'border-slate-700 bg-[#0B111E] text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {pinned ? <PinOff className="h-3 w-3" /> : <Pin className="h-3 w-3" />}
+                    <span>{pinned ? 'Pinned' : 'Pin'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={close}
+                    aria-label="Close deep-dive card"
+                    className="rounded-md border border-slate-700 bg-[#0B111E] p-1 text-slate-400 hover:text-slate-100"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Plain-English Hook */}
+              <p className="mt-2.5 text-xs sm:text-[13px] text-slate-100 font-medium leading-relaxed">
+                {activeEntry.tldr}
+              </p>
+
+              {/* Step-by-Step Detailed Causal Walkthrough */}
+              <div className="mt-3 space-y-2.5 text-xs">
+                {/* 01 Trigger */}
+                <div className="rounded-lg border border-slate-800 bg-[#0B111E]/90 p-3">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-300">
+                    <span className="font-mono-tabular">01</span>
+                    <span>⚡ When &amp; How It Starts (Trigger)</span>
+                  </div>
+                  <p className="mt-1 text-slate-300 leading-relaxed">{activeEntry.step1Trigger}</p>
+                </div>
+
+                {/* 02 Step-by-Step Causal Mechanism */}
+                <div className="rounded-lg border border-slate-800 bg-[#0B111E]/90 p-3 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-sky-300">
+                      <span className="font-mono-tabular">02</span>
+                      <span>🔍 Step-by-Step: Why It Works</span>
+                    </div>
+                    <div className="flex items-center rounded border border-slate-700/80 bg-[#131C30] p-0.5 text-[10px]">
+                      {(
+                        [
+                          { id: 'crew', label: '🎭 Intuitive' },
+                          { id: 'neuro', label: '🧠 Neuro' },
+                          { id: 'both', label: '⚡ Both' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setLocalLens(opt.id)}
+                          className={`rounded px-1.5 py-0.5 font-medium whitespace-nowrap transition-colors ${
+                            effectiveLens === opt.id
+                              ? 'bg-sky-500/25 text-sky-200'
+                              : 'text-slate-400 hover:text-slate-200'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {(effectiveLens === 'crew' || effectiveLens === 'both') && (
+                    <div className="space-y-1.5">
+                      {effectiveLens === 'both' && (
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                          🎭 Plain-English Intuition
+                        </div>
+                      )}
+                      <ol className="space-y-1.5">
+                        {activeEntry.crewSteps.map((stepText, idx) => (
+                          <li key={`crew-${idx}`} className="flex items-start gap-2 text-slate-200 leading-relaxed">
+                            <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-sky-500/40 bg-sky-500/15 font-mono-tabular text-[10px] font-semibold text-sky-300">
+                              {idx + 1}
+                            </span>
+                            <span>{stepText}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+
+                  {(effectiveLens === 'neuro' || effectiveLens === 'both') && (
+                    <div className={`space-y-1.5 ${effectiveLens === 'both' ? 'pt-2 border-t border-slate-800/80' : ''}`}>
+                      {effectiveLens === 'both' && (
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-sky-300">
+                          🧠 Neurobiological Chain
+                        </div>
+                      )}
+                      <ol className="space-y-1.5">
+                        {activeEntry.neuroSteps.map((stepText, idx) => (
+                          <li key={`neuro-${idx}`} className="flex items-start gap-2 text-slate-300 leading-relaxed">
+                            <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-violet-500/40 bg-violet-500/15 font-mono-tabular text-[10px] font-semibold text-violet-300">
+                              {idx + 1}
+                            </span>
+                            <span>{stepText}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+                </div>
+
+                {/* 03 Concrete Analogy / Example */}
+                <div className="rounded-lg border border-sky-500/25 bg-sky-950/20 p-3">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-sky-300">
+                    <span className="font-mono-tabular">03</span>
+                    <span>💡 Everyday Picture (How to Imagine It)</span>
+                  </div>
+                  <p className="mt-1 text-slate-200 leading-relaxed">{activeEntry.intuitiveExample}</p>
+                </div>
+
+                {/* 04 Payoff & Trap Avoided */}
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <div className="rounded-lg border border-emerald-500/30 bg-emerald-950/20 p-2.5">
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
+                      <span className="font-mono-tabular">04</span>
+                      <span>🎯 Real-World Payoff</span>
+                    </div>
+                    <p className="mt-1 text-slate-200 leading-relaxed">{activeEntry.step3Payoff}</p>
+                  </div>
+                  <div className="rounded-lg border border-rose-500/30 bg-rose-950/20 p-2.5">
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-rose-300">
+                      <span>⚠️ Trap This Prevents</span>
+                    </div>
+                    <p className="mt-1 text-slate-200 leading-relaxed">{activeEntry.trapAvoided}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </>,
+          document.body
+        )}
+    </DeepDiveContext.Provider>
+  );
+};
+
+export const DeepDiveTrigger: React.FC<{
+  id: string;
+  children: React.ReactNode;
+  alwaysInteractive?: boolean;
+}> = ({ id, children, alwaysInteractive = false }) => {
+  const ctx = useDeepDive();
+  const hasEntry = Boolean(DEEP_DIVE_ENTRIES[id]);
+
+  if (!ctx || !hasEntry || (!ctx.deepDiveMode && !alwaysInteractive)) {
+    return <>{children}</>;
+  }
+
+  const isOpen = ctx.activeId === id;
+
+  return (
+    <button
+      type="button"
+      onMouseEnter={(e) => ctx.openOnHover(id, e.currentTarget)}
+      onMouseLeave={ctx.scheduleClose}
+      onFocus={(e) => ctx.openOnHover(id, e.currentTarget)}
+      onBlur={ctx.scheduleClose}
+      onClick={(e) => {
+        e.stopPropagation();
+        ctx.togglePin(id, e.currentTarget);
+      }}
+      className={`inline text-left underline decoration-dotted underline-offset-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 rounded-sm ${
+        isOpen
+          ? 'decoration-sky-300 text-sky-200 bg-sky-500/15'
+          : 'decoration-sky-400/70 hover:text-sky-200 hover:decoration-sky-300'
+      }`}
+    >
+      {children}
+    </button>
+  );
+};
+
+const HOLD_DURATION_MS = 450;
+const DRAG_CANCEL_PX = 10;
+const HINT_DURATION_MS = 1400;
+
+export const DeepDiveButton: React.FC<{
+  id: string;
+  label?: string;
+  compact?: boolean;
+  className?: string;
+}> = ({ id, label = 'Why it works', compact = false, className = '' }) => {
+  const ctx = useDeepDive();
+  const entry = DEEP_DIVE_ENTRIES[id];
+
+  const [holding, setHolding] = useState(false);
+  const [hintRect, setHintRect] = useState<AnchorRect | null>(null);
+
+  const btnRef = useRef<HTMLButtonElement | null>(null);
+  const holdTimerRef = useRef<number | null>(null);
+  const hintTimerRef = useRef<number | null>(null);
+  const pointerStartRef = useRef<{ x: number; y: number; pointerType: string } | null>(null);
+  const keyHoldActiveRef = useRef(false);
+  const completedHoldRef = useRef(false);
+  const canceledByDragRef = useRef(false);
+
+  const clearHoldTimer = useCallback(() => {
+    if (holdTimerRef.current !== null) {
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+  }, []);
+
+  const clearHint = useCallback(() => {
+    if (hintTimerRef.current !== null) {
+      window.clearTimeout(hintTimerRef.current);
+      hintTimerRef.current = null;
+    }
+    setHintRect(null);
+  }, []);
+
+  const cancelHoldSilently = useCallback(() => {
+    clearHoldTimer();
+    setHolding(false);
+    pointerStartRef.current = null;
+    keyHoldActiveRef.current = false;
+  }, [clearHoldTimer]);
+
+  const triggerHint = useCallback(() => {
+    if (!btnRef.current) return;
+    if (hintTimerRef.current !== null) {
+      window.clearTimeout(hintTimerRef.current);
+    }
+    setHintRect(readAnchorRect(btnRef.current));
+    hintTimerRef.current = window.setTimeout(() => {
+      hintTimerRef.current = null;
+      setHintRect(null);
+    }, HINT_DURATION_MS);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      clearHoldTimer();
+      if (hintTimerRef.current !== null) {
+        window.clearTimeout(hintTimerRef.current);
+      }
+    };
+  }, [clearHoldTimer]);
+
+  const hintPortalStyle: React.CSSProperties | undefined = useMemo(() => {
+    if (!hintRect || typeof window === 'undefined') return undefined;
+    const vw = window.innerWidth;
+    const centerX = Math.max(70, Math.min(hintRect.left + hintRect.width / 2, vw - 70));
+    const showBelow = hintRect.top < 46;
+    if (showBelow) {
+      return {
+        position: 'fixed',
+        left: centerX,
+        top: hintRect.bottom + 6,
+        transform: 'translateX(-50%)',
+      };
+    }
+    return {
+      position: 'fixed',
+      left: centerX,
+      top: hintRect.top - 6,
+      transform: 'translate(-50%, -100%)',
+    };
+  }, [hintRect]);
+
+  if (!ctx || !entry) return null;
+
+  const isOpen = ctx.activeId === id;
+  const pal = DOMAIN_PALETTES[entry.color];
+
+  const beginHold = () => {
+    clearHoldTimer();
+    clearHint();
+    completedHoldRef.current = false;
+    canceledByDragRef.current = false;
+    setHolding(true);
+    holdTimerRef.current = window.setTimeout(() => {
+      holdTimerRef.current = null;
+      completedHoldRef.current = true;
+      setHolding(false);
+      pointerStartRef.current = null;
+      keyHoldActiveRef.current = false;
+      if (btnRef.current) {
+        ctx.openPinned(id, btnRef.current);
+      }
+    }, HOLD_DURATION_MS);
+  };
+
+  return (
+    <>
+      <button
+        ref={btnRef}
+        type="button"
+        aria-label={`${label} — press and hold to open explanation`}
+        aria-expanded={isOpen}
+        onPointerDown={(e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          e.stopPropagation();
+          pointerStartRef.current = {
+            x: e.clientX,
+            y: e.clientY,
+            pointerType: e.pointerType,
+          };
+          beginHold();
+        }}
+        onPointerMove={(e) => {
+          if (!holding || !pointerStartRef.current) return;
+          const dx = e.clientX - pointerStartRef.current.x;
+          const dy = e.clientY - pointerStartRef.current.y;
+          if (Math.hypot(dx, dy) > DRAG_CANCEL_PX) {
+            canceledByDragRef.current = true;
+            cancelHoldSilently();
+          }
+        }}
+        onPointerUp={(e) => {
+          e.stopPropagation();
+          const wasTracking = pointerStartRef.current !== null;
+          clearHoldTimer();
+          setHolding(false);
+          pointerStartRef.current = null;
+
+          if (completedHoldRef.current) {
+            completedHoldRef.current = false;
+            return;
+          }
+          if (canceledByDragRef.current || !wasTracking) {
+            canceledByDragRef.current = false;
+            return;
+          }
+          if (isOpen) {
+            ctx.close();
+          } else {
+            triggerHint();
+          }
+        }}
+        onPointerCancel={() => {
+          cancelHoldSilently();
+        }}
+        onPointerLeave={() => {
+          if (holding && pointerStartRef.current) {
+            cancelHoldSilently();
+          }
+        }}
+        onContextMenu={(e) => {
+          if (holding || pointerStartRef.current?.pointerType === 'touch') {
+            e.preventDefault();
+          }
+        }}
+        onKeyDown={(e) => {
+          if (e.key !== ' ' && e.key !== 'Enter') return;
+          e.preventDefault();
+          e.stopPropagation();
+          if (e.repeat || keyHoldActiveRef.current) return;
+          keyHoldActiveRef.current = true;
+          beginHold();
+        }}
+        onKeyUp={(e) => {
+          if (e.key !== ' ' && e.key !== 'Enter') return;
+          e.preventDefault();
+          e.stopPropagation();
+          if (!keyHoldActiveRef.current) return;
+          keyHoldActiveRef.current = false;
+          clearHoldTimer();
+          setHolding(false);
+
+          if (completedHoldRef.current) {
+            completedHoldRef.current = false;
+            return;
+          }
+          if (isOpen) {
+            ctx.close();
+          } else {
+            triggerHint();
+          }
+        }}
+        onBlur={() => {
+          cancelHoldSilently();
+        }}
+        onClick={(e) => {
+          e.stopPropagation();
+        }}
+        title="Press and hold (0.45s) for step-by-step explanation"
+        className={`relative overflow-hidden select-none touch-manipulation inline-flex items-center gap-1 rounded-md border font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${
+          compact ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs'
+        } ${
+          isOpen
+            ? pal.activeTab
+            : holding
+              ? 'border-sky-400/80 bg-[#0B111E] text-sky-100'
+              : hintRect
+                ? 'border-amber-400/75 bg-amber-950/35 text-amber-200'
+                : 'border-slate-700/80 bg-[#0B111E]/90 text-slate-300 hover:border-sky-400/60 hover:text-sky-200'
+        } ${className}`}
+      >
+        {holding && (
+          <>
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-0 origin-left opacity-30 ${pal.barFill} animate-hold-fill`}
+            />
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left opacity-95 ${pal.barFill} animate-hold-fill`}
+            />
+          </>
+        )}
+        <Search
+          className={`relative z-10 ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} ${
+            hintRect ? 'text-amber-300' : 'text-sky-400'
+          }`}
+        />
+        <span className="relative z-10">{label}</span>
+      </button>
+
+      {hintRect &&
+        hintPortalStyle &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            role="status"
+            aria-live="polite"
+            style={hintPortalStyle}
+            className="pointer-events-none z-[80] whitespace-nowrap rounded-md border border-amber-400/50 bg-[#0E1627]/95 px-2.5 py-1 text-[11px] font-semibold text-amber-200 shadow-lg shadow-black/50 animate-panel-reveal"
+          >
+            Hold to open
+          </div>,
+          document.body
+        )}
+    </>
+  );
+};
+
+export const DeepDiveText: React.FC<{ text: string }> = ({ text }) => {
+  const ctx = useDeepDive();
+
+  const segments = useMemo(() => {
+    if (!ctx?.deepDiveMode || !text) return null;
+
+    // Collect earliest match per unique entryId so prose remains clean & readable
+    const usedIds = new Set<string>();
+    const matches: { start: number; end: number; entryId: string; raw: string }[] = [];
+
+    for (const rule of DEEP_DIVE_TERM_PATTERNS) {
+      if (usedIds.has(rule.entryId)) continue;
+      const m = rule.pattern.exec(text);
+      if (!m || m.index === undefined) continue;
+      const start = m.index;
+      const end = start + m[0].length;
+      const overlaps = matches.some((ex) => start < ex.end && end > ex.start);
+      if (!overlaps) {
+        usedIds.add(rule.entryId);
+        matches.push({ start, end, entryId: rule.entryId, raw: m[0] });
+      }
+    }
+
+    if (matches.length === 0) return null;
+    matches.sort((a, b) => a.start - b.start);
+
+    const out: ({ kind: 'text'; value: string } | { kind: 'term'; value: string; entryId: string })[] = [];
+    let cursor = 0;
+    for (const m of matches) {
+      if (m.start > cursor) {
+        out.push({ kind: 'text', value: text.slice(cursor, m.start) });
+      }
+      out.push({ kind: 'term', value: m.raw, entryId: m.entryId });
+      cursor = m.end;
+    }
+    if (cursor < text.length) {
+      out.push({ kind: 'text', value: text.slice(cursor) });
+    }
+    return out;
+  }, [ctx?.deepDiveMode, text]);
+
+  if (!segments) return <>{text}</>;
+
+  return (
+    <>
+      {segments.map((seg, idx) =>
+        seg.kind === 'text' ? (
+          <React.Fragment key={idx}>{seg.value}</React.Fragment>
+        ) : (
+          <DeepDiveTrigger key={`${seg.entryId}-${idx}`} id={seg.entryId}>
+            {seg.value}
+          </DeepDiveTrigger>
+        )
+      )}
+    </>
+  );
+};
