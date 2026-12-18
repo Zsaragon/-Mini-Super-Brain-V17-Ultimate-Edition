@@ -49,6 +49,7 @@ export const DeepDiveProvider: React.FC<{
   children: React.ReactNode;
 }> = ({ deepDiveMode, lens, children }) => {
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [historyIds, setHistoryIds] = useState<string[]>([]);
   const [pinned, setPinned] = useState(false);
   const [anchorRect, setAnchorRect] = useState<AnchorRect | null>(null);
   const [localLens, setLocalLens] = useState<ViewLens | 'both' | null>(null);
@@ -60,6 +61,7 @@ export const DeepDiveProvider: React.FC<{
 
   const openTimerRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
 
   const clearTimers = useCallback(() => {
     if (openTimerRef.current !== null) {
@@ -87,6 +89,7 @@ export const DeepDiveProvider: React.FC<{
       if (e.key === 'Escape' && activeId) {
         clearTimers();
         setActiveId(null);
+        setHistoryIds([]);
         setPinned(false);
       }
     };
@@ -114,6 +117,7 @@ export const DeepDiveProvider: React.FC<{
       const rect = readAnchorRect(el);
       openTimerRef.current = window.setTimeout(() => {
         setActiveId(id);
+        setHistoryIds([]);
         setAnchorRect(rect);
       }, 120);
     },
@@ -129,6 +133,7 @@ export const DeepDiveProvider: React.FC<{
     cancelClose();
     closeTimerRef.current = window.setTimeout(() => {
       setActiveId(null);
+      setHistoryIds([]);
     }, 180);
   }, [cancelClose, pinned]);
 
@@ -139,9 +144,11 @@ export const DeepDiveProvider: React.FC<{
       if (pinned && activeId === id) {
         setPinned(false);
         setActiveId(null);
+        setHistoryIds([]);
         return;
       }
       setActiveId(id);
+      setHistoryIds([]);
       setAnchorRect(readAnchorRect(el));
       setPinned(true);
     },
@@ -153,16 +160,45 @@ export const DeepDiveProvider: React.FC<{
       if (!DEEP_DIVE_ENTRIES[id]) return;
       clearTimers();
       setActiveId(id);
+      setHistoryIds([]);
       setAnchorRect(readAnchorRect(el));
       setPinned(true);
     },
     [clearTimers]
   );
 
+  const jumpToRelated = useCallback(
+    (nextId: string) => {
+      if (!DEEP_DIVE_ENTRIES[nextId] || nextId === activeId) return;
+      cancelClose();
+      if (activeId) {
+        setHistoryIds((prev) => [...prev, activeId]);
+      }
+      setActiveId(nextId);
+      setPinned(true);
+      dialogRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [activeId, cancelClose]
+  );
+
+  const goBack = useCallback(() => {
+    setHistoryIds((prev) => {
+      if (prev.length === 0) return prev;
+      const nextStack = [...prev];
+      const previousId = nextStack.pop();
+      if (previousId && DEEP_DIVE_ENTRIES[previousId]) {
+        setActiveId(previousId);
+      }
+      return nextStack;
+    });
+    dialogRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const close = useCallback(() => {
     clearTimers();
     setPinned(false);
     setActiveId(null);
+    setHistoryIds([]);
   }, [clearTimers]);
 
   const ctxValue = useMemo<DeepDiveContextValue>(
@@ -187,9 +223,9 @@ export const DeepDiveProvider: React.FC<{
 
   const desktopStyle = useMemo<React.CSSProperties>(() => {
     if (!anchorRect || isMobile) return {};
-    const cardWidth = Math.min(480, viewport.w - 24);
+    const cardWidth = Math.min(540, viewport.w - 24);
     const spaceBelow = viewport.h - anchorRect.bottom;
-    const placeAbove = spaceBelow < 380 && anchorRect.top > spaceBelow;
+    const placeAbove = spaceBelow < 420 && anchorRect.top > spaceBelow;
     const clampedLeft = Math.max(
       12,
       Math.min(anchorRect.left, viewport.w - cardWidth - 12)
@@ -205,12 +241,19 @@ export const DeepDiveProvider: React.FC<{
     return {
       position: 'fixed',
       left: clampedLeft,
-      top: Math.max(12, Math.min(anchorRect.bottom + 8, viewport.h - 440)),
+      top: Math.max(12, Math.min(anchorRect.bottom + 8, viewport.h - 480)),
       width: cardWidth,
     };
   }, [anchorRect, isMobile, viewport.h, viewport.w]);
 
   const pal = activeEntry ? DOMAIN_PALETTES[activeEntry.color] : DOMAIN_PALETTES.sky;
+  const resolvedRelated = useMemo(
+    () =>
+      (activeEntry?.relatedIds ?? [])
+        .map((rid) => DEEP_DIVE_ENTRIES[rid])
+        .filter((e): e is NonNullable<typeof e> => Boolean(e)),
+    [activeEntry]
+  );
 
   return (
     <DeepDiveContext.Provider value={ctxValue}>
@@ -228,6 +271,7 @@ export const DeepDiveProvider: React.FC<{
               />
             )}
             <div
+              ref={dialogRef}
               role="dialog"
               aria-label={`${activeEntry.title} step-by-step explanation`}
               style={isMobile ? undefined : desktopStyle}
@@ -235,26 +279,50 @@ export const DeepDiveProvider: React.FC<{
               onMouseLeave={scheduleClose}
               className={`${
                 isMobile
-                  ? 'fixed inset-x-3 bottom-20 z-[70] max-h-[72vh] overflow-y-auto'
-                  : 'z-[70] max-h-[82vh] overflow-y-auto'
+                  ? 'fixed inset-x-3 bottom-20 z-[70] max-h-[76vh] overflow-y-auto'
+                  : 'z-[70] max-h-[84vh] overflow-y-auto'
               } rounded-xl border ${pal.border} bg-[#131C30] p-4 shadow-2xl shadow-black/60 animate-panel-reveal`}
             >
               {/* Header */}
               <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-2.5">
                 <div className="min-w-0">
-                  <div className={`text-[11px] font-semibold tracking-wide ${pal.softText}`}>
-                    {activeEntry.emoji} {activeEntry.category}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {historyIds.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={goBack}
+                        className="rounded border border-slate-700 bg-[#0B111E] px-1.5 py-0.5 text-[11px] font-medium text-sky-300 hover:border-sky-400/60 hover:text-sky-200 whitespace-nowrap"
+                      >
+                        ← Back
+                      </button>
+                    )}
+                    <span className={`text-[11px] font-semibold tracking-wide ${pal.softText}`}>
+                      {activeEntry.emoji} {activeEntry.category}
+                    </span>
                   </div>
-                  <h4 className="text-sm font-semibold text-slate-100 leading-snug mt-0.5">
+                  <h4 className="text-sm sm:text-[15px] font-semibold text-slate-100 leading-snug mt-1">
                     {activeEntry.title}
                   </h4>
+                  {(activeEntry.crewMembers?.length || activeEntry.phases?.length) && (
+                    <div className="mt-1 text-[11px] text-slate-400 leading-snug">
+                      {activeEntry.crewMembers && activeEntry.crewMembers.length > 0 && (
+                        <span>Crew: {activeEntry.crewMembers.join(', ')}</span>
+                      )}
+                      {activeEntry.crewMembers?.length && activeEntry.phases?.length ? (
+                        <span className="mx-1.5 text-slate-600">·</span>
+                      ) : null}
+                      {activeEntry.phases && activeEntry.phases.length > 0 && (
+                        <span>Phases: {activeEntry.phases.join(', ')}</span>
+                      )}
+                    </div>
+                  )}
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
                     onClick={() => setPinned((p) => !p)}
                     title={pinned ? 'Unpin card' : 'Pin card open'}
-                    className={`rounded-md border px-2 py-1 text-[11px] font-medium inline-flex items-center gap-1 transition-colors ${
+                    className={`rounded-md border px-2 py-1 text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap transition-colors ${
                       pinned
                         ? 'border-sky-400/60 bg-sky-500/20 text-sky-200'
                         : 'border-slate-700 bg-[#0B111E] text-slate-400 hover:text-slate-200'
@@ -279,16 +347,50 @@ export const DeepDiveProvider: React.FC<{
                 {activeEntry.tldr}
               </p>
 
+              {/* 1-Glance Visual Brain Shift Flow */}
+              {activeEntry.causalChain && (
+                <div className="mt-3 rounded-lg border border-slate-800 bg-[#0B111E]/95 divide-y sm:divide-y-0 sm:divide-x divide-slate-800 grid sm:grid-cols-3 text-[11px]">
+                  <div className="p-2.5 space-y-0.5">
+                    <div className="font-semibold uppercase tracking-wider text-rose-300/90 text-[10px]">
+                      1 · Old Bottleneck
+                    </div>
+                    <p className="text-slate-300 leading-relaxed">{activeEntry.causalChain.before}</p>
+                  </div>
+                  <div className="p-2.5 space-y-0.5">
+                    <div className="font-semibold uppercase tracking-wider text-sky-300 text-[10px]">
+                      2 · The COS Shift →
+                    </div>
+                    <p className="text-slate-100 font-medium leading-relaxed">{activeEntry.causalChain.shift}</p>
+                  </div>
+                  <div className="p-2.5 space-y-0.5">
+                    <div className="font-semibold uppercase tracking-wider text-emerald-300 text-[10px]">
+                      3 · Upgraded Reflex
+                    </div>
+                    <p className="text-slate-200 leading-relaxed">{activeEntry.causalChain.after}</p>
+                  </div>
+                </div>
+              )}
+
               {/* Step-by-Step Detailed Causal Walkthrough */}
               <div className="mt-3 space-y-2.5 text-xs">
                 {/* 01 Trigger */}
-                <div className="rounded-lg border border-slate-800 bg-[#0B111E]/90 p-3">
+                <div className="border-t border-slate-800/80 pt-2.5">
                   <div className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-300">
                     <span className="font-mono-tabular">01</span>
                     <span>⚡ When &amp; How It Starts (Trigger)</span>
                   </div>
                   <p className="mt-1 text-slate-300 leading-relaxed">{activeEntry.step1Trigger}</p>
                 </div>
+
+                {/* Why Ordinary Habits Fail Contrast */}
+                {activeEntry.whyNaiveFails && (
+                  <div className="border-l-2 border-amber-400/70 bg-amber-950/15 pl-3 pr-2 py-2 rounded-r">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                      Why Ordinary Habits Stall Here
+                    </div>
+                    <p className="mt-0.5 text-slate-200 leading-relaxed">{activeEntry.whyNaiveFails}</p>
+                  </div>
+                )}
 
                 {/* 02 Step-by-Step Causal Mechanism */}
                 <div className="rounded-lg border border-slate-800 bg-[#0B111E]/90 p-3 space-y-2">
@@ -363,7 +465,7 @@ export const DeepDiveProvider: React.FC<{
                 </div>
 
                 {/* 03 Concrete Analogy / Example */}
-                <div className="rounded-lg border border-sky-500/25 bg-sky-950/20 p-3">
+                <div className="border-l-2 border-sky-400/70 bg-sky-950/20 pl-3 pr-2 py-2 rounded-r">
                   <div className="flex items-center gap-1.5 text-[11px] font-semibold text-sky-300">
                     <span className="font-mono-tabular">03</span>
                     <span>💡 Everyday Picture (How to Imagine It)</span>
@@ -372,7 +474,7 @@ export const DeepDiveProvider: React.FC<{
                 </div>
 
                 {/* 04 Payoff & Trap Avoided */}
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="grid gap-2 sm:grid-cols-2 pt-0.5">
                   <div className="rounded-lg border border-emerald-500/30 bg-emerald-950/20 p-2.5">
                     <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
                       <span className="font-mono-tabular">04</span>
@@ -387,6 +489,29 @@ export const DeepDiveProvider: React.FC<{
                     <p className="mt-1 text-slate-200 leading-relaxed">{activeEntry.trapAvoided}</p>
                   </div>
                 </div>
+
+                {/* Connected Mechanics */}
+                {resolvedRelated.length > 0 && (
+                  <div className="border-t border-slate-800 pt-2.5 space-y-1.5">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                      Connected Mechanics (Tap to Jump)
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {resolvedRelated.map((rel) => (
+                        <button
+                          key={rel.id}
+                          type="button"
+                          onClick={() => jumpToRelated(rel.id)}
+                          className="inline-flex items-center gap-1 rounded border border-slate-700/80 bg-[#0B111E] px-2 py-1 text-[11px] font-medium text-slate-200 hover:border-sky-400/70 hover:text-sky-200 whitespace-nowrap transition-colors"
+                        >
+                          <span aria-hidden="true">{rel.emoji}</span>
+                          <span>{rel.title}</span>
+                          <span className="text-sky-400">→</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </>,
@@ -502,7 +627,7 @@ export const DeepDiveButton: React.FC<{
   const hintPortalStyle: React.CSSProperties | undefined = useMemo(() => {
     if (!hintRect || typeof window === 'undefined') return undefined;
     const vw = window.innerWidth;
-    const centerX = Math.max(70, Math.min(hintRect.left + hintRect.width / 2, vw - 70));
+    const centerX = Math.max(96, Math.min(hintRect.left + hintRect.width / 2, vw - 96));
     const showBelow = hintRect.top < 46;
     if (showBelow) {
       return {
@@ -679,7 +804,7 @@ export const DeepDiveButton: React.FC<{
             style={hintPortalStyle}
             className="pointer-events-none z-[80] whitespace-nowrap rounded-md border border-amber-400/50 bg-[#0E1627]/95 px-2.5 py-1 text-[11px] font-semibold text-amber-200 shadow-lg shadow-black/50 animate-panel-reveal"
           >
-            Hold to open
+            Hold ~0.5s for Deep-Dive
           </div>,
           document.body
         )}

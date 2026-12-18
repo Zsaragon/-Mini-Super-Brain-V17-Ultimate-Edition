@@ -328,6 +328,64 @@ export interface ReaderPrefs {
   measure: ReaderMeasure;
 }
 
+export type SpacedBoxDay = 1 | 2 | 4 | 7 | 14;
+
+export interface SpacedCardEntry {
+  id: string;
+  frontQuestion: string;
+  backAnswer: string;
+  visualCue?: string;
+  boxDay: SpacedBoxDay;
+  handwrittenChecked: boolean;
+  correctCount: number;
+  reviewCount: number;
+  lastReviewedAt?: string;
+  createdAt: string;
+}
+
+export interface NameFaceEntry {
+  id: string;
+  personName: string;
+  facialFeature: string;
+  soundAlikeObject: string;
+  sasebBind: string;
+  contextNote?: string;
+  recalled24h?: boolean | null;
+  createdAt: string;
+}
+
+export interface CornellNoteEntry {
+  id: string;
+  topic: string;
+  cueQuestions: string;
+  notesBody: string;
+  summarySentence: string;
+  createdAt: string;
+}
+
+export interface MajorSystemDigit {
+  digit: string;
+  consonants: string;
+  memoryHook: string;
+  sampleWords: string;
+}
+
+export interface AppendixATool {
+  id: string;
+  number: number;
+  title: string;
+  subtitle?: string;
+  bestFor: string;
+  cosIntegration: string;
+  palaceLink?: string;
+}
+
+export interface AcademicPluginRow {
+  day: string;
+  coreSlot: string;
+  pluginAddition: string;
+}
+
 export interface CosUserState {
   version: number;
   profile: {
@@ -338,6 +396,7 @@ export interface CosUserState {
     explorerMode: boolean; // Allows inspecting/logging all phases anytime
     soundEnabled: boolean;
     deepDiveMode: boolean; // Global hover/tap step-by-step explanation mode
+    academicMode?: boolean; // Optional toggle for Appendix A & Student Plug-In Schedule
     bookmarks: string[];
     lastWorkspaceTab?: WorkspaceTab;
     lastChapterId?: ManualChapterId;
@@ -357,4 +416,8 @@ export interface CosUserState {
   knowledgeNodes: KnowledgeMapNode[];
   mentalModels: MentalModelEntry[];
   studySessions: StudySessionEntry[];
+  flashcards?: SpacedCardEntry[];
+  namesFacesLogs?: NameFaceEntry[];
+  cornellNotes?: CornellNoteEntry[];
 }
+

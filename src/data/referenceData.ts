@@ -1,7 +1,10 @@
 import type {
+  AcademicPluginRow,
+  AppendixATool,
   FaqEntry,
   GlossaryEntry,
   HLabProtocol,
+  MajorSystemDigit,
   MemoryPalace,
   PatternEntry,
   TroubleshootingItem,
@@ -27,6 +30,7 @@ export const HLAB_PROTOCOLS: HLabProtocol[] = [
     ],
     targetsAndGate: '8/10 items recalled at 80%+ exact-word accuracy after a 30-minute delay.',
     realWorldTransfer: 'Universal encoding backbone converting fleeting sensory traces into durable long-term memory across study, work, and daily life.',
+    interactiveDrillId: 'wrap',
   },
   {
     code: 'H1.2',
@@ -45,6 +49,7 @@ export const HLAB_PROTOCOLS: HLabProtocol[] = [
     ],
     targetsAndGate: '70%+ recall (7/10) at the 25–30 minute delay before extending to 15 items or 24-hour delay (3×/week).',
     realWorldTransfer: 'Retaining information from a lecture or meeting 30+ minutes after hearing it without relying on notes.',
+    interactiveDrillId: 'wrap',
   },
   {
     code: 'H1.3',
@@ -81,6 +86,7 @@ export const HLAB_PROTOCOLS: HLabProtocol[] = [
     ],
     targetsAndGate: 'Recall summary captures 6–8+ specific details (8+ at 30-minute delay for Phase 3 exit gate).',
     realWorldTransfer: 'High-fidelity intake of dense technical articles, research papers, and academic chapters.',
+    interactiveDrillId: 'wrap',
   },
   {
     code: 'H1.5',
@@ -99,6 +105,7 @@ export const HLAB_PROTOCOLS: HLabProtocol[] = [
     ],
     targetsAndGate: '80%+ specific narrative detail accuracy (1 point per exact name/number/location; vague gist = 0 points).',
     realWorldTransfer: 'Remembering contract specifics, medical history, meeting details, and conversations verbatim.',
+    interactiveDrillId: 'wrap',
   },
   {
     code: 'H1.6',
@@ -117,6 +124,48 @@ export const HLAB_PROTOCOLS: HLabProtocol[] = [
     ],
     targetsAndGate: 'Phase 1: 5/5 accuracy after 5s exposure; Phase 6: 8/8 accuracy from a 20-card pool after 3s exposure across 5 consecutive sessions.',
     realWorldTransfer: 'Rapid visual snap-encoding under strict time windows.',
+    interactiveDrillId: 'cards',
+  },
+  {
+    code: 'H1.7',
+    domain: 'H1',
+    domainName: 'Encoding & Memory',
+    title: 'Wakeful Rest Protocol (Post-Encoding Consolidation)',
+    tier: 'Essential',
+    phaseTags: ['P1', 'P2', 'P3', 'P6', 'P8'],
+    setup: 'Quiet chair or sofa. Eyes closed. Zero phone, zero notifications, zero music or podcasts, plus a soft non-jarring timer.',
+    crewAnalogy: 'Think of studying like pouring wet concrete—stepping away for 5–15 quiet minutes lets the concrete cure rock-hard instead of walking phone footprints across it.',
+    neuroMechanism: 'Hippocampal sharp-wave ripple replay fires across the trisynaptic trace (Entorhinal → DG → CA3 → CA1) during eyes-closed wakeful rest; immediate screen input causes retroactive interference.',
+    steps: [
+      '1. Hard Stop: The instant a high-load encoding block ends (Palace build, WRAP passage, Active Recall, or Speed Reading), put down your pen and close all books/screens.',
+      '2. Dark/Quiet Reset: Close your eyes and sit upright or recline slightly for 5–10 minutes (15 minutes after heavy Phase 3/6 sessions).',
+      '3. Passive Drift Rule (Critical): Do NOT actively quiz yourself, rehearse lists, or plan your day—active effort competes with autonomous hippocampal replay.',
+      '4. 60-Second Seal Check: When the soft timer chimes, spend 60 seconds silently recalling the 3–5 core targets from the session before picking up your phone.',
+    ],
+    targetsAndGate: 'Mandatory 5–10 min buffer after every primary encoding session; zero screen/phone intrusions across 5 consecutive sessions.',
+    realWorldTransfer: 'Cool-Down window immediately after every Phase 1–3 session and right before signing off the Phase 8 Daily Brain Shower.',
+    interactiveDrillId: 'wakefulrest',
+  },
+  {
+    code: 'H1.8',
+    domain: 'H1',
+    domainName: 'Encoding & Memory',
+    title: 'Names & Faces Rapid Lock',
+    tier: 'Supporting',
+    phaseTags: ['P1', 'P2', 'P5'],
+    setup: 'Zero tools. Deployed live during normal conversations, meetings, and networking (plus 24-hour recall log).',
+    crewAnalogy: 'Your Spotlight locks onto someone’s permanent facial landmark for 2 seconds and snaps an absurd sound-alike object right onto it.',
+    neuroMechanism: 'Binds the fusiform face area (FFA) directly to hippocampal associative networks via a phonetic-visual bridge, turning a fragile auditory syllable into a spatial facial cue.',
+    steps: [
+      '1. Echo Within 3 Seconds: Immediately repeat the name aloud ("Great to meet you, Alan").',
+      '2. Spot One Permanent Feature: Silently note one unmistakable facial landmark (sharp eyebrows, dimple, wide smile, tall forehead, strong jawline).',
+      '3. Build a Sound-Alike Object: Turn the name into a vivid physical object (Alan → Allen wrench; Clara → clarinet; Mark → black marker).',
+      '4. Bind with SASEB (2 Seconds): Picture that object physically interacting with their feature (a shiny chrome Allen wrench tapping Alan’s eyebrow).',
+      '5. Exit Seal: Use their name one final time when saying goodbye.',
+    ],
+    targetsAndGate: '8/10 new names recalled accurately 24 hours later during normal social or work weeks.',
+    realWorldTransfer: 'Weekly real-world mission inside H6.4 Ecological Dual-Task and effortless recall in meetings and social introductions.',
+    interactiveDrillId: 'namesfaces',
   },
 
   // H2 — Attention & Inhibition
@@ -137,6 +186,7 @@ export const HLAB_PROTOCOLS: HLabProtocol[] = [
     ],
     targetsAndGate: '90%+ target detection accuracy at 1.25× speed (step down speed immediately if accuracy falls below 70%).',
     realWorldTransfer: 'Filtering distraction and locking verbatim auditory focus in noisy or fast-paced environments.',
+    interactiveDrillId: 'auditory',
   },
   {
     code: 'H2.2',
@@ -172,6 +222,7 @@ export const HLAB_PROTOCOLS: HLabProtocol[] = [
     ],
     targetsAndGate: 'Detect all 5–8 environmental changes in under 90 seconds.',
     realWorldTransfer: 'Visual scene-scanning precision during palace walks and real-world observation.',
+    interactiveDrillId: 'visualdiff',
   },
   {
     code: 'H2.4',
@@ -246,6 +297,7 @@ export const HLAB_PROTOCOLS: HLabProtocol[] = [
     ],
     targetsAndGate: 'Forward span 9+ digits and Backward span 7–8+ digits; 1+ living Knowledge Map per main subject.',
     realWorldTransfer: 'Expanded working memory buffer and instant big-picture navigation across complex subjects.',
+    interactiveDrillId: 'mental-chains',
   },
   {
     code: 'H3.4',
@@ -265,6 +317,45 @@ export const HLAB_PROTOCOLS: HLabProtocol[] = [
     targetsAndGate: 'P1: 100→2 by 7s <90s & Z→A <45s error-free. P5: Zero errors across 3 × 2-min blocks at 1.5× / one-leg. P3: 300+ WPM at 7/10+ comprehension.',
     realWorldTransfer: 'Suppressing impulsive forward reflexes under stress and high-velocity reading throughput.',
     interactiveDrillId: 'reverse-inhibition',
+  },
+  {
+    code: 'H3.5',
+    domain: 'H3',
+    domainName: 'Working Memory & Speed',
+    title: 'Spaced Repetition & Handwritten Flashcard Loop',
+    tier: 'Essential',
+    phaseTags: ['P3', 'P6', 'P8'],
+    setup: 'Physical 3×5 index cards (or digital tracker if >300 cards), black pen, and a box divided into Day 1 / Day 2 / Day 4 / Day 7 / Day 14 tabs.',
+    crewAnalogy: 'Catch facts right before your brain deletes them, and force your hand to write the answer blind before flipping—typing never matches handwriting glue.',
+    neuroMechanism: 'Combines expanding-interval retrieval with handwritten physical recall recruiting primary motor cortex and fusiform gyrus (mirroring H4.4 Inner Scribe) across multi-week forgetting curves.',
+    steps: [
+      '1. Atomic Card Creation: Write ONE single crisp question on the front and the concise answer (1–2 sentences + tiny sketch/glyph) on the back by hand.',
+      '2. No-Peek Blind Recall: Read the front. Do NOT flip. Write your recalled answer by hand on scrap paper (or speak it aloud precisely) first.',
+      '3. Immediate Error Repair: Flip and compare. If wrong, vague, or hesitant, rewrite the correct answer by hand once while saying it aloud.',
+      '4. Mandatory Spacing Schedule: Day 1 (Encode) → Day 2 (10m) → Day 4 (10m) → Day 7 (15m audit) → Day 14 (20m lock). Digital mapping: Easy = skip | Good = +1d | Fair = +3d | Hard = +7d/reset.',
+    ],
+    targetsAndGate: '70%+ accuracy on unannounced Day 7 and Day 14 card sweeps, directly reinforcing the Phase 3 Active Recall Exit Gate.',
+    realWorldTransfer: 'Stage 2 Retrieval (15:00–27:00) of the Phase 3 Weekly Blueprint and multi-week retention of dense exam or domain knowledge.',
+    interactiveDrillId: 'spacedcards',
+  },
+  {
+    code: 'H3.6',
+    domain: 'H3',
+    domainName: 'Working Memory & Speed',
+    title: 'Interleaved Practice Protocol',
+    tier: 'High Value',
+    phaseTags: ['P3', 'P7', 'P8'],
+    setup: '2–3 distinct problem types, subjects, or decision scenarios shuffled together on unlabeled cards or a mixed drill sheet.',
+    crewAnalogy: 'Real life never prints the chapter title above a tough problem—mix A, B, and C together so The Boss learns to spot the pattern first.',
+    neuroMechanism: 'Forces continuous task-switching and SST → PV interneuron disinhibition in PFC, eliminating temporary working-memory priming so your brain selects the right model fresh.',
+    steps: [
+      '1. The 2-Item Cap: Never execute more than 2 consecutive problems of the exact same category.',
+      '2. Strict Rotation: Cycle continuously across mixed types (Type A → Type B → Type C → Type A) with chapter labels hidden.',
+      '3. 3-Second Strategy Call (Mandatory): Before solving any problem, pause 3 seconds and state aloud which rule, formula, or glyph applies and why.',
+    ],
+    targetsAndGate: '80%+ correct first-pass strategy selection on shuffled, unlabeled problem sets with zero chapter hints.',
+    realWorldTransfer: 'Phase 3 technical problem sets and Phase 7 850+ Pattern Library real-world decision discrimination.',
+    interactiveDrillId: 'interleaved',
   },
 
   // H4 — Visuospatial & Palace Mechanics
@@ -303,6 +394,7 @@ export const HLAB_PROTOCOLS: HLabProtocol[] = [
     ],
     targetsAndGate: 'Phase 2–3: 7/10+ spatial accuracy; Phase 6: 8–10/10 accuracy after an 8-second exposure.',
     realWorldTransfer: 'Builds architectural precision for 5-Palace Sub-Zones and Living Knowledge Maps.',
+    interactiveDrillId: 'drawscribe',
   },
   {
     code: 'H4.3',
@@ -320,6 +412,7 @@ export const HLAB_PROTOCOLS: HLabProtocol[] = [
     ],
     targetsAndGate: '7–8/8 objects placed in exact relative positions at a 20-second study window.',
     realWorldTransfer: 'Prevents spatial slippage inside dense Phase 6 Sub-Zones.',
+    interactiveDrillId: 'visualdiff',
   },
   {
     code: 'H4.4',
@@ -339,6 +432,27 @@ export const HLAB_PROTOCOLS: HLabProtocol[] = [
     ],
     targetsAndGate: 'Phase 1: Stage 2 passed (10 three-letter words/session, zero collapse × 3 sessions). Phase 5: 10/10 recall after 30-min delay under Stage 4 stress.',
     realWorldTransfer: 'Powers the Lock Wall inscription inside Forge Tower v2.1 and prevents overnight palace fade.',
+    interactiveDrillId: 'drawscribe',
+  },
+  {
+    code: 'H4.5',
+    domain: 'H4',
+    domainName: 'Visuospatial & Palace Mechanics',
+    title: 'The Major System (Number-to-Image Converter)',
+    tier: 'High Value',
+    phaseTags: ['P1', 'P6', 'P8'],
+    setup: 'Digits 0–9 consonant code memorized to 100% automaticity (vowels a/e/i/o/u and w/h/y are free fillers).',
+    crewAnalogy: 'Raw numbers slide off palace walls like grease—turn digits into exploding concrete objects (14 = TiRe, 92 = PeN) that bolt permanently onto spots.',
+    neuroMechanism: 'Converts abstract digits without semantic hooks into phonemic consonants that synthesize concrete SASEB imagery for hippocampal place-cell binding inside 5-Palace Architecture.',
+    steps: [
+      '1. Memorize the 0–9 Consonant Code: 0=s/z/soft c · 1=t/d · 2=n · 3=m · 4=r · 5=l · 6=sh/ch/j/soft g · 7=k/hard c/q · 8=f/v · 9=p/b.',
+      '2. Pair the Digits: Split any number into 2-digit chunks (e.g., 1492 → 14 + 92 → T/R + P/N).',
+      '3. Add Vowels for Concrete Nouns: Turn consonants into physical objects you can see and break (T/R = TiRe · P/N = PeN).',
+      '4. Fuse with SASEB & Reverse Check: Smash objects vividly onto your Palace 3 spot, then decode consonants back into exact digits.',
+    ],
+    targetsAndGate: 'Convert any random 6-digit number into 3 linked SASEB images in under 15 seconds with 100% reverse-decoding accuracy.',
+    realWorldTransfer: 'Phase 6 upgrade inside Palace 3 (Kitchen/Dining) for formulas, dates, pin codes, constants, and stats.',
+    interactiveDrillId: 'majorsystem',
   },
 
   // H5 — Executive Planning & Reasoning
@@ -394,6 +508,7 @@ export const HLAB_PROTOCOLS: HLabProtocol[] = [
     ],
     targetsAndGate: 'Resolve 6–8 conflicting blocks under 3–4 hard constraints in under 12 minutes with zero rule violations.',
     realWorldTransfer: 'Real-world logistics, project scheduling, and deadline triage.',
+    interactiveDrillId: 'schedule',
   },
   {
     code: 'H5.4',
@@ -413,6 +528,7 @@ export const HLAB_PROTOCOLS: HLabProtocol[] = [
     ],
     targetsAndGate: '4–5/5 (80%+) analytical questions answered accurately AND zero cooking errors.',
     realWorldTransfer: 'Maintaining calm, accurate judgment amid noisy, time-critical real-world environments.',
+    interactiveDrillId: 'dualtask',
   },
   {
     code: 'H5.5',
@@ -430,6 +546,7 @@ export const HLAB_PROTOCOLS: HLabProtocol[] = [
     ],
     targetsAndGate: '8/8 steps sequenced accurately in under 2 minutes.',
     realWorldTransfer: 'Rapidly assembling operational workflows from messy or fragmented information.',
+    interactiveDrillId: 'schedule',
   },
   {
     code: 'H5.6',
@@ -484,6 +601,7 @@ export const HLAB_PROTOCOLS: HLabProtocol[] = [
     ],
     targetsAndGate: 'Unbroken physical rhythm AND 12+ items/minute (10+/min minimum floor × 2 sessions).',
     realWorldTransfer: 'Verbal poise and rapid recall during public speaking or high-stakes negotiations.',
+    interactiveDrillId: 'dualtask',
   },
   {
     code: 'H6.3',
@@ -501,6 +619,7 @@ export const HLAB_PROTOCOLS: HLabProtocol[] = [
     ],
     targetsAndGate: 'Live notes capture 7+ key points AND 5-sentence summary captures 80%+ of core thesis.',
     realWorldTransfer: 'Live briefings, university lectures, and fast-moving executive meetings.',
+    interactiveDrillId: 'auditory',
   },
   {
     code: 'H6.4',
@@ -556,6 +675,7 @@ export const HLAB_PROTOCOLS: HLabProtocol[] = [
     ],
     targetsAndGate: '10+ new patterns/week toward ~850 auto-recognized patterns; Medium Logic Grid <12 min zero errors.',
     realWorldTransfer: 'Diagnostic intuition across career, relationships, and strategy.',
+    interactiveDrillId: 'sudoku',
   },
   {
     code: 'H7.3',
@@ -576,6 +696,7 @@ export const HLAB_PROTOCOLS: HLabProtocol[] = [
     ],
     targetsAndGate: '8 consecutive weeks of complete Sunday Brain Shower with zero skipped weeks.',
     realWorldTransfer: 'Zero-decay maintenance of your entire 42-month cognitive architecture.',
+    interactiveDrillId: 'rituals',
   },
 
   // H8 — Phase 8 Mastery Protocols
@@ -636,6 +757,7 @@ export const HLAB_PROTOCOLS: HLabProtocol[] = [
     ],
     targetsAndGate: 'Unbroken daily anchor habit sustained for life.',
     realWorldTransfer: 'Permanent preservation of +60–85 IQ-equivalent cognitive gains.',
+    interactiveDrillId: 'rituals',
   },
 ];
 
@@ -791,7 +913,131 @@ export const GLOSSARY_TERMS: GlossaryEntry[] = [
   { term: 'Spirit Zone Bubble', definition: 'Dual-task background stability drill holding an expanding/breathing protective bubble while silently counting 1–100.', crewNote: 'Keeping a calm breathing bubble steady while counting in the foreground.' },
   { term: 'Sub-Zones', definition: 'Hierarchical spatial subdivisions (Top/Middle/Bottom or Front/Back) within a single locus that triple storage capacity.', crewNote: 'Adding Top, Middle, and Bottom shelves to one palace spot.' },
   { term: 'Tiny Brain Scorecard', definition: 'Traffic-light (Green / Yellow / Red) daily and weekly diagnostic feedback system governing pacing and modality pivots.', crewNote: 'Your Sunday scoreboard that tells you when to stretch, steady, or cool down.' },
+  { term: 'Interleaved Practice (H3.6)', definition: 'Mixed-problem training capping same-category reps at 2 and forcing a 3-second strategy call before solving to engage PFC SST→PV disinhibition.', crewNote: 'Mixing different puzzle types together so you spot which tool to grab without a chapter hint.' },
+  { term: 'Major System (H4.5)', definition: 'Phonetic 0–9 digit-to-consonant encoding converter turning abstract numbers into concrete SASEB palace objects.', crewNote: 'Translating slippery digits into physical toys like TiRe (14) and PeN (92).' },
+  { term: 'Wakeful Rest (H1.7)', definition: 'Mandatory 5–15 min eyes-closed, zero-input quiet consolidation period immediately after encoding allowing hippocampal sharp-wave ripple replay.', crewNote: 'Letting freshly poured concrete dry cleanly without scrolling your phone across it.' },
   { term: 'WRAP Encoding (H1.1)', definition: 'Four-step universal encoding backbone: Write → Repeat → Articulate/Associate → Picture.', crewNote: 'Four quick moves that glue any new fact into long-term memory.' },
+];
+
+export const MAJOR_SYSTEM_TABLE: MajorSystemDigit[] = [
+  { digit: '0', consonants: 's, z, soft c', memoryHook: 'Zero starts with Z', sampleWords: '00=SaSs · 01=SeaT · 04=SiR' },
+  { digit: '1', consonants: 't, d', memoryHook: 'One downstroke', sampleWords: '14=TiRe · 12=TiN · 19=TuB' },
+  { digit: '2', consonants: 'n', memoryHook: 'Two downstrokes', sampleWords: '21=NeT · 24=NeRo · 29=kNoB' },
+  { digit: '3', consonants: 'm', memoryHook: 'Three downstrokes', sampleWords: '31=MaT · 34=HaMmeR · 39=MaP' },
+  { digit: '4', consonants: 'r', memoryHook: 'FouR ends in R', sampleWords: '41=RaT · 45=RaiL · 49=RoPe' },
+  { digit: '5', consonants: 'l', memoryHook: 'Roman numeral L = 50', sampleWords: '51=LiD · 54=LuRe · 59=LiP' },
+  { digit: '6', consonants: 'sh, ch, j, soft g', memoryHook: 'Turned 6 looks like J', sampleWords: '61=JeT · 64=JaR · 67=Chalk' },
+  { digit: '7', consonants: 'k, hard c, q', memoryHook: 'Two 7s form a K', sampleWords: '71=CaT · 74=CaR · 79=CaP' },
+  { digit: '8', consonants: 'f, v', memoryHook: 'Cursive f has two loops like 8', sampleWords: '81=FooT · 84=FiRe · 85=FiLe' },
+  { digit: '9', consonants: 'p, b', memoryHook: 'Mirror image of P', sampleWords: '91=BaT · 92=PeN · 94=PeaR' },
+];
+
+export const NUMBER_PEGS_1_TO_10 = [
+  { num: 1, peg: 'Gun', cue: 'Shoots confetti onto item #1' },
+  { num: 2, peg: 'Shoe', cue: 'Stomps or traps item #2 inside a giant sneaker' },
+  { num: 3, peg: 'Tree', cue: 'Grows item #3 on every giant branch' },
+  { num: 4, peg: 'Door', cue: 'Slams open to reveal item #4' },
+  { num: 5, peg: 'Hive', cue: 'Buzzing bees carry item #5 out of golden honey' },
+  { num: 6, peg: 'Sticks', cue: 'A bundle of glowing drumsticks juggles item #6' },
+  { num: 7, peg: 'Heaven', cue: 'Neon angel clouds lift item #7 skyward' },
+  { num: 8, peg: 'Gate', cue: 'Iron garden gate clamps directly onto item #8' },
+  { num: 9, peg: 'Wine / Vine', cue: 'Tangling grapevine wraps tight around item #9' },
+  { num: 10, peg: 'Hen', cue: 'Giant squawking hen hatches item #10 out of a golden egg' },
+];
+
+export const APPENDIX_A_TOOLS: AppendixATool[] = [
+  {
+    id: 'cornell',
+    number: 1,
+    title: 'Cornell Note-Taking System',
+    bestFor: 'Students, lectures & live executive briefings',
+    cosIntegration: 'Splits your page into 3 zones: Left Margin (2.5 in) for cues/questions, Right Area for concise notes, and Bottom for a 1-sentence summary. Upgrades H6.3 Writing + Listening so notes convert effortlessly into H3.1 Active Recall.',
+  },
+  {
+    id: 'elaborative',
+    number: 2,
+    title: 'Elaborative Interrogation',
+    bestFor: 'Fast comprehension of dense science/history concepts',
+    cosIntegration: 'Before building a card or palace spot, ask two mandatory questions aloud: "Why is this true?" and "How does this connect to something I already know?" Feeds directly into H1.1 WRAP (Associate) and H3.3 Knowledge Maps.',
+  },
+  {
+    id: 'story-link',
+    number: 3,
+    title: 'Story / Link Method',
+    bestFor: 'Arbitrary sequential lists (vocab, errands, steps)',
+    cosIntegration: 'Chains items together into one bizarre, humorous, exaggerated story (apple → banana → carrot → dog). Distinct from H5.6 Story Sprint (which trains multi-perspective Theory of Mind).',
+  },
+  {
+    id: 'keyword',
+    number: 4,
+    title: 'Keyword Method',
+    bestFor: 'Foreign language vocabulary',
+    cosIntegration: 'Picks a native-language sound-alike word and binds it visually to the translation (e.g., Spanish gato = cat eating a gateau cake). Loads straight into Palace 2 (Bedroom — Languages & Vocabulary).',
+    palaceLink: 'Palace 2 · Bedroom',
+  },
+  {
+    id: 'number-pegs',
+    number: 5,
+    title: 'Number Pegs (Rhyme Method)',
+    bestFor: 'Fast, disposable 1–10 lists',
+    cosIntegration: 'Pre-locks rhyming anchors (1=gun, 2=shoe, 3=tree, 4=door/tour, 5=hive...). Ideal for quick throwaway lists without cluttering your permanent 15-Spot Bathroom Palace.',
+  },
+  {
+    id: 'binary-systems',
+    number: 6,
+    title: 'Binary Number Systems',
+    bestFor: 'Computer Science, programming, cryptography',
+    cosIntegration: 'Converts binary clusters (010, 101, etc.) into repeatable visual images or letters for permanent storage inside Palace 3 (Technical Domain).',
+    palaceLink: 'Palace 3 · Kitchen & Dining',
+  },
+  {
+    id: 'memory-town',
+    number: 7,
+    title: 'Memory Town Expansion',
+    bestFor: 'Massive encyclopedic projects (500–1,000+ items)',
+    cosIntegration: 'Scales your Phase 6 5-Palace Architecture into a full city district: Supermarket = nouns, Park/Stadium = verbs, Shopping Mall = adjectives, School = theorems.',
+  },
+  {
+    id: 'auditory-musical',
+    number: 8,
+    title: 'Auditory & Musical Mnemonics',
+    subtitle: 'Rhythm, Rhyming, Singing',
+    bestFor: 'Auditory learners, verbatim quotes, stubborn formulas',
+    cosIntegration: 'Pairs rhythmic meter or familiar melodies (Twinkle Twinkle) with your Inner Symphony phonological channel to lock verbatim sequences that resist visual imagery.',
+  },
+];
+
+export const ACADEMIC_PLUGIN_SCHEDULE: AcademicPluginRow[] = [
+  {
+    day: 'Monday',
+    coreSlot: 'Stage 1 Intake + Stage 2 Retrieval',
+    pluginAddition: 'Cornell Notes during class/reading → H3.5 Handwritten Flashcard Loop (Day 1/2/4/7/14) → H1.7 Wakeful Rest (10 min)',
+  },
+  {
+    day: 'Tuesday',
+    coreSlot: 'Stage 3 Synthesis (Feynman)',
+    pluginAddition: 'Add Elaborative Interrogation ("Why?" / "How does this link?") before Feynman → H1.7 Wakeful Rest (5 min)',
+  },
+  {
+    day: 'Wednesday',
+    coreSlot: 'Problem-Solving / Technical Study',
+    pluginAddition: 'H3.6 Interleaved Practice (rotate A → B → C every 2 problems max) + H4.5 Major System for formulas/dates',
+  },
+  {
+    day: 'Thursday',
+    coreSlot: 'Language / Vocabulary Block',
+    pluginAddition: 'Keyword Method + Story / Link Method stored inside Palace 2 (Bedroom)',
+  },
+  {
+    day: 'Friday',
+    coreSlot: 'Stage 4 Spatial & Speed + Audit',
+    pluginAddition: 'H3.5 Day 7 Card Sweep + H1.7 Wakeful Rest (10–15 min)',
+  },
+  {
+    day: 'All Week',
+    coreSlot: 'Commutes & Social Interactions',
+    pluginAddition: 'H1.8 Names & Faces Rapid Lock during real conversations + H6.4 Ecological Dual-Task',
+  },
 ];
 
 export const FAQ_ITEMS: FaqEntry[] = [
@@ -800,7 +1046,7 @@ export const FAQ_ITEMS: FaqEntry[] = [
     answer: 'The 42-month timeline is dictated by the biological rate of oligodendrocyte myelination, dendritic spine stabilization, and multi-palace systems consolidation. Subjective gains appear within weeks, but compressing multi-year structural growth produces fragile performance that collapses under real-world stress.',
   },
   {
-    question: 'Q2: I feel overwhelmed looking at all 30 H-Lab protocols and 8 phases. Where do I focus?',
+    question: 'Q2: I feel overwhelmed looking at all 35 H-Lab protocols and 8 phases. Where do I focus?',
     answer: 'Ignore every phase ahead of your current phase. If you are in Month 1, only Phase 1 exists: Speed Thinking, Chunking, your 15-spot Bathroom Palace, Recording, and your sleep/lifestyle pillars. Complexity scales automatically as earlier circuits become effortless reflexes.',
   },
   {

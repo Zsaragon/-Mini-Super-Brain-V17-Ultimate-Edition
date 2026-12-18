@@ -4,6 +4,7 @@ import { DEFAULT_PALACES, SEED_PATTERNS } from '../data/referenceData';
 import type {
   BlindspotAuditEntry,
   BossTestEntry,
+  CornellNoteEntry,
   CosUserState,
   DailyLogEntry,
   DecisionQuickLogEntry,
@@ -13,9 +14,12 @@ import type {
   KnowledgeMapNode,
   ManualChapterId,
   MentalModelEntry,
+  NameFaceEntry,
   PalaceSpot,
   PatternEntry,
   ReaderPrefs,
+  SpacedBoxDay,
+  SpacedCardEntry,
   StudySessionEntry,
   TrainingModality,
   ViewLens,
@@ -40,6 +44,7 @@ const DEFAULT_STATE: CosUserState = {
     explorerMode: true,
     soundEnabled: true,
     deepDiveMode: true,
+    academicMode: false,
     bookmarks: ['overview', 'part-1b-phase-1', 'part-7-forge-tower'],
     lastWorkspaceTab: 'manual',
     lastChapterId: 'overview',
@@ -103,6 +108,32 @@ const DEFAULT_STATE: CosUserState = {
     },
   ],
   studySessions: [],
+  flashcards: [
+    {
+      id: 'fc-seed-1',
+      frontQuestion: 'How does H1.7 Wakeful Rest boost retention without extra studying?',
+      backAnswer: '5–15 min of quiet, eyes-closed zero-input rest allows hippocampal sharp-wave ripples to replay and stabilize traces before retroactive interference overwrites them.',
+      visualCue: 'Fresh wet concrete curing cleanly behind a barrier',
+      boxDay: 1,
+      handwrittenChecked: false,
+      correctCount: 0,
+      reviewCount: 0,
+      createdAt: '2026-12-01T09:00:00.000Z',
+    },
+    {
+      id: 'fc-seed-2',
+      frontQuestion: 'Major System consonants for 1, 4, 9, and 2 (and concrete example for 1492)?',
+      backAnswer: '1 = t/d, 4 = r, 9 = p/b, 2 = n → 14 = TiRe, 92 = PeN (burning rubber tire crushing a leaking fountain pen).',
+      visualCue: 'TiRe + PeN',
+      boxDay: 2,
+      handwrittenChecked: false,
+      correctCount: 1,
+      reviewCount: 1,
+      createdAt: '2026-12-01T09:05:00.000Z',
+    },
+  ],
+  namesFacesLogs: [],
+  cornellNotes: [],
 };
 
 function loadInitialState(): CosUserState {
@@ -118,6 +149,7 @@ function loadInitialState(): CosUserState {
         ...DEFAULT_STATE.profile,
         ...(parsed.profile || {}),
         deepDiveMode: parsed.profile?.deepDiveMode ?? true,
+        academicMode: parsed.profile?.academicMode ?? false,
         lastWorkspaceTab: parsed.profile?.lastWorkspaceTab ?? 'manual',
         lastChapterId: parsed.profile?.lastChapterId ?? 'overview',
         chapterScrollPositions: parsed.profile?.chapterScrollPositions ?? {},
@@ -131,6 +163,9 @@ function loadInitialState(): CosUserState {
       knowledgeNodes: parsed.knowledgeNodes ?? DEFAULT_STATE.knowledgeNodes,
       mentalModels: Array.isArray(parsed.mentalModels) ? parsed.mentalModels : DEFAULT_STATE.mentalModels,
       studySessions: Array.isArray(parsed.studySessions) ? parsed.studySessions : [],
+      flashcards: Array.isArray(parsed.flashcards) ? parsed.flashcards : DEFAULT_STATE.flashcards,
+      namesFacesLogs: Array.isArray(parsed.namesFacesLogs) ? parsed.namesFacesLogs : [],
+      cornellNotes: Array.isArray(parsed.cornellNotes) ? parsed.cornellNotes : [],
     };
   } catch {
     return DEFAULT_STATE;
@@ -280,6 +315,12 @@ export function useCosStore() {
 
   const toggleDeepDiveMode = () =>
     setState((s) => ({ ...s, profile: { ...s.profile, deepDiveMode: !s.profile.deepDiveMode } }));
+
+  const toggleAcademicMode = () =>
+    setState((s) => ({ ...s, profile: { ...s.profile, academicMode: !s.profile.academicMode } }));
+
+  const setAcademicMode = (academicMode: boolean) =>
+    setState((s) => ({ ...s, profile: { ...s.profile, academicMode } }));
 
   const setLastWorkspaceTab = (lastWorkspaceTab: WorkspaceTab) =>
     setState((s) => ({ ...s, profile: { ...s.profile, lastWorkspaceTab } }));
@@ -544,6 +585,122 @@ export function useCosStore() {
   const deleteStudySession = (id: string) =>
     setState((s) => ({ ...s, studySessions: s.studySessions.filter((st) => st.id !== id) }));
 
+  // H3.5 Spaced Repetition Flashcards
+  const addFlashcard = (card: { frontQuestion: string; backAnswer: string; visualCue?: string; boxDay?: SpacedBoxDay }) =>
+    setState((s) => ({
+      ...s,
+      flashcards: [
+        {
+          id: `fc-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+          frontQuestion: card.frontQuestion,
+          backAnswer: card.backAnswer,
+          visualCue: card.visualCue,
+          boxDay: card.boxDay || 1,
+          handwrittenChecked: false,
+          correctCount: 0,
+          reviewCount: 0,
+          createdAt: new Date().toISOString(),
+        },
+        ...(s.flashcards || []),
+      ],
+    }));
+
+  const reviewFlashcard = (id: string, rating: 'easy' | 'good' | 'fair' | 'hard', handwrittenChecked: boolean) =>
+    setState((s) => {
+      const boxes: SpacedBoxDay[] = [1, 2, 4, 7, 14];
+      return {
+        ...s,
+        flashcards: (s.flashcards || []).map((c) => {
+          if (c.id !== id) return c;
+          const idx = boxes.indexOf(c.boxDay);
+          let nextBox: SpacedBoxDay = c.boxDay;
+          if (rating === 'easy') {
+            nextBox = boxes[Math.min(boxes.length - 1, idx + 2)];
+          } else if (rating === 'good') {
+            nextBox = boxes[Math.min(boxes.length - 1, idx + 1)];
+          } else if (rating === 'fair') {
+            nextBox = c.boxDay;
+          } else {
+            nextBox = 1; // Hard resets to Day 1 loop with error rewrite
+          }
+          return {
+            ...c,
+            boxDay: nextBox,
+            handwrittenChecked,
+            reviewCount: c.reviewCount + 1,
+            correctCount: rating === 'hard' ? c.correctCount : c.correctCount + 1,
+            lastReviewedAt: new Date().toISOString(),
+          };
+        }),
+      };
+    });
+
+  const deleteFlashcard = (id: string): SpacedCardEntry | null => {
+    const removed = (state.flashcards || []).find((c) => c.id === id) || null;
+    setState((s) => ({ ...s, flashcards: (s.flashcards || []).filter((c) => c.id !== id) }));
+    return removed;
+  };
+
+  const restoreFlashcard = (card: SpacedCardEntry) =>
+    setState((s) => ({
+      ...s,
+      flashcards: (s.flashcards || []).some((c) => c.id === card.id) ? s.flashcards : [card, ...(s.flashcards || [])],
+    }));
+
+  // H1.8 Names & Faces Rapid Lock
+  const addNameFaceEntry = (entry: Omit<NameFaceEntry, 'id' | 'createdAt'>) =>
+    setState((s) => ({
+      ...s,
+      namesFacesLogs: [
+        { ...entry, id: `nf-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`, createdAt: new Date().toISOString() },
+        ...(s.namesFacesLogs || []),
+      ],
+    }));
+
+  const markNameFaceRecall = (id: string, recalled24h: boolean | null) =>
+    setState((s) => ({
+      ...s,
+      namesFacesLogs: (s.namesFacesLogs || []).map((n) => (n.id === id ? { ...n, recalled24h } : n)),
+    }));
+
+  const deleteNameFaceEntry = (id: string): NameFaceEntry | null => {
+    const removed = (state.namesFacesLogs || []).find((n) => n.id === id) || null;
+    setState((s) => ({ ...s, namesFacesLogs: (s.namesFacesLogs || []).filter((n) => n.id !== id) }));
+    return removed;
+  };
+
+  const restoreNameFaceEntry = (entry: NameFaceEntry) =>
+    setState((s) => ({
+      ...s,
+      namesFacesLogs: (s.namesFacesLogs || []).some((n) => n.id === entry.id)
+        ? s.namesFacesLogs
+        : [entry, ...(s.namesFacesLogs || [])],
+    }));
+
+  // Appendix A Cornell Notes
+  const addCornellNote = (entry: Omit<CornellNoteEntry, 'id' | 'createdAt'>) =>
+    setState((s) => ({
+      ...s,
+      cornellNotes: [
+        { ...entry, id: `cn-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`, createdAt: new Date().toISOString() },
+        ...(s.cornellNotes || []),
+      ],
+    }));
+
+  const deleteCornellNote = (id: string): CornellNoteEntry | null => {
+    const removed = (state.cornellNotes || []).find((n) => n.id === id) || null;
+    setState((s) => ({ ...s, cornellNotes: (s.cornellNotes || []).filter((n) => n.id !== id) }));
+    return removed;
+  };
+
+  const restoreCornellNote = (entry: CornellNoteEntry) =>
+    setState((s) => ({
+      ...s,
+      cornellNotes: (s.cornellNotes || []).some((n) => n.id === entry.id)
+        ? s.cornellNotes
+        : [entry, ...(s.cornellNotes || [])],
+    }));
+
   const exportBackupJson = () => {
     const payload = JSON.stringify(state, null, 2);
     const blob = new Blob([payload], { type: 'application/json' });
@@ -596,6 +753,7 @@ export function useCosStore() {
           ...DEFAULT_STATE.profile,
           ...parsed.profile,
           deepDiveMode: parsed.profile.deepDiveMode ?? true,
+          academicMode: parsed.profile.academicMode ?? false,
           lastWorkspaceTab: parsed.profile.lastWorkspaceTab ?? 'manual',
           lastChapterId: parsed.profile.lastChapterId ?? 'overview',
           chapterScrollPositions: parsed.profile.chapterScrollPositions ?? {},
@@ -616,6 +774,9 @@ export function useCosStore() {
         knowledgeNodes: Array.isArray(parsed.knowledgeNodes) ? parsed.knowledgeNodes : DEFAULT_STATE.knowledgeNodes,
         mentalModels: Array.isArray(parsed.mentalModels) ? parsed.mentalModels : DEFAULT_STATE.mentalModels,
         studySessions: Array.isArray(parsed.studySessions) ? parsed.studySessions : [],
+        flashcards: Array.isArray(parsed.flashcards) ? parsed.flashcards : DEFAULT_STATE.flashcards,
+        namesFacesLogs: Array.isArray(parsed.namesFacesLogs) ? parsed.namesFacesLogs : [],
+        cornellNotes: Array.isArray(parsed.cornellNotes) ? parsed.cornellNotes : [],
       });
       return { ok: true, message: 'Backup restored successfully.' };
     } catch {
@@ -647,6 +808,8 @@ export function useCosStore() {
     toggleExplorerMode,
     toggleSound,
     toggleDeepDiveMode,
+    toggleAcademicMode,
+    setAcademicMode,
     setLastWorkspaceTab,
     setLastChapterId,
     setChapterScrollPosition,
@@ -679,6 +842,17 @@ export function useCosStore() {
     restoreMentalModel,
     addStudySession,
     deleteStudySession,
+    addFlashcard,
+    reviewFlashcard,
+    deleteFlashcard,
+    restoreFlashcard,
+    addNameFaceEntry,
+    markNameFaceRecall,
+    deleteNameFaceEntry,
+    restoreNameFaceEntry,
+    addCornellNote,
+    deleteCornellNote,
+    restoreCornellNote,
     exportBackupJson,
     copyBackupToClipboard,
     importBackupJson,

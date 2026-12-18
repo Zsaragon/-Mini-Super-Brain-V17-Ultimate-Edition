@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { MANUAL_CHAPTERS, PHASES } from '../data/manualData';
 import {
+  APPENDIX_A_TOOLS,
   DIAGNOSTIC_MATRIX,
   FORGE_TOWER_STATIONS,
   GLOSSARY_TERMS,
@@ -42,6 +43,7 @@ interface CommandPaletteProps {
   modality: TrainingModality;
   soundEnabled: boolean;
   deepDiveMode: boolean;
+  academicMode: boolean;
   bookmarks: string[];
   onJumpChapter: (id: ManualChapterId) => void;
   onNavigateWorkspace: (tab: WorkspaceTab) => void;
@@ -49,6 +51,7 @@ interface CommandPaletteProps {
   onToggleLens: () => void;
   onToggleModality: () => void;
   onToggleDeepDive: () => void;
+  onToggleAcademicMode: () => void;
   onToggleSound: () => void;
   onCopyBackup: () => void;
   onExportBackup: () => void;
@@ -61,6 +64,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   modality,
   soundEnabled,
   deepDiveMode,
+  academicMode,
   bookmarks,
   onJumpChapter,
   onNavigateWorkspace,
@@ -68,6 +72,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onToggleLens,
   onToggleModality,
   onToggleDeepDive,
+  onToggleAcademicMode,
   onToggleSound,
   onCopyBackup,
   onExportBackup,
@@ -133,6 +138,18 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         keywords: 'deep dive explain why popover terms',
         onSelect: () => {
           onToggleDeepDive();
+          onClose();
+        },
+      },
+      {
+        id: 'act-academic',
+        category: 'Action',
+        title: `${academicMode ? 'Disable' : 'Enable'} Academic Mode (Appendix A & Schedule)`,
+        subtitle: 'Toggle optional 8-tool academic toolkit & Mon–Fri plug-in schedule',
+        emoji: '🎓',
+        keywords: 'academic appendix cornell keyword number pegs binary memory town schedule',
+        onSelect: () => {
+          onToggleAcademicMode();
           onClose();
         },
       },
@@ -303,8 +320,24 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       });
     });
 
+    APPENDIX_A_TOOLS.forEach((tool) => {
+      items.push({
+        id: `appa-${tool.id}`,
+        category: 'Glossary',
+        title: `Appendix A #${tool.number}: ${tool.title}`,
+        subtitle: `${tool.bestFor} · ${tool.cosIntegration}`,
+        emoji: '🎓',
+        keywords: `appendix academic ${tool.title} ${tool.bestFor} ${tool.cosIntegration}`,
+        onSelect: () => {
+          onJumpChapter('part-6-appendix');
+          onClose();
+        },
+      });
+    });
+
     return items;
   }, [
+    academicMode,
     bookmarks,
     deepDiveMode,
     lens,
@@ -315,6 +348,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     onJumpChapter,
     onNavigateWorkspace,
     onOpenQuickLog,
+    onToggleAcademicMode,
     onToggleDeepDive,
     onToggleLens,
     onToggleModality,

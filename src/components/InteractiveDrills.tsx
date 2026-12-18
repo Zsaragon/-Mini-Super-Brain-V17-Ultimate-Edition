@@ -24,9 +24,13 @@ import {
   type GlyphKey,
 } from '../data/visualSemantics';
 import type {
+  CornellNoteEntry,
   DecisionQuickLogEntry,
   DrillRunEntry,
+  NameFaceEntry,
   RootNeed,
+  SpacedBoxDay,
+  SpacedCardEntry,
   StudySessionEntry,
   TrainingModality,
 } from '../types/cos';
@@ -50,6 +54,14 @@ import {
   VisualDiffAndSequenceLab,
   WrapAndNarrativeLab,
 } from './MasteryLabs';
+import {
+  AcademicToolkitPanel,
+  InterleavedPracticeLab,
+  MajorSystemTrainer,
+  NamesFacesTrainer,
+  SpacedFlashcardLab,
+  WakefulRestTrainer,
+} from './ExpansionDrills';
 
 interface DrillBaseProps {
   modality: TrainingModality;
@@ -2275,6 +2287,20 @@ export const DrillWorkbench: React.FC<{
   onLogDrill: (entry: Omit<DrillRunEntry, 'id' | 'createdAt'>) => void;
   onSaveQuickDecision: (entry: Omit<DecisionQuickLogEntry, 'id'>) => void;
   onSaveStudySession?: (entry: Omit<StudySessionEntry, 'id'>) => void;
+  academicMode?: boolean;
+  onToggleAcademicMode?: () => void;
+  flashcards?: SpacedCardEntry[];
+  onAddFlashcard?: (card: { frontQuestion: string; backAnswer: string; visualCue?: string; boxDay?: SpacedBoxDay }) => void;
+  onReviewFlashcard?: (id: string, rating: 'easy' | 'good' | 'fair' | 'hard', handwrittenChecked: boolean) => void;
+  onDeleteFlashcard?: (id: string) => void;
+  namesFacesLogs?: NameFaceEntry[];
+  onAddNameFaceEntry?: (entry: Omit<NameFaceEntry, 'id' | 'createdAt'>) => void;
+  onMarkNameFaceRecall?: (id: string, recalled24h: boolean | null) => void;
+  onDeleteNameFaceEntry?: (id: string) => void;
+  cornellNotes?: CornellNoteEntry[];
+  onAddCornellNote?: (entry: Omit<CornellNoteEntry, 'id' | 'createdAt'>) => void;
+  onDeleteCornellNote?: (id: string) => void;
+  drillFocusRequest?: { domainId: string; drillId: string; nonce: number } | null;
 }> = ({
   modality,
   soundEnabled,
@@ -2282,9 +2308,29 @@ export const DrillWorkbench: React.FC<{
   onLogDrill,
   onSaveQuickDecision,
   onSaveStudySession,
+  academicMode = false,
+  onToggleAcademicMode,
+  flashcards,
+  onAddFlashcard,
+  onReviewFlashcard,
+  onDeleteFlashcard,
+  namesFacesLogs,
+  onAddNameFaceEntry,
+  onMarkNameFaceRecall,
+  onDeleteNameFaceEntry,
+  cornellNotes,
+  onAddCornellNote,
+  onDeleteCornellNote,
+  drillFocusRequest,
 }) => {
   const [selected, setSelected] = useState<string>('speed');
   const [domainId, setDomainId] = useState<string>('core');
+
+  useEffect(() => {
+    if (!drillFocusRequest) return;
+    setDomainId(drillFocusRequest.domainId);
+    setSelected(drillFocusRequest.drillId);
+  }, [drillFocusRequest]);
 
   const domains = [
     {
@@ -2294,18 +2340,29 @@ export const DrillWorkbench: React.FC<{
     },
     {
       id: 'h1',
-      label: 'H1 · Encoding & Cards',
-      drillIds: ['wrap', 'cards'],
+      label: 'H1 · Encoding, Rest & Names',
+      drillIds: ['wrap', 'cards', 'wakefulrest', 'namesfaces'],
     },
     {
       id: 'h2h3',
-      label: 'H2–H3 · Focus, Chains & Study',
-      drillIds: ['auditory', 'trail', 'nback', 'focus', 'wm', 'study', 'speedread', 'reverse'],
+      label: 'H2–H3 · Focus, Chains, Flashcards & Interleaving',
+      drillIds: [
+        'auditory',
+        'trail',
+        'nback',
+        'focus',
+        'wm',
+        'study',
+        'speedread',
+        'reverse',
+        'spacedcards',
+        'interleaved',
+      ],
     },
     {
       id: 'h4',
-      label: 'H4 · Spatial & Inner Scribe',
-      drillIds: ['corsi', 'visualdiff', 'drawscribe'],
+      label: 'H4 · Spatial, Inner Scribe & Major System',
+      drillIds: ['corsi', 'visualdiff', 'drawscribe', 'majorsystem'],
     },
     {
       id: 'h5h6',
@@ -2317,6 +2374,15 @@ export const DrillWorkbench: React.FC<{
       label: 'H7–H8 · Fluency, Rituals & Oracle',
       drillIds: ['sudoku', 'fluency', 'rituals', 'decision'],
     },
+    ...(academicMode
+      ? [
+          {
+            id: 'academic',
+            label: 'Appendix A · Academic Toolkit',
+            drillIds: ['academic'],
+          },
+        ]
+      : []),
   ];
 
   const tabs = [
@@ -2325,12 +2391,17 @@ export const DrillWorkbench: React.FC<{
     { id: 'recording', label: 'Recording (90%+)', icon: Volume2 },
     { id: 'wrap', label: 'H1.1–1.5 WRAP & Story', icon: Layers },
     { id: 'cards', label: 'H1.6 Card Flash', icon: Eye },
+    { id: 'wakefulrest', label: 'H1.7 Wakeful Rest', icon: Flame },
+    { id: 'namesfaces', label: 'H1.8 Names & Faces', icon: Eye },
     { id: 'auditory', label: 'H2.1/6.3 Auditory', icon: Volume2 },
     { id: 'trail', label: 'H2.2 Trail-Making', icon: Compass },
     { id: 'visualdiff', label: 'H2.3/4.3 Diff & Desk', icon: Eye },
     { id: 'wm', label: 'H3.1–3.3 Chains & Span', icon: Layers },
+    { id: 'spacedcards', label: 'H3.5 Handwritten Cards', icon: Layers },
+    { id: 'interleaved', label: 'H3.6 Interleaved Practice', icon: RotateCcw },
     { id: 'corsi', label: 'H4.1 Corsi Grid', icon: Compass },
     { id: 'drawscribe', label: 'H4.2/4.4 Draw & Scribe', icon: Sparkles },
+    { id: 'majorsystem', label: 'H4.5 Major System (0–9)', icon: Sparkles },
     { id: 'nback', label: 'H2.2 Dual N-Back', icon: AlertTriangle },
     { id: 'reverse', label: 'H3.4 Reverse-Inhibition', icon: RotateCcw },
     { id: 'viz', label: 'Flame / Bubble / Closet', icon: Flame },
@@ -2344,6 +2415,7 @@ export const DrillWorkbench: React.FC<{
     { id: 'fluency', label: 'H7.1 Category Fluency', icon: CheckCircle2 },
     { id: 'rituals', label: 'Carousel · Walk · Shower · Anchor', icon: Sparkles },
     { id: 'decision', label: '8-Step / Glyphs / Oracle', icon: Dices },
+    ...(academicMode ? [{ id: 'academic', label: 'Appendix A · 8 Tools & Schedule', icon: Layers }] : []),
   ];
 
   const activeDomain = domains.find((d) => d.id === domainId) || domains[0];
@@ -2357,7 +2429,7 @@ export const DrillWorkbench: React.FC<{
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-medium text-emerald-400">
-            ⚡ Live H-Lab &amp; Core Skill Bench · 24 Interactive Drills
+            ⚡ Live H-Lab &amp; Core Skill Bench · {tabs.length} Interactive Drills
           </p>
           <h2 className="mt-1 text-2xl font-semibold text-slate-50">
             Interactive Training Simulators &amp; Timers
@@ -2370,11 +2442,33 @@ export const DrillWorkbench: React.FC<{
             modality and records results straight into your Cognitive Logbook.
           </p>
         </div>
-        {wakeCount > 0 && (
-          <div className="text-xs font-medium text-emerald-300 font-mono-tabular">
-            {wakeHeld ? 'Screen Awake Active' : 'Timer Running'}
-          </div>
-        )}
+        <div className="flex items-center gap-2">
+          {onToggleAcademicMode && (
+            <button
+              type="button"
+              onClick={() => {
+                const next = !academicMode;
+                onToggleAcademicMode();
+                if (!next && domainId === 'academic') {
+                  setDomainId('core');
+                  setSelected('speed');
+                }
+              }}
+              className={`min-h-[36px] rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+                academicMode
+                  ? 'border-violet-400 bg-violet-500/20 text-violet-200 font-semibold'
+                  : 'border-slate-700 bg-[#121A2B] text-slate-300 hover:border-violet-400'
+              }`}
+            >
+              🎓 Academic Mode: {academicMode ? 'On' : 'Off'}
+            </button>
+          )}
+          {wakeCount > 0 && (
+            <div className="text-xs font-medium text-emerald-300 font-mono-tabular">
+              {wakeHeld ? 'Screen Awake Active' : 'Timer Running'}
+            </div>
+          )}
+        </div>
       </div>
 
       <div className={`space-y-2.5 rounded-lg bg-[#121A2B] p-3.5 border ${activeDomainPalette.border}`}>
@@ -2418,7 +2512,7 @@ export const DrillWorkbench: React.FC<{
           </div>
           <DeepDiveButton
             id={`drill-${selected}`}
-            label="Why this drill works (3 steps)"
+            label="Why this drill works"
             compact
           />
         </div>
@@ -2461,6 +2555,20 @@ export const DrillWorkbench: React.FC<{
         {selected === 'cards' && (
           <CardExposureTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
         )}
+        {selected === 'wakefulrest' && (
+          <WakefulRestTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+        )}
+        {selected === 'namesfaces' && (
+          <NamesFacesTrainer
+            modality={modality}
+            soundEnabled={soundEnabled}
+            onLogDrill={onLogDrill}
+            entries={namesFacesLogs}
+            onAddEntry={onAddNameFaceEntry}
+            onMarkRecall={onMarkNameFaceRecall}
+            onDeleteEntry={onDeleteNameFaceEntry}
+          />
+        )}
         {selected === 'auditory' && (
           <AuditoryAndListeningLab modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
         )}
@@ -2473,11 +2581,28 @@ export const DrillWorkbench: React.FC<{
         {selected === 'wm' && (
           <WorkingMemoryArithmeticSuite modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
         )}
+        {selected === 'spacedcards' && (
+          <SpacedFlashcardLab
+            modality={modality}
+            soundEnabled={soundEnabled}
+            onLogDrill={onLogDrill}
+            cards={flashcards}
+            onAddCard={onAddFlashcard}
+            onReviewCard={onReviewFlashcard}
+            onDeleteCard={onDeleteFlashcard}
+          />
+        )}
+        {selected === 'interleaved' && (
+          <InterleavedPracticeLab modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+        )}
         {selected === 'corsi' && (
           <CorsiGridTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
         )}
         {selected === 'drawscribe' && (
           <SpatialDrawAndScribeLab modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+        )}
+        {selected === 'majorsystem' && (
+          <MajorSystemTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
         )}
         {selected === 'nback' && (
           <DualNBackTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
@@ -2525,6 +2650,16 @@ export const DrillWorkbench: React.FC<{
             modality={modality}
             soundEnabled={soundEnabled}
             onSaveQuickDecision={onSaveQuickDecision}
+          />
+        )}
+        {selected === 'academic' && onToggleAcademicMode && (
+          <AcademicToolkitPanel
+            academicMode={academicMode}
+            onToggleAcademicMode={onToggleAcademicMode}
+            cornellNotes={cornellNotes}
+            onAddCornellNote={onAddCornellNote}
+            onDeleteCornellNote={onDeleteCornellNote}
+            onAddFlashcard={onAddFlashcard}
           />
         )}
       </div>

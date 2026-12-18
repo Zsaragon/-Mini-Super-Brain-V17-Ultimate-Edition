@@ -62,6 +62,7 @@ import {
   type CalloutKind,
 } from '../data/visualSemantics';
 import type {
+  CornellNoteEntry,
   CosUserState,
   DailyLogEntry,
   DailySymbol,
@@ -69,9 +70,11 @@ import type {
   DrillRunEntry,
   ForgeTowerRun,
   ManualChapterId,
+  NameFaceEntry,
   PalaceSpot,
   PhaseOverviewData,
   ReaderPrefs,
+  SpacedBoxDay,
   StudySessionEntry,
   WorkspaceTab,
 } from '../types/cos';
@@ -109,6 +112,14 @@ import {
 } from './MasteryLabs';
 import { DeepDiveButton, DeepDiveText } from './DeepDive';
 import { PalaceArchitect } from './PalaceAndPatternStudio';
+import {
+  AcademicToolkitPanel,
+  InterleavedPracticeLab,
+  MajorSystemTrainer,
+  NamesFacesTrainer,
+  SpacedFlashcardLab,
+  WakefulRestTrainer,
+} from './ExpansionDrills';
 
 interface ManualReaderProps {
   chapterId: ManualChapterId;
@@ -129,6 +140,16 @@ interface ManualReaderProps {
   onDeleteFieldNote: (id: string) => void;
   onSetActivePhase: (phaseId: string) => void;
   onUpdateReaderPrefs?: (patch: Partial<ReaderPrefs>) => void;
+  onToggleAcademicMode?: () => void;
+  onLaunchDrill?: (domainId: string, drillId: string) => void;
+  onAddFlashcard?: (card: { frontQuestion: string; backAnswer: string; visualCue?: string; boxDay?: SpacedBoxDay }) => void;
+  onReviewFlashcard?: (id: string, rating: 'easy' | 'good' | 'fair' | 'hard', handwrittenChecked: boolean) => void;
+  onDeleteFlashcard?: (id: string) => void;
+  onAddNameFaceEntry?: (entry: Omit<NameFaceEntry, 'id' | 'createdAt'>) => void;
+  onMarkNameFaceRecall?: (id: string, recalled24h: boolean | null) => void;
+  onDeleteNameFaceEntry?: (id: string) => void;
+  onAddCornellNote?: (entry: Omit<CornellNoteEntry, 'id' | 'createdAt'>) => void;
+  onDeleteCornellNote?: (id: string) => void;
 }
 
 const SectionHeading: React.FC<{ kicker?: string; title: string; subtitle?: string }> = ({
@@ -427,8 +448,19 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
   onDeleteFieldNote,
   onSetActivePhase,
   onUpdateReaderPrefs,
+  onToggleAcademicMode,
+  onLaunchDrill,
+  onAddFlashcard,
+  onReviewFlashcard,
+  onDeleteFlashcard,
+  onAddNameFaceEntry,
+  onMarkNameFaceRecall,
+  onDeleteNameFaceEntry,
+  onAddCornellNote,
+  onDeleteCornellNote,
 }) => {
   const { lens, modality, soundEnabled } = state.profile;
+  const academicMode = Boolean(state.profile.academicMode);
   const readerPrefs: ReaderPrefs = state.profile.readerPrefs || {
     fontSize: 'base',
     lineSpacing: 'relaxed',
@@ -1000,7 +1032,10 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
               <div className="rounded-md border border-slate-800 bg-[#0B111E] p-4 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <h4 className="font-semibold text-sky-300">1.2.3 Basal Ganglia STDP</h4>
-                  <DeepDiveButton id="basal-ganglia" compact label="Why" />
+                  <div className="flex items-center gap-1">
+                    <DeepDiveButton id="basal-ganglia" compact label="Why" />
+                    <DeepDiveButton id="stdp" compact label="STDP" />
+                  </div>
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
                   <DeepDiveText
@@ -1159,16 +1194,25 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
               🚦 Tiny Brain Scorecard · Automated Traffic-Light Rules
             </h4>
             <div className="grid gap-3 md:grid-cols-3 text-xs">
-              <div className="rounded border border-emerald-500/35 bg-emerald-950/20 p-3 text-emerald-200 space-y-1">
-                <div className="font-bold">🟢 GREEN × 2 Weeks</div>
+              <div className="rounded border border-emerald-500/35 bg-emerald-950/20 p-3 text-emerald-200 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="font-bold">🟢 GREEN × 2 Weeks</div>
+                  <DeepDiveButton id="boss-green" compact label="Why" />
+                </div>
                 <p>Met all Exit Gate targets cleanly. Cleared to stretch into harder reps inside the current phase.</p>
               </div>
-              <div className="rounded border border-amber-500/35 bg-amber-950/20 p-3 text-amber-200 space-y-1">
-                <div className="font-bold">🟡 YELLOW × 3–4 Weeks</div>
+              <div className="rounded border border-amber-500/35 bg-amber-950/20 p-3 text-amber-200 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="font-bold">🟡 YELLOW × 3–4 Weeks</div>
+                  <DeepDiveButton id="boss-yellow" compact label="Why" />
+                </div>
                 <p>Close (1–2 gaps). Hold steady, add 2–4 consolidation weeks, and toggle 🗣️ Embodied ↔ 🤫 Silent modality.</p>
               </div>
-              <div className="rounded border border-rose-500/35 bg-rose-950/20 p-3 text-rose-200 space-y-1">
-                <div className="font-bold">🔴 RED × 2 Weeks</div>
+              <div className="rounded border border-rose-500/35 bg-rose-950/20 p-3 text-rose-200 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="font-bold">🔴 RED × 2 Weeks</div>
+                  <DeepDiveButton id="boss-red" compact label="Why" />
+                </div>
                 <p>Missed multiple / strained. Activate Light Track (50% reps), double Flame Seed / Spirit Zone warm-ups, take 1-week reset. Exit Gates never drop.</p>
               </div>
             </div>
@@ -1302,6 +1346,23 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             subtitle="Builds background imagery stability and phonological gating prior to Phases 3 and 5."
           />
           <VisualizationTimer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+
+          {/* Post-Encoding Cool-Down & Social Transfer (H1.7 & H1.8) */}
+          <SectionHeading
+            kicker="3.7B Cool-Down Consolidation & Social Transfer"
+            title="H1.7 Wakeful Rest & H1.8 Names & Faces Rapid Lock"
+            subtitle="Protect post-encoding sharp-wave ripples with a mandatory 5–10m quiet rest buffer, and lock real names via permanent landmarks."
+          />
+          <WakefulRestTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          <NamesFacesTrainer
+            modality={modality}
+            soundEnabled={soundEnabled}
+            onLogDrill={onLogDrill}
+            entries={state.namesFacesLogs}
+            onAddEntry={onAddNameFaceEntry}
+            onMarkRecall={onMarkNameFaceRecall}
+            onDeleteEntry={onDeleteNameFaceEntry}
+          />
 
           {/* Phase 1 Normalized 3.8–3.10 Reference */}
           <SectionHeading
@@ -1515,6 +1576,24 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
           />
           <SpeedReadingTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
           <FocusBlockTimer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+
+          {/* H3.5 Spaced Flashcard Loop & H3.6 Interleaved Practice */}
+          <SectionHeading
+            kicker="Phase 3 Retrieval & Discrimination Upgrades"
+            title="H3.5 Handwritten Flashcard Loop & H3.6 Interleaved Practice"
+            subtitle="Track multi-week Day 1/2/4/7/14 forgetting curves via handwritten blind recall, and mix unlabeled problem types with a 2-item cap."
+          />
+          <SpacedFlashcardLab
+            modality={modality}
+            soundEnabled={soundEnabled}
+            onLogDrill={onLogDrill}
+            cards={state.flashcards}
+            onAddCard={onAddFlashcard}
+            onReviewCard={onReviewFlashcard}
+            onDeleteCard={onDeleteFlashcard}
+          />
+          <InterleavedPracticeLab modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          <WakefulRestTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
 
           <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-2 text-xs">
             <div className="font-semibold text-amber-300">5.6 Phase 3 Diagnostic Troubleshooting</div>
@@ -1870,6 +1949,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
 
           <CorsiGridTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
           <VisualDiffAndSequenceLab modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          <MajorSystemTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
 
           <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-2 text-xs">
             <div className="font-semibold text-rose-300">8.8 Phase 6 Diagnostic Troubleshooting</div>
@@ -2115,6 +2195,30 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                 H7: { emoji: '🧩', color: 'violet' },
                 H8: { emoji: '🌊', color: 'emerald' },
               };
+              const drillTargetMap: Record<string, { domainId: string; drillId: string }> = {
+                wrap: { domainId: 'h1', drillId: 'wrap' },
+                cards: { domainId: 'h1', drillId: 'cards' },
+                wakefulrest: { domainId: 'h1', drillId: 'wakefulrest' },
+                namesfaces: { domainId: 'h1', drillId: 'namesfaces' },
+                auditory: { domainId: 'h2h3', drillId: 'auditory' },
+                'dual-nback': { domainId: 'h2h3', drillId: 'nback' },
+                'focus-block': { domainId: 'h2h3', drillId: 'focus' },
+                'mental-chains': { domainId: 'h2h3', drillId: 'wm' },
+                'reverse-inhibition': { domainId: 'h2h3', drillId: 'reverse' },
+                spacedcards: { domainId: 'h2h3', drillId: 'spacedcards' },
+                interleaved: { domainId: 'h2h3', drillId: 'interleaved' },
+                'corsi-grid': { domainId: 'h4', drillId: 'corsi' },
+                visualdiff: { domainId: 'h4', drillId: 'visualdiff' },
+                drawscribe: { domainId: 'h4', drillId: 'drawscribe' },
+                majorsystem: { domainId: 'h4', drillId: 'majorsystem' },
+                'tower-of-hanoi': { domainId: 'h5h6', drillId: 'hanoi' },
+                schedule: { domainId: 'h5h6', drillId: 'schedule' },
+                dualtask: { domainId: 'h5h6', drillId: 'dualtask' },
+                sudoku: { domainId: 'h7h8', drillId: 'sudoku' },
+                'category-fluency': { domainId: 'h7h8', drillId: 'fluency' },
+                rituals: { domainId: 'h7h8', drillId: 'rituals' },
+              };
+              const drillLink = lab.interactiveDrillId ? drillTargetMap[lab.interactiveDrillId] : undefined;
               const dMeta = domainMap[lab.domain] || { emoji: '🧪', color: 'sky' as const };
               const pal = DOMAIN_PALETTES[dMeta.color];
               return (
@@ -2136,9 +2240,20 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                     </div>
                     <h4 className="text-base font-semibold text-slate-100 mt-1">{lab.title}</h4>
                   </div>
-                  {lab.interactiveDrillId && (
-                    <DeepDiveButton id={`drill-${lab.interactiveDrillId}`} compact label="Why it works" />
-                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {drillLink && (
+                      <DeepDiveButton id={`drill-${drillLink.drillId}`} compact label="Why it works" />
+                    )}
+                    {drillLink && onLaunchDrill && (
+                      <button
+                        type="button"
+                        onClick={() => onLaunchDrill(drillLink.domainId, drillLink.drillId)}
+                        className="rounded border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 hover:bg-emerald-500/25"
+                      >
+                        Launch Live Drill →
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 <p className="text-xs text-slate-300 leading-relaxed">
@@ -2164,11 +2279,15 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                 <div className="grid gap-2 sm:grid-cols-2 text-xs pt-1">
                   <div className="rounded border border-slate-800 bg-[#0B111E] p-2.5">
                     <span className="font-semibold text-emerald-300">Targets & Exit Gate: </span>
-                    <span className="text-slate-300">{lab.targetsAndGate}</span>
+                    <span className="text-slate-300">
+                      <DeepDiveText text={lab.targetsAndGate} />
+                    </span>
                   </div>
                   <div className="rounded border border-slate-800 bg-[#0B111E] p-2.5">
                     <span className="font-semibold text-sky-300">Real-World Transfer: </span>
-                    <span className="text-slate-300">{lab.realWorldTransfer}</span>
+                    <span className="text-slate-300">
+                      <DeepDiveText text={lab.realWorldTransfer} />
+                    </span>
                   </div>
                 </div>
 
@@ -2181,6 +2300,24 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
               </div>
               );
             })}
+          </div>
+
+          <div className="rounded-lg border border-violet-500/35 bg-[#121A2B] p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div>
+              <div className="font-semibold text-violet-200">
+                Looking for Specialized Academic Tools (Cornell Notes, Keyword Method, Binary, Number Pegs)?
+              </div>
+              <p className="text-slate-400 mt-0.5">
+                Per System Rule 2, those 8 tools live in optional Appendix A &amp; the Student/Academic Plug-In Schedule.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onSelectChapter('part-6-appendix')}
+              className="rounded-md border border-violet-500/40 bg-violet-500/15 px-3 py-1.5 font-semibold text-violet-200 hover:bg-violet-500/25 whitespace-nowrap"
+            >
+              Open Appendix A →
+            </button>
           </div>
         </div>
       )}
@@ -2253,16 +2390,49 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                     <th className="px-3.5 py-2.5">Observable Symptom</th>
                     <th className="px-3.5 py-2.5">Neurobiological Bottleneck</th>
                     <th className="px-3.5 py-2.5">Exact Remediation</th>
+                    <th className="px-3.5 py-2.5">Drill / Why</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/70">
-                  {filteredMatrix.map((row) => (
-                    <tr key={row.id}>
-                      <td className="px-3.5 py-2.5 font-semibold text-rose-300">{row.symptom}</td>
-                      <td className="px-3.5 py-2.5 text-slate-400">{row.bottleneck}</td>
-                      <td className="px-3.5 py-2.5 text-slate-200 leading-relaxed">{row.remediation}</td>
-                    </tr>
-                  ))}
+                  {filteredMatrix.map((row) => {
+                    const diagLinkMap: Record<string, { domainId: string; drillId: string; deepDiveId: string }> = {
+                      'speed-thinking': { domainId: 'core', drillId: 'speed', deepDiveId: 'drill-speed' },
+                      chunking: { domainId: 'core', drillId: 'chunking', deepDiveId: 'drill-chunking' },
+                      recording: { domainId: 'core', drillId: 'recording', deepDiveId: 'drill-recording' },
+                      closet: { domainId: 'core', drillId: 'viz', deepDiveId: 'mental-incineration-closet' },
+                      'glyph-pipeline': { domainId: 'core', drillId: 'decision', deepDiveId: 'drill-decision' },
+                    };
+                    const linkInfo = row.linkedDrillId ? diagLinkMap[row.linkedDrillId] : undefined;
+                    return (
+                      <tr key={row.id}>
+                        <td className="px-3.5 py-2.5 font-semibold text-rose-300 align-top">{row.symptom}</td>
+                        <td className="px-3.5 py-2.5 text-slate-400 align-top">
+                          <DeepDiveText text={row.bottleneck} />
+                        </td>
+                        <td className="px-3.5 py-2.5 text-slate-200 leading-relaxed align-top">
+                          <DeepDiveText text={row.remediation} />
+                        </td>
+                        <td className="px-3.5 py-2.5 align-top whitespace-nowrap">
+                          {linkInfo ? (
+                            <div className="flex flex-col gap-1.5 items-start">
+                              <DeepDiveButton id={linkInfo.deepDiveId} compact label="Why" />
+                              {onLaunchDrill && (
+                                <button
+                                  type="button"
+                                  onClick={() => onLaunchDrill(linkInfo.domainId, linkInfo.drillId)}
+                                  className="rounded border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-200 hover:bg-emerald-500/25"
+                                >
+                                  Open Drill →
+                                </button>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-slate-600">—</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -2285,17 +2455,58 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
               />
             </div>
             <div className="grid gap-3 md:grid-cols-2">
-              {filteredGlossary.map((g) => (
-                <div key={g.term} className="rounded-md border border-slate-800 bg-[#121A2B] p-3.5 text-xs space-y-1">
-                  <div className="font-semibold text-sky-300">{g.term}</div>
-                  <p className="text-slate-300 leading-relaxed">
-                    <DeepDiveText text={lens === 'crew' ? g.crewNote : g.definition} />
-                  </p>
-                  <p className="text-[11px] text-slate-500">
-                    {lens === 'crew' ? `Neuro: ${g.definition}` : `Brain Crew: ${g.crewNote}`}
-                  </p>
-                </div>
-              ))}
+              {filteredGlossary.map((g) => {
+                const glossaryDeepMap: Record<string, string> = {
+                  Amygdala: 'amygdala',
+                  'Basal Ganglia': 'basal-ganglia',
+                  'BDNF (Brain-Derived Neurotrophic Factor)': 'rule-sleep',
+                  'Brain Shower (H7.3)': 'brain-shower',
+                  Cerebellum: 'cerebellum',
+                  Chunking: 'chunking',
+                  'Cognitive Operating System (COS)': 'phase-1',
+                  'Corpus Callosum': 'corpus-callosum',
+                  'Dual-Modality Training': 'dual-modality',
+                  'Exit Gate': 'rule-gates',
+                  'Feynman Learning Loop (H3.2)': 'feynman',
+                  'Flame Seed': 'flame-seed',
+                  'Forge Tower v2.1': 'forge-station-0',
+                  'Glyph (SPARK, WEB, PRISM, BLOOM)': 'glyph-SPARK',
+                  Hippocampus: 'hippocampus',
+                  'Inner Scribe (H4.4)': 'inner-scribe',
+                  'Inner Symphony': 'inner-symphony',
+                  'Knowledge Map (H3.3)': 'knowledge-map',
+                  'Landscape Memory': 'phase-6',
+                  'Memory Palace (Method of Loci)': 'palace-5-system',
+                  'Mental Incineration Closet': 'mental-incineration-closet',
+                  Myelination: 'myelination',
+                  'N-Back Task (H2.2)': 'drill-nback',
+                  'Pattern Library (H7.2)': 'pattern-catalog',
+                  Proceduralization: 'basal-ganglia',
+                  Recording: 'recording',
+                  'Spirit Zone Bubble': 'spirit-zone',
+                  'Sub-Zones': 'sub-zones',
+                  'Tiny Brain Scorecard': 'boss-test',
+                  'Interleaved Practice (H3.6)': 'drill-interleaved',
+                  'Major System (H4.5)': 'drill-majorsystem',
+                  'Wakeful Rest (H1.7)': 'drill-wakefulrest',
+                  'WRAP Encoding (H1.1)': 'wrap',
+                };
+                const ddId = glossaryDeepMap[g.term];
+                return (
+                  <div key={g.term} className="rounded-md border border-slate-800 bg-[#121A2B] p-3.5 text-xs space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-semibold text-sky-300">{g.term}</div>
+                      {ddId && <DeepDiveButton id={ddId} compact label="Steps" />}
+                    </div>
+                    <p className="text-slate-300 leading-relaxed">
+                      <DeepDiveText text={lens === 'crew' ? g.crewNote : g.definition} />
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      {lens === 'crew' ? `Neuro: ${g.definition}` : `Brain Crew: ${g.crewNote}`}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
@@ -2338,6 +2549,44 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
               ))}
             </div>
           </div>
+
+          {/* Appendix A — Optional Specialized & Academic Encoding Toolkit + Schedule */}
+          <SectionHeading
+            kicker="Appendix A · Optional Academic Plug-In (System Rule 2)"
+            title="Specialized & Academic Encoding Toolkit & Plug-In Schedule"
+            subtitle="Keep your 42-month Core COS lean by default, or enable Academic Mode anytime to unlock Cornell Notes, Elaborative Interrogation, Keyword Method, Number Pegs, Binary Systems, and the Mon–Fri Schedule."
+          />
+
+          {academicMode ? (
+            <AcademicToolkitPanel
+              academicMode={academicMode}
+              onToggleAcademicMode={() => onToggleAcademicMode?.()}
+              cornellNotes={state.cornellNotes}
+              onAddCornellNote={onAddCornellNote}
+              onDeleteCornellNote={onDeleteCornellNote}
+              onAddFlashcard={onAddFlashcard}
+            />
+          ) : (
+            <div className="rounded-lg border border-violet-500/35 bg-[#121A2B] p-5 flex flex-wrap items-center justify-between gap-4">
+              <div className="space-y-1 max-w-2xl">
+                <div className="text-sm font-semibold text-violet-200">
+                  Academic Mode is currently OFF (Core COS Lean View)
+                </div>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  Per System Rule 2, specialized encoders (Cornell 3-Zone Notes, Elaborative Interrogation, Story/Link Method, Foreign-Language Keyword Method, 1–10 Number Pegs, Binary Converter, Memory Town, Auditory/Musical Mnemonics) and the Student/Academic Weekly Plug-In Schedule stay tucked cleanly inside Appendix A until needed.
+                </p>
+              </div>
+              {onToggleAcademicMode && (
+                <button
+                  type="button"
+                  onClick={onToggleAcademicMode}
+                  className="min-h-[44px] rounded-md bg-violet-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-violet-400 whitespace-nowrap"
+                >
+                  Enable Academic Mode &amp; Open Appendix A
+                </button>
+              )}
+            </div>
+          )}
         </div>
       )}
 

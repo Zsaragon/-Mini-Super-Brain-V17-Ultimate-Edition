@@ -31,6 +31,7 @@ import { ToastProvider, useToast } from './components/ToastProvider';
 import { useAndroidBackButton } from './hooks/useAndroidBackButton';
 import { EXIT_GATES, MANUAL_CHAPTERS, PHASES } from './data/manualData';
 import {
+  APPENDIX_A_TOOLS,
   DIAGNOSTIC_MATRIX,
   FORGE_TOWER_STATIONS,
   GLOSSARY_TERMS,
@@ -78,6 +79,7 @@ function AppShell({ store }: { store: ReturnType<typeof useCosStore> }) {
     toggleExplorerMode,
     toggleSound,
     toggleDeepDiveMode,
+    toggleAcademicMode,
     setLastWorkspaceTab,
     setLastChapterId,
     setChapterScrollPosition,
@@ -109,6 +111,17 @@ function AppShell({ store }: { store: ReturnType<typeof useCosStore> }) {
     deleteMentalModel,
     restoreMentalModel,
     addStudySession,
+    addFlashcard,
+    reviewFlashcard,
+    deleteFlashcard,
+    restoreFlashcard,
+    addNameFaceEntry,
+    markNameFaceRecall,
+    deleteNameFaceEntry,
+    restoreNameFaceEntry,
+    addCornellNote,
+    deleteCornellNote,
+    restoreCornellNote,
     exportBackupJson,
     copyBackupToClipboard,
     importBackupJson,
@@ -131,8 +144,14 @@ function AppShell({ store }: { store: ReturnType<typeof useCosStore> }) {
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [quickLogOpen, setQuickLogOpen] = useState(false);
   const [globalQuery, setGlobalQuery] = useState('');
+  const [drillFocusRequest, setDrillFocusRequest] = useState<{
+    domainId: string;
+    drillId: string;
+    nonce: number;
+  } | null>(null);
 
   const { lens, modality, soundEnabled, deepDiveMode, currentMonth, bookmarks } = state.profile;
+  const academicMode = Boolean(state.profile.academicMode);
   const restoredInitialScrollRef = useRef(false);
   const prevWorkspaceTabRef = useRef<WorkspaceTab>(workspaceTab);
   const lastBackPressRef = useRef(0);
@@ -277,6 +296,20 @@ function AppShell({ store }: { store: ReturnType<typeof useCosStore> }) {
       }
     });
 
+    APPENDIX_A_TOOLS.forEach((tool) => {
+      if (
+        tool.title.toLowerCase().includes(q) ||
+        tool.bestFor.toLowerCase().includes(q) ||
+        tool.cosIntegration.toLowerCase().includes(q)
+      ) {
+        hits.push({
+          label: `Appendix A #${tool.number}: ${tool.title}`,
+          sub: tool.bestFor,
+          chapterId: 'part-6-appendix',
+        });
+      }
+    });
+
     return hits.slice(0, 10);
   }, [globalQuery]);
 
@@ -290,6 +323,15 @@ function AppShell({ store }: { store: ReturnType<typeof useCosStore> }) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [setLastChapterId, setWorkspaceTab]
+  );
+
+  const handleLaunchDrill = useCallback(
+    (domainId: string, drillId: string) => {
+      setDrillFocusRequest({ domainId, drillId, nonce: Date.now() });
+      setWorkspaceTab('drills');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [setWorkspaceTab]
   );
 
   // Android hardware back-button priority stack
@@ -487,6 +529,64 @@ function AppShell({ store }: { store: ReturnType<typeof useCosStore> }) {
     });
     return res;
   }, [copyBackupToClipboard, showToast]);
+
+  const handleDeleteFlashcardWithUndo = useCallback(
+    (id: string) => {
+      const removed = deleteFlashcard(id);
+      if (!removed) return;
+      showToast({
+        tone: 'info',
+        title: 'Flashcard removed',
+        detail: removed.frontQuestion.slice(0, 48),
+        actionLabel: 'Undo',
+        onAction: () => restoreFlashcard(removed),
+      });
+    },
+    [deleteFlashcard, restoreFlashcard, showToast]
+  );
+
+  const handleDeleteNameFaceWithUndo = useCallback(
+    (id: string) => {
+      const removed = deleteNameFaceEntry(id);
+      if (!removed) return;
+      showToast({
+        tone: 'info',
+        title: 'Name lock removed',
+        detail: removed.personName,
+        actionLabel: 'Undo',
+        onAction: () => restoreNameFaceEntry(removed),
+      });
+    },
+    [deleteNameFaceEntry, restoreNameFaceEntry, showToast]
+  );
+
+  const handleDeleteCornellWithUndo = useCallback(
+    (id: string) => {
+      const removed = deleteCornellNote(id);
+      if (!removed) return;
+      showToast({
+        tone: 'info',
+        title: 'Cornell sheet deleted',
+        detail: removed.topic,
+        actionLabel: 'Undo',
+        onAction: () => restoreCornellNote(removed),
+      });
+    },
+    [deleteCornellNote, restoreCornellNote, showToast]
+  );
+
+  const handleToggleAcademicWithToast = useCallback(() => {
+    const next = !academicMode;
+    toggleAcademicMode();
+    showToast({
+      tone: next ? 'success' : 'info',
+      title: next ? '🎓 Academic Mode enabled' : 'Core COS lean view active',
+      detail: next
+        ? 'Appendix A toolkit & Mon–Fri plug-in schedule unlocked.'
+        : 'Appendix A tucked neatly back into Part 6.',
+      durationMs: 2400,
+    });
+  }, [academicMode, showToast, toggleAcademicMode]);
 
   const totalGatesDone = Object.keys(state.verifiedGates).length;
 
@@ -934,6 +1034,25 @@ function AppShell({ store }: { store: ReturnType<typeof useCosStore> }) {
 
             <button
               type="button"
+              onClick={handleToggleAcademicWithToast}
+              aria-pressed={academicMode}
+              title={
+                academicMode
+                  ? 'Academic Mode ON: Appendix A toolkit & weekly plug-in schedule active'
+                  : 'Academic Mode OFF: toggle optional Appendix A study tools & plug-in schedule'
+              }
+              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 sm:py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                academicMode
+                  ? 'border-violet-400/70 bg-violet-500/20 text-violet-200'
+                  : 'border-slate-700 bg-[#0B111E] text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <span aria-hidden="true">🎓</span>
+              <span>Academic: {academicMode ? 'On' : 'Off'}</span>
+            </button>
+
+            <button
+              type="button"
               onClick={toggleSound}
               title={soundEnabled ? 'Mute drill audio cues' : 'Enable drill audio cues'}
               className="rounded-md border border-slate-700 bg-[#0B111E] p-2 sm:p-1.5 text-slate-300 hover:border-slate-500"
@@ -1005,6 +1124,16 @@ function AppShell({ store }: { store: ReturnType<typeof useCosStore> }) {
               onDeleteFieldNote={handleDeleteFieldNoteWithUndo}
               onSetActivePhase={setActivePhase}
               onUpdateReaderPrefs={updateReaderPrefs}
+              onToggleAcademicMode={handleToggleAcademicWithToast}
+              onLaunchDrill={handleLaunchDrill}
+              onAddFlashcard={addFlashcard}
+              onReviewFlashcard={reviewFlashcard}
+              onDeleteFlashcard={handleDeleteFlashcardWithUndo}
+              onAddNameFaceEntry={addNameFaceEntry}
+              onMarkNameFaceRecall={markNameFaceRecall}
+              onDeleteNameFaceEntry={handleDeleteNameFaceWithUndo}
+              onAddCornellNote={addCornellNote}
+              onDeleteCornellNote={handleDeleteCornellWithUndo}
             />
           )}
 
@@ -1016,6 +1145,20 @@ function AppShell({ store }: { store: ReturnType<typeof useCosStore> }) {
               onLogDrill={addDrillRun}
               onSaveQuickDecision={addQuickDecision}
               onSaveStudySession={addStudySession}
+              academicMode={academicMode}
+              onToggleAcademicMode={handleToggleAcademicWithToast}
+              flashcards={state.flashcards}
+              onAddFlashcard={addFlashcard}
+              onReviewFlashcard={reviewFlashcard}
+              onDeleteFlashcard={handleDeleteFlashcardWithUndo}
+              namesFacesLogs={state.namesFacesLogs}
+              onAddNameFaceEntry={addNameFaceEntry}
+              onMarkNameFaceRecall={markNameFaceRecall}
+              onDeleteNameFaceEntry={handleDeleteNameFaceWithUndo}
+              cornellNotes={state.cornellNotes}
+              onAddCornellNote={addCornellNote}
+              onDeleteCornellNote={handleDeleteCornellWithUndo}
+              drillFocusRequest={drillFocusRequest}
             />
           )}
 
@@ -1112,6 +1255,7 @@ function AppShell({ store }: { store: ReturnType<typeof useCosStore> }) {
         modality={modality}
         soundEnabled={soundEnabled}
         deepDiveMode={deepDiveMode}
+        academicMode={academicMode}
         bookmarks={bookmarks}
         onJumpChapter={handleJumpChapter}
         onNavigateWorkspace={setWorkspaceTab}
@@ -1119,6 +1263,7 @@ function AppShell({ store }: { store: ReturnType<typeof useCosStore> }) {
         onToggleLens={() => setLens(lens === 'crew' ? 'neuro' : 'crew')}
         onToggleModality={() => setModality(modality === 'embodied' ? 'silent' : 'embodied')}
         onToggleDeepDive={toggleDeepDiveMode}
+        onToggleAcademicMode={handleToggleAcademicWithToast}
         onToggleSound={toggleSound}
         onCopyBackup={() => {
           void handleCopyBackupWithToast();

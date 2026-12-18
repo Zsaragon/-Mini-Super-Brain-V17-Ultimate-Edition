@@ -1076,4 +1076,149 @@ export const LAB_AND_FORGE_DEEP_DIVE_ENTRIES: Record<string, DeepDiveEntry> = {
     trapAvoided:
       'Brute-forcing double reps on an exhausted brain and burning out completely.',
   },
+  'drill-wakefulrest': {
+    id: 'drill-wakefulrest',
+    title: 'H1.7 Wakeful Rest Protocol (5–15m Consolidation)',
+    emoji: '❄️',
+    color: 'emerald',
+    category: 'H1 Consolidation Lab',
+    tldr: '5–15 minutes of eyes-closed quiet drift right after heavy encoding lets your hippocampus lock memories before new screens erase them.',
+    step1Trigger:
+      'Close books and screens the exact second a study or palace block ends, sit quietly with eyes closed for 5–15m, then do a 60s silent seal check.',
+    crewSteps: [
+      'Step 1: Learning pours wet concrete into your Palace Builder’s floor.',
+      'Step 2: Checking texts or videos right away walks muddy footprints straight across wet concrete.',
+      'Step 3: Letting your eyes rest passively for 5–15 minutes gives your brain zero interference so ripples seal the floor rock-hard.',
+    ],
+    neuroSteps: [
+      'During eyes-closed zero-input wakeful rest, hippocampal CA3→CA1 sharp-wave ripples fire compressed replay of recently encoded ensembles without waiting for slow-wave sleep.',
+      'Immediate phone or video exposure creates retroactive interference that competes directly with early synaptic tagging.',
+    ],
+    intuitiveExample:
+      'Stepping back from fresh wet cement behind caution tape for 10 minutes instead of marching across it right after pouring.',
+    step3Payoff:
+      'Higher recall accuracy on the exact same study time with zero extra flashcards.',
+    trapAvoided:
+      'Rewarding a 30-minute study sprint by immediately scrolling a social feed and washing half the session away.',
+  },
+  'drill-namesfaces': {
+    id: 'drill-namesfaces',
+    title: 'H1.8 Names & Faces Rapid Lock (5-Step Bridge)',
+    emoji: '👤',
+    color: 'emerald',
+    category: 'H1 Social Memory Lab',
+    tldr: 'Connects a person’s permanent facial landmark to a bizarre sound-alike object in 5 seconds so new names stick 24+ hours.',
+    step1Trigger:
+      'Echo the name aloud within 3s, spot one permanent facial feature, turn the name into an object (Alan → Allen wrench), and fuse them with SASEB.',
+    crewSteps: [
+      'Step 1: Saying the name right back forces The Spotlight to actually hear it instead of nodding politely on autopilot.',
+      'Step 2: Spot a feature that won’t vanish tomorrow (brow ridge, dimple, cleft chin—never glasses or shirt).',
+      'Step 3: Smash an absurd toy object matching the sound right onto that feature (Allen wrench tapping Alan’s eyebrow).',
+    ],
+    neuroSteps: [
+      'Links Fusiform Face Area (FFA) identity encoding with hippocampal associative hubs via a multimodal phonetic-visuospatial bridge.',
+    ],
+    intuitiveExample:
+      'Seeing a silver Allen wrench clinking gently off Alan’s arched eyebrow the moment you shake hands, then saying “Nice talking, Alan.”',
+    step3Payoff:
+      '8/10+ 24-hour recall of real names met in classes, work, and networking.',
+    trapAvoided:
+      'Picking temporary clothes as your hook or blanking out 4 seconds after hearing a name.',
+  },
+  'drill-spacedcards': {
+    id: 'drill-spacedcards',
+    title: 'H3.5 Spaced Repetition & Handwritten Loop',
+    emoji: '🔁',
+    color: 'sky',
+    category: 'H3 Retention Engine',
+    tldr: 'Expanding Day 1 → 2 → 4 → 7 → 14 boxes plus mandatory handwritten blind recall before flipping beat passive digital tapping.',
+    step1Trigger:
+      'Read the front question, write or speak the answer strictly blind BEFORE flipping, and rewrite misses once by hand.',
+    crewSteps: [
+      'Step 1: Your brain deletes idle facts unless you prove you still use them right before forgetting.',
+      'Step 2: Writing the answer by hand recruits motor muscle memory that tapping “Show Answer” skips.',
+      'Step 3: Rewriting any miss once repairs the exact broken step cleanly.',
+    ],
+    neuroSteps: [
+      'Combines expanding-interval retrieval spacing with primary motor cortex + fusiform handwriting synchrony (mirroring H4.4 Inner Scribe) to flatten multi-week forgetting curves.',
+    ],
+    intuitiveExample:
+      'Checking out a trail five spaced times over two weeks and drawing the turns by hand rather than staring at a map.',
+    step3Payoff:
+      '70%+ accuracy on unannounced Day 7 and Day 14 card sweeps.',
+    trapAvoided:
+      'Flipping cards too fast, nodding “oh yeah I knew that,” and fooling yourself with recognition.',
+  },
+  'drill-interleaved': {
+    id: 'drill-interleaved',
+    title: 'H3.6 Interleaved Practice (2-Item Cap + 3s Call)',
+    emoji: '🔀',
+    color: 'amber',
+    category: 'H3/H7 Discrimination Lab',
+    tldr: 'Caps same-type problems at 2 in a row and forces a 3-second strategy call before solving so you spot which rule applies in real life.',
+    step1Trigger:
+      'Cycle mixed unlabeled categories (A → B → C → A) with a mandatory 3-second “which rule applies & why” call before solving.',
+    crewSteps: [
+      'Step 1: Solving 20 identical problems feels smooth only because short-term RAM holds the formula on autopilot.',
+      'Step 2: Real exams and work emergencies never announce what chapter they came from.',
+      'Step 3: Mixing types every 1–2 problems trains The Boss to diagnose the pattern first.',
+    ],
+    neuroSteps: [
+      'Disrupts blocked working-memory priming and enforces continuous SST→PV interneuron reconfiguration so PFC re-selects the proper causal schema on every trial.',
+    ],
+    intuitiveExample:
+      'A baseball batter practicing random fastballs, sliders, and curveballs instead of swinging at 50 straight fastballs.',
+    step3Payoff:
+      '80%+ accurate first-pass strategy selection on unlabeled problems.',
+    trapAvoided:
+      'Crushing textbook homework sets smoothly yet blanking on mixed tests or live decisions.',
+  },
+  'drill-majorsystem': {
+    id: 'drill-majorsystem',
+    title: 'H4.5 The Major System (0–9 Phonetic Converter)',
+    emoji: '🔢',
+    color: 'violet',
+    category: 'H4 Number-Image Lab',
+    tldr: 'Converts digits 0–9 into consonant sounds so slick numbers (1492) become exploding physical objects (TiRe + PeN) stuck to palace spots.',
+    step1Trigger:
+      'Pair digits (14 · 92), drop filler vowels to form concrete nouns (TiRe · PeN), fuse with SASEB, and reverse-decode in <15s per 6 digits.',
+    crewSteps: [
+      'Step 1: Raw numbers have zero shape, smell, or grip—they slide right off Palace 3 walls.',
+      'Step 2: Using 10 simple consonant sounds (0=s/z, 1=t/d, 2=n...) turns every 2 digits into a vivid physical toy.',
+      'Step 3: When you recall the burning TiRe crushing the leaking PeN, reading off the consonants hands back 1-4-9-2 instantly.',
+    ],
+    neuroSteps: [
+      'Bypasses low-hook numerical symbols by translating digits into phonetic consonants that synthesize concrete SASEB imagery for hippocampal CA3 spatial binding.',
+    ],
+    intuitiveExample:
+      'Turning pin `3914` into `MaP` (3/9) wrapped tightly around a spinning `TiRe` (1/4) so it stays locked in Kitchen Spot 4 forever.',
+    step3Payoff:
+      '6 random digits converted into 3 linked SASEB scenes in under 15 seconds with 100% reverse check.',
+    trapAvoided:
+      'Using abstract fuzzy words instead of physical nouns you can throw, smash, or paint.',
+  },
+  'drill-academic': {
+    id: 'drill-academic',
+    title: 'Appendix A · Specialized & Academic Toolkit',
+    emoji: '🎓',
+    color: 'violet',
+    category: 'Optional Plug-In',
+    tldr: '8 optional academic & technical plug-in tools (Cornell notes, Elaborative Interrogation, Keyword, Pegs, Binary) kept outside Core COS unless needed.',
+    step1Trigger:
+      'Toggle Academic Mode on whenever a degree, language goal, or heavy technical exam benefits from specialized study scaffolding.',
+    crewSteps: [
+      'Step 1 (Rule 2 Discipline): The core 42-month COS stays clean and universal without classroom clutter.',
+      'Step 2: When studying a foreign language, engineering exam, or coding spec, snap in just the exact Appendix A tool needed.',
+      'Step 3: Pair with the Monday–Friday Academic Plug-In Schedule so Cornell Notes feed directly into H3.5 cards and H1.7 Wakeful Rest.',
+    ],
+    neuroSteps: [
+      'Preserves minimal core habit friction (42-month sustainability) while supplying domain-specific encoders (phonetic keywords, peg anchors, binary clusters) anchored to Palaces 2 and 3.',
+    ],
+    intuitiveExample:
+      'Keeping snow tires and a roof rack in the garage until ski season—never hauling extra drag year-round when you don’t need it.',
+    step3Payoff:
+      'Full academic, language, and STEM mastery plugged cleanly onto your core COS engine.',
+    trapAvoided:
+      'Cramming 25 specialized techniques into Week 1 and abandoning the core training loop.',
+  },
 };

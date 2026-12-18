@@ -86,7 +86,7 @@ export const MANUAL_CHAPTERS: ManualNavChapter[] = [
   {
     id: 'part-5-hlabs',
     partLabel: 'Part 5 · Reference',
-    title: 'Master H-Lab Library (H1–H7)',
+    title: 'Master H-Lab Library (H1–H8)',
     subtitle: 'Complete Specifications for All Functional Cognitive Domains',
   },
   {
@@ -394,10 +394,10 @@ export const PHASES: PhaseOverviewData[] = [
     weeklyTimeline: [
       { block: 'Container & Warm-Up', duration: '0:00–5:00', protocol: 'Start H2.4 Focus Timer (15→45 min) + H3.4 Inner Symphony (3 min tone) + H4.2 Draw-from-Memory (Tue/Thu)' },
       { block: 'Stage 1: Intake', duration: '5:00–15:00', protocol: 'H1.4 WRAP Passage Training (2–4 paragraphs or 5-min lecture → WRAP 6–8 details)' },
-      { block: 'Stage 2: Retrieval', duration: '15:00–27:00', protocol: 'H3.1 Active Recall Chain (Write 5–10 questions → close book → answer → WRAP repair → re-recall)' },
+      { block: 'Stage 2: Retrieval', duration: '15:00–27:00', protocol: 'H3.1 Active Recall Chain + H3.5 Handwritten Flashcards (Write questions → close book → answer → WRAP repair → H3.6 Interleaved mix)' },
       { block: 'Stage 3: Synthesis', duration: '27:00–35:00', protocol: 'H3.2 Feynman Loop (<3 min plain-language aloud) OR Mental Model Sketch (Wed/Fri)' },
       { block: 'Stage 4: Spatial & Speed', duration: '35:00–45:00', protocol: 'H3.3 Living Knowledge Map update (5 min) + H3.4 Phrase-Chunking Speed Read (5 min)' },
-      { block: 'P1–P2 Maintenance', duration: '45:00–50:00', protocol: 'Mon/Wed Speed Thinking + Palace · Tue/Thu Compressed Chain (20–30s) · Fri Week-Later Audit' },
+      { block: 'Cool-Down & Maint', duration: '45:00–55:00', protocol: 'Speed Thinking + Palace / 20s Chain + H1.7 Wakeful Rest (5–10m quiet eyes-closed seal)' },
     ],
     weeklyMatrix: [
       { day: 'Monday', warmup: 'H2.4 Focus + Inner Symphony', coreBlock: 'H1.4 WRAP + H3.1 Active Recall + H3.2 Feynman', finisher: 'Knowledge Map + Speed Read + P1 Maint' },

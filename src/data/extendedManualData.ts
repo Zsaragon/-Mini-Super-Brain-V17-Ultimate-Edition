@@ -392,7 +392,7 @@ export const PART_6_EXTENDED = {
 export const PART_7_SYNTHESIS_TABLE = [
   { phase: 'Phase 1 · Engine Build', build: 'Speed 1–250, Chunking, Bathroom Palace, Recording, H4.4 Inner Scribe', powers: 'Supplies verbal precision, instant Palace locus inscription at the Lock Wall, and clean background visualization.' },
   { phase: 'Phase 2 · Decision Power', build: '8-Step Chain, Mental Incineration Closet, Perspective Carousel, Bilateral Writing', powers: 'Becomes the actual backbone of Stations 1–7, the Entry Gate Heat Check, and Inter-hemispheric emotional steadiness.' },
-  { phase: 'Phase 3 · Learning Systems', build: 'WRAP, Active Recall, Feynman <3m, Mental Models, Knowledge Maps', powers: 'Feeds accurate causal models and structured mechanisms into Station 3 Walls and Station 5 Six Angles.' },
+  { phase: 'Phase 3 · Learning Systems', build: 'WRAP, Active Recall, Feynman <3m, Mental Models, Knowledge Maps', powers: 'Feeds accurate causal models and structured mechanisms into Station 4 Walls (ACT/STOP/WAIT) and Station 6 Six Chairs.' },
   { phase: 'Phase 4 · Glyph Compression', build: 'SPARK → WEB → PRISM → BLOOM reflexes + H5.1 Executive Load', powers: 'Fires each Forge Tower station inside 20–30s fluently when crises demand speed outside formal quiet sessions.' },
   { phase: 'Phase 5 · Stress Mastery', build: 'H6.1 Walk + Arithmetic, Stage 4 Stress Scribe, Pressure Ladder', powers: 'Keeps the Entry Gate ≤5/10 intact and prevents amygdala hijack from taking Stations 3–6 offline under real stakes.' },
   { phase: 'Phase 6 · 5-Palace Architecture', build: '5 Linked Domain Palaces, Sub-Zones (24h gap), Landscape Routes', powers: 'Hosts Forge Tower as a rock-solid 3D mental structure that never teleports or collapses mid-dilemma.' },
@@ -421,7 +421,7 @@ export const FORGE_ALEX_WALKTHROUGH = [
 
 export const FORGE_6_POINT_CHEATSHEET = [
   '1. Never enter above 5/10 Heat—use the Exterior Bench & Station 1 Closet first.',
-  '2. Isolate ONE Root Need verbally at the Station 2 Compass (Phonological Lock).',
+  '2. Isolate ONE Root Need verbally at the Station 3 Compass (Phonological Lock).',
   '3. Put options on 3 separate walls (ACT / STOP / WAIT) and sit silently 3 full seconds after Double Fear.',
   '4. Walk +3m / +1y / +3y in your body (Insular feel) before weighing the Six Chairs.',
   '5. Use the Bypass Shaft immediately whenever you notice you are arguing the wrong question.',

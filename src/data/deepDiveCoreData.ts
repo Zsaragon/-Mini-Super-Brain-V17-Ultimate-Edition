@@ -1,5 +1,11 @@
 import type { DomainColor } from './visualSemantics';
 
+export interface DeepDiveCausalChain {
+  before: string;
+  shift: string;
+  after: string;
+}
+
 export interface DeepDiveEntry {
   id: string;
   title: string;
@@ -7,6 +13,11 @@ export interface DeepDiveEntry {
   color: DomainColor;
   category: string;
   tldr: string;
+  causalChain?: DeepDiveCausalChain;
+  whyNaiveFails?: string;
+  crewMembers?: string[];
+  phases?: string[];
+  relatedIds?: string[];
   step1Trigger: string;
   crewSteps: string[];
   neuroSteps: string[];

@@ -90,7 +90,7 @@ export const WORKSPACE_THEMES: Record<WorkspaceTab, WorkspaceVisual> = {
     color: 'emerald',
     label: 'Drill Bench',
     shortLabel: 'Drills',
-    plainHint: '24 interactive speed, focus, memory & decision trainers',
+    plainHint: 'Interactive speed, focus, memory, study & decision trainers',
   },
   forge: {
     emoji: '🔥',
@@ -193,7 +193,7 @@ export const CHAPTER_VISUALS: Record<ManualChapterId, ChapterVisual> = {
   'part-5-hlabs': {
     emoji: '🧪',
     color: 'violet',
-    focusTag: 'H1–H7 Lab Manual',
+    focusTag: 'H1–H8 Lab Manual',
     tldr: 'Browse every cognitive lab recipe filtered by domain (Memory, Attention, Spatial, Strategy, Dual-Task) and launch matching live drills in one click.',
   },
   'part-6-appendix': {
@@ -279,6 +279,13 @@ export const DRILL_DOMAIN_VISUALS: Record<string, DrillDomainVisual> = {
     shortName: 'H7–H8 · Fluency & Glyphs',
     plainSummary: 'Run timed Sudoku, fast word fluency, daily 15-minute maintenance routines, 4 Glyphs, and the anti-paralysis Dice Oracle.',
   },
+  academic: {
+    id: 'academic',
+    emoji: '🎓',
+    color: 'violet',
+    shortName: 'Appendix A · Academic Toolkit',
+    plainSummary: 'Optional academic plug-in tools: Cornell 3-zone notes, Elaborative Interrogation, Story Link, Keyword Method, Number Pegs, Binary Converter, and Memory Town.',
+  },
 };
 
 export const DRILL_EMOJIS: Record<string, string> = {
@@ -288,6 +295,8 @@ export const DRILL_EMOJIS: Record<string, string> = {
   viz: '🕯️',
   wrap: '📝',
   cards: '🃏',
+  wakefulrest: '❄️',
+  namesfaces: '👤',
   auditory: '🎧',
   trail: '🔀',
   nback: '🔁',
@@ -296,9 +305,12 @@ export const DRILL_EMOJIS: Record<string, string> = {
   study: '🎓',
   speedread: '📖',
   reverse: '🔄',
+  spacedcards: '🃏',
+  interleaved: '🔀',
   corsi: '🟦',
   visualdiff: '🔍',
   drawscribe: '✏️',
+  majorsystem: '🔢',
   hanoi: '🗼',
   schedule: '📅',
   dualtask: '🚶',
@@ -306,6 +318,7 @@ export const DRILL_EMOJIS: Record<string, string> = {
   fluency: '💬',
   rituals: '🚿',
   decision: '🎲',
+  academic: '📚',
 };
 
 export type GlyphKey = 'SPARK' | 'WEB' | 'PRISM' | 'BLOOM';
