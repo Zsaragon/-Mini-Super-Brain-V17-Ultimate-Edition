@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { EXIT_GATES, PHASES } from '../data/manualData';
 import { DEFAULT_PALACES, SEED_PATTERNS } from '../data/referenceData';
 import type {
+  AppThemeId,
   BlindspotAuditEntry,
   BossTestEntry,
   CornellNoteEntry,
@@ -18,6 +19,7 @@ import type {
   PalaceSpot,
   PatternEntry,
   ReaderPrefs,
+  ReadingTone,
   SpacedBoxDay,
   SpacedCardEntry,
   StudySessionEntry,
@@ -27,6 +29,11 @@ import type {
 } from '../types/cos';
 
 const STORAGE_KEY = 'msb_v17_cos_state_v1';
+const THEME_STORAGE_KEY = 'msb_v17_theme';
+
+function isValidTheme(val: unknown): val is AppThemeId {
+  return val === 'cyber-blue' || val === 'ninja-black' || val === 'gilded-ronin';
+}
 
 const DEFAULT_READER_PREFS: ReaderPrefs = {
   fontSize: 'base',
@@ -50,6 +57,8 @@ const DEFAULT_STATE: CosUserState = {
     lastChapterId: 'overview',
     chapterScrollPositions: {},
     readerPrefs: DEFAULT_READER_PREFS,
+    theme: 'cyber-blue',
+    readingTone: 'standard',
   },
   verifiedGates: {},
   dailyLogs: [],
@@ -157,6 +166,14 @@ function loadInitialState(): CosUserState {
           ...DEFAULT_READER_PREFS,
           ...(parsed.profile?.readerPrefs || {}),
         },
+        theme: isValidTheme(parsed.profile?.theme)
+          ? parsed.profile?.theme
+          : isValidTheme(window.localStorage.getItem(THEME_STORAGE_KEY))
+          ? (window.localStorage.getItem(THEME_STORAGE_KEY) as AppThemeId)
+          : 'cyber-blue',
+        readingTone: parsed.profile?.readingTone === 'fool' ? 'fool' : 'standard',
+        lastBackupAt:
+          typeof parsed.profile?.lastBackupAt === 'string' ? parsed.profile.lastBackupAt : undefined,
       },
       palaces: parsed.palaces && parsed.palaces.length > 0 ? parsed.palaces : DEFAULT_PALACES,
       patterns: parsed.patterns && parsed.patterns.length > 0 ? parsed.patterns : SEED_PATTERNS,
@@ -243,6 +260,16 @@ export function useCosStore() {
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const activeTheme: AppThemeId = isValidTheme(state.profile.theme) ? state.profile.theme : 'cyber-blue';
+      window.localStorage.setItem(THEME_STORAGE_KEY, activeTheme);
+      document.documentElement.setAttribute('data-theme', activeTheme);
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        themeMeta.setAttribute(
+          'content',
+          activeTheme === 'ninja-black' ? '#0E0D0C' : activeTheme === 'gilded-ronin' ? '#141311' : '#0B111E'
+        );
+      }
     } catch {
       // Ignore storage quota errors cleanly
     }
@@ -298,14 +325,49 @@ export function useCosStore() {
   const setLens = (lens: ViewLens) =>
     setState((s) => ({ ...s, profile: { ...s.profile, lens } }));
 
+  const setReadingTone = (readingTone: ReadingTone) =>
+    setState((s) => ({ ...s, profile: { ...s.profile, readingTone } }));
+
   const setModality = (modality: TrainingModality) =>
     setState((s) => ({ ...s, profile: { ...s.profile, modality } }));
 
-  const setActivePhase = (activePhaseId: string) =>
-    setState((s) => ({ ...s, profile: { ...s.profile, activePhaseId } }));
+  const PHASE_MONTH_RANGES: Record<string, [number, number]> = {
+    'phase-1': [1, 6],
+    'phase-2': [7, 11],
+    'buffer-12': [12, 12],
+    'phase-3': [13, 18],
+    'phase-4': [19, 22],
+    'phase-5': [23, 26],
+    'phase-6': [27, 34],
+    'phase-7': [35, 38],
+    'phase-8': [39, 42],
+  };
 
-  const setCurrentMonth = (currentMonth: number) =>
-    setState((s) => ({ ...s, profile: { ...s.profile, currentMonth: Math.max(1, Math.min(42, currentMonth)) } }));
+  const setActivePhase = (activePhaseId: string) =>
+    setState((s) => {
+      const range = PHASE_MONTH_RANGES[activePhaseId];
+      let nextMonth = s.profile.currentMonth;
+      if (range && (nextMonth < range[0] || nextMonth > range[1])) {
+        nextMonth = range[0];
+      }
+      return { ...s, profile: { ...s.profile, activePhaseId, currentMonth: nextMonth } };
+    });
+
+  const setCurrentMonth = (rawMonth: number) =>
+    setState((s) => {
+      const currentMonth = Math.max(1, Math.min(42, Number.isFinite(rawMonth) ? rawMonth : 1));
+      const matched = Object.entries(PHASE_MONTH_RANGES).find(
+        ([, [minM, maxM]]) => currentMonth >= minM && currentMonth <= maxM
+      );
+      return {
+        ...s,
+        profile: {
+          ...s.profile,
+          currentMonth,
+          activePhaseId: matched ? matched[0] : s.profile.activePhaseId,
+        },
+      };
+    });
 
   const toggleExplorerMode = () =>
     setState((s) => ({ ...s, profile: { ...s.profile, explorerMode: !s.profile.explorerMode } }));
@@ -353,6 +415,12 @@ export function useCosStore() {
       },
     }));
 
+  const setTheme = (theme: AppThemeId) =>
+    setState((s) => ({
+      ...s,
+      profile: { ...s.profile, theme },
+    }));
+
   const toggleBookmark = (chapterId: string) =>
     setState((s) => {
       const exists = s.profile.bookmarks.includes(chapterId);
@@ -373,18 +441,21 @@ export function useCosStore() {
       return { ...s, verifiedGates: next };
     });
 
-  const addDailyLog = (entry: Omit<DailyLogEntry, 'id' | 'createdAt'>) =>
+  const addDailyLog = (entry: Omit<DailyLogEntry, 'id' | 'createdAt'>): string => {
+    const id = `day-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     setState((s) => ({
       ...s,
       dailyLogs: [
         {
           ...entry,
-          id: `day-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          id,
           createdAt: new Date().toISOString(),
         },
         ...s.dailyLogs,
       ],
     }));
+    return id;
+  };
 
   const deleteDailyLog = (id: string): DailyLogEntry | null => {
     const removed = state.dailyLogs.find((d) => d.id === id) || null;
@@ -702,21 +773,33 @@ export function useCosStore() {
     }));
 
   const exportBackupJson = () => {
-    const payload = JSON.stringify(state, null, 2);
+    const stampedAt = new Date().toISOString();
+    const nextState: CosUserState = {
+      ...state,
+      profile: { ...state.profile, lastBackupAt: stampedAt },
+    };
+    const payload = JSON.stringify(nextState, null, 2);
     const blob = new Blob([payload], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `mini-super-brain-v17-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `mini-super-brain-v17-backup-${stampedAt.slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    setState((s) => ({ ...s, profile: { ...s.profile, lastBackupAt: stampedAt } }));
   };
 
   const copyBackupToClipboard = async (): Promise<{ ok: boolean; message: string }> => {
-    const payload = JSON.stringify(state, null, 2);
+    const stampedAt = new Date().toISOString();
+    const nextState: CosUserState = {
+      ...state,
+      profile: { ...state.profile, lastBackupAt: stampedAt },
+    };
+    const payload = JSON.stringify(nextState, null, 2);
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(payload);
+        setState((s) => ({ ...s, profile: { ...s.profile, lastBackupAt: stampedAt } }));
         return { ok: true, message: 'Backup JSON copied to clipboard.' };
       }
     } catch {
@@ -732,9 +815,11 @@ export function useCosStore() {
       ta.select();
       const copied = document.execCommand('copy');
       document.body.removeChild(ta);
-      return copied
-        ? { ok: true, message: 'Backup JSON copied to clipboard.' }
-        : { ok: false, message: 'Clipboard access blocked. Use Download JSON instead.' };
+      if (copied) {
+        setState((s) => ({ ...s, profile: { ...s.profile, lastBackupAt: stampedAt } }));
+        return { ok: true, message: 'Backup JSON copied to clipboard.' };
+      }
+      return { ok: false, message: 'Clipboard access blocked. Use Download JSON instead.' };
     } catch {
       return { ok: false, message: 'Clipboard access blocked. Use Download JSON instead.' };
     }
@@ -761,6 +846,7 @@ export function useCosStore() {
             ...DEFAULT_READER_PREFS,
             ...(parsed.profile.readerPrefs || {}),
           },
+          theme: isValidTheme(parsed.profile.theme) ? parsed.profile.theme : 'cyber-blue',
         },
         palaces: Array.isArray(parsed.palaces) && parsed.palaces.length > 0 ? parsed.palaces : DEFAULT_PALACES,
         patterns: Array.isArray(parsed.patterns) ? parsed.patterns : SEED_PATTERNS,
@@ -802,6 +888,7 @@ export function useCosStore() {
     pacingDirective,
     streakMetrics,
     setLens,
+    setReadingTone,
     setModality,
     setActivePhase,
     setCurrentMonth,
@@ -814,6 +901,7 @@ export function useCosStore() {
     setLastChapterId,
     setChapterScrollPosition,
     updateReaderPrefs,
+    setTheme,
     toggleBookmark,
     toggleGate,
     addDailyLog,

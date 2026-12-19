@@ -344,7 +344,7 @@ export const PHASES: PhaseOverviewData[] = [
   },
   {
     id: 'buffer-12',
-    numberLabel: 'Buffer',
+    numberLabel: 'Mo 12 Buffer',
     title: 'Month 12 System Reset',
     months: 'Month 12',
     colorToken: 'slate',

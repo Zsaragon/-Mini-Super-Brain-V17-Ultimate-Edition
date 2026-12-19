@@ -13,6 +13,9 @@ import {
   Layers,
   Eye,
   Compass,
+  Search,
+  Star,
+  X,
 } from 'lucide-react';
 import { RECORDING_PASSAGES } from '../data/referenceData';
 import {
@@ -23,6 +26,13 @@ import {
   ROOT_NEED_VISUALS,
   type GlyphKey,
 } from '../data/visualSemantics';
+import { FOOL_DRILL_GUIDES, FOOL_MODE_CORE } from '../data/foolModeData';
+import {
+  FoolWhyAndReuseStrip,
+  OneRuleAnchor,
+  ThompsonReassuranceBanner,
+  useReadingTone,
+} from './FoolModeKit';
 import type {
   CornellNoteEntry,
   DecisionQuickLogEntry,
@@ -150,7 +160,7 @@ export const SpeedThinkingTrainer: React.FC<DrillBaseProps> = ({
   };
 
   return (
-    <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5">
+    <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50 pb-4">
         <div>
           <p className="text-xs font-medium text-sky-400">Core Skill 1 · Live Trainer</p>
@@ -158,7 +168,7 @@ export const SpeedThinkingTrainer: React.FC<DrillBaseProps> = ({
             Speed Thinking ("Turbo Counting")
           </h4>
         </div>
-        <div className="flex items-center gap-1 rounded-md bg-[#0B111E] p-1 border border-slate-700/50">
+        <div className="flex items-center gap-1 rounded-md bg-[var(--bg-canvas)] p-1 border border-slate-700/50">
           {(['1-50', '1-100', '1-250'] as const).map((r) => (
             <button
               key={r}
@@ -181,7 +191,7 @@ export const SpeedThinkingTrainer: React.FC<DrillBaseProps> = ({
       </div>
 
       <div className="mt-4 grid gap-4 md:grid-cols-2">
-        <div className="flex flex-col justify-between rounded-md bg-[#0B111E] p-4 border border-slate-800">
+        <div className="flex flex-col justify-between rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800">
           <div className="flex items-baseline justify-between">
             <span className="text-xs text-slate-400">
               {modality === 'embodied' ? 'Embodied Target' : 'Silent Target'}: ~{targetThreshold}s
@@ -229,7 +239,7 @@ export const SpeedThinkingTrainer: React.FC<DrillBaseProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-col justify-between gap-3 rounded-md bg-[#0B111E] p-4 border border-slate-800">
+        <div className="flex flex-col justify-between gap-3 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-300">
               {modality === 'embodied' ? 'Breath & Thigh-Tap Cadence' : 'Inner Color & Beat Pacer'}
@@ -243,7 +253,7 @@ export const SpeedThinkingTrainer: React.FC<DrillBaseProps> = ({
             </button>
           </div>
 
-          <div className="rounded bg-[#121A2B] px-3 py-2.5 text-center border border-slate-800">
+          <div className="rounded bg-[var(--bg-surface)] px-3 py-2.5 text-center border border-slate-800">
             {modality === 'embodied' ? (
               <p className="text-sm font-medium text-slate-200">
                 {beatCount % 2 === 1 ? 'IN Nose (Odd: 1, 3, 5...)' : 'OUT Mouth (Even: 2, 4, 6...)'}
@@ -360,7 +370,7 @@ export const ChunkingTrainer: React.FC<DrillBaseProps> = ({
   const pct = trialsDone > 0 ? Math.round((trialsCorrect / trialsDone) * 100) : 0;
 
   return (
-    <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5">
+    <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50 pb-4">
         <div>
           <p className="text-xs font-medium text-sky-400">Core Skill 2 · H-Lab 2.1</p>
@@ -372,7 +382,7 @@ export const ChunkingTrainer: React.FC<DrillBaseProps> = ({
           <span className="font-mono-tabular text-xs text-slate-300">
             Session: {trialsCorrect}/{trialsDone} ({pct}%)
           </span>
-          <div className="flex items-center gap-1 rounded-md bg-[#0B111E] p-1 border border-slate-700/50">
+          <div className="flex items-center gap-1 rounded-md bg-[var(--bg-canvas)] p-1 border border-slate-700/50">
             {([7, 9, 12] as const).map((len) => (
               <button
                 key={len}
@@ -393,7 +403,7 @@ export const ChunkingTrainer: React.FC<DrillBaseProps> = ({
         </div>
       </div>
 
-      <div className="mt-4 rounded-md bg-[#0B111E] p-5 border border-slate-800 text-center">
+      <div className="mt-4 rounded-md bg-[var(--bg-canvas)] p-5 border border-slate-800 text-center">
         {stage === 'idle' && (
           <div className="space-y-3">
             <p className="text-sm text-slate-300 max-w-lg mx-auto">
@@ -446,7 +456,7 @@ export const ChunkingTrainer: React.FC<DrillBaseProps> = ({
               value={userInput}
               onChange={(e) => setUserInput(e.target.value)}
               placeholder={`Type ${digitMode} digits...`}
-              className="w-full rounded-md border border-slate-700 bg-[#121A2B] px-4 py-2.5 text-center font-mono-tabular text-xl text-slate-100 focus:border-sky-400 focus:outline-none"
+              className="w-full rounded-md border border-slate-700 bg-[var(--bg-surface)] px-4 py-2.5 text-center font-mono-tabular text-xl text-slate-100 focus:border-sky-400 focus:outline-none"
             />
             <button
               type="submit"
@@ -538,7 +548,7 @@ export const RecordingTrainer: React.FC<DrillBaseProps> = ({ modality, onLogDril
   }, [sourceWords, recallWords]);
 
   return (
-    <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5">
+    <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50 pb-4">
         <div>
           <p className="text-xs font-medium text-sky-400">Core Skill 4 · Exact-Word Microphone</p>
@@ -553,7 +563,7 @@ export const RecordingTrainer: React.FC<DrillBaseProps> = ({ modality, onLogDril
             setPhase('read');
             setRecallText('');
           }}
-          className="rounded-md border border-slate-700 bg-[#0B111E] px-3 py-1.5 text-xs text-slate-200 focus:border-sky-400 focus:outline-none"
+          className="rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-slate-200 focus:border-sky-400 focus:outline-none"
         >
           {RECORDING_PASSAGES.map((p) => (
             <option key={p.id} value={p.id}>
@@ -571,12 +581,12 @@ export const RecordingTrainer: React.FC<DrillBaseProps> = ({ modality, onLogDril
             onChange={(e) => setCustomText(e.target.value)}
             rows={3}
             placeholder="Paste a 50–100 word passage..."
-            className="w-full rounded-md border border-slate-700 bg-[#0B111E] p-3 text-sm text-slate-200 focus:border-sky-400 focus:outline-none"
+            className="w-full rounded-md border border-slate-700 bg-[var(--bg-canvas)] p-3 text-sm text-slate-200 focus:border-sky-400 focus:outline-none"
           />
         )}
 
         {phase === 'read' && (
-          <div className="rounded-md bg-[#0B111E] p-4 border border-slate-800 space-y-3">
+          <div className="rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800 space-y-3">
             <div className="flex items-center justify-between text-xs text-slate-400">
               <span>Read once deliberately · Visualize 1 crisp snapshot per sentence</span>
               <span className="font-mono-tabular">{sourceWords.length} words</span>
@@ -599,7 +609,7 @@ export const RecordingTrainer: React.FC<DrillBaseProps> = ({ modality, onLogDril
               rows={5}
               autoFocus
               placeholder="Type the exact passage word-for-word (no synonym swapping)..."
-              className="w-full rounded-md border border-slate-700 bg-[#0B111E] p-3 text-sm text-slate-100 focus:border-sky-400 focus:outline-none"
+              className="w-full rounded-md border border-slate-700 bg-[var(--bg-canvas)] p-3 text-sm text-slate-100 focus:border-sky-400 focus:outline-none"
             />
             <div className="flex gap-2">
               <button
@@ -619,7 +629,7 @@ export const RecordingTrainer: React.FC<DrillBaseProps> = ({ modality, onLogDril
         )}
 
         {phase === 'grade' && (
-          <div className="space-y-3 rounded-md bg-[#0B111E] p-4 border border-slate-800 animate-result-lock">
+          <div className="space-y-3 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800 animate-result-lock">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="font-mono-tabular text-sm font-semibold">
                 Exact-Word Accuracy:{' '}
@@ -745,7 +755,7 @@ export const CorsiGridTrainer: React.FC<DrillBaseProps> = ({
   const passed = userSeq.length === sequence.length && userSeq.every((v, i) => v === sequence[i]);
 
   return (
-    <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5">
+    <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50 pb-4">
         <div>
           <p className="text-xs font-medium text-sky-400">H4.1 · Visuospatial Priming</p>
@@ -755,7 +765,7 @@ export const CorsiGridTrainer: React.FC<DrillBaseProps> = ({
           <select
             value={gridSize}
             onChange={(e) => setGridSize(Number(e.target.value) as 4 | 5 | 6)}
-            className="rounded border border-slate-700 bg-[#0B111E] px-2 py-1 text-slate-200"
+            className="rounded border border-slate-700 bg-[var(--bg-canvas)] px-2 py-1 text-slate-200"
           >
             <option value={4}>4×4 Grid</option>
             <option value={5}>5×5 (P1–P2)</option>
@@ -764,7 +774,7 @@ export const CorsiGridTrainer: React.FC<DrillBaseProps> = ({
           <select
             value={seqLength}
             onChange={(e) => setSeqLength(Number(e.target.value))}
-            className="rounded border border-slate-700 bg-[#0B111E] px-2 py-1 text-slate-200"
+            className="rounded border border-slate-700 bg-[var(--bg-canvas)] px-2 py-1 text-slate-200"
           >
             {[4, 5, 6, 7, 8, 9].map((n) => (
               <option key={n} value={n}>
@@ -777,7 +787,7 @@ export const CorsiGridTrainer: React.FC<DrillBaseProps> = ({
 
       <div className="mt-4 flex flex-col items-center gap-4">
         <div
-          className="grid gap-1.5 p-3 rounded-md bg-[#0B111E] border border-slate-800"
+          className="grid gap-1.5 p-3 rounded-md bg-[var(--bg-canvas)] border border-slate-800"
           style={{ gridTemplateColumns: `repeat(${gridSize}, minmax(0, 1fr))` }}
         >
           {Array.from({ length: gridSize * gridSize }).map((_, idx) => {
@@ -793,7 +803,7 @@ export const CorsiGridTrainer: React.FC<DrillBaseProps> = ({
                     ? 'border-sky-300 bg-sky-400 text-slate-950 scale-95'
                     : clickOrder >= 0
                     ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-200'
-                    : 'border-slate-700/70 bg-[#151E32] text-slate-500 hover:border-slate-500'
+                    : 'border-slate-700/70 bg-[var(--bg-elevated)] text-slate-500 hover:border-slate-500'
                 }`}
               >
                 {clickOrder >= 0 ? clickOrder + 1 : ''}
@@ -938,7 +948,7 @@ export const DualNBackTrainer: React.FC<DrillBaseProps> = ({
   const activeStim = running && stepIndex >= 0 ? stimuli[stepIndex] : null;
 
   return (
-    <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5">
+    <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50 pb-4">
         <div>
           <p className="text-xs font-medium text-sky-400">H2.2 · Working Memory Forge</p>
@@ -946,7 +956,7 @@ export const DualNBackTrainer: React.FC<DrillBaseProps> = ({
             Dual N-Back ({nLevel}-Back · &gt;75% Exit Gate)
           </h4>
         </div>
-        <div className="flex items-center gap-1 rounded-md bg-[#0B111E] p-1 border border-slate-700/50">
+        <div className="flex items-center gap-1 rounded-md bg-[var(--bg-canvas)] p-1 border border-slate-700/50">
           {([2, 3] as const).map((n) => (
             <button
               key={n}
@@ -963,14 +973,14 @@ export const DualNBackTrainer: React.FC<DrillBaseProps> = ({
       </div>
 
       <div className="mt-4 flex flex-col items-center gap-4">
-        <div className="grid grid-cols-3 gap-2 p-3 rounded-md bg-[#0B111E] border border-slate-800">
+        <div className="grid grid-cols-3 gap-2 p-3 rounded-md bg-[var(--bg-canvas)] border border-slate-800">
           {Array.from({ length: 9 }).map((_, idx) => (
             <div
               key={idx}
               className={`flex h-14 w-14 items-center justify-center rounded border font-mono-tabular text-lg font-bold transition-colors ${
                 activeStim?.pos === idx
                   ? 'border-sky-300 bg-sky-400 text-slate-950'
-                  : 'border-slate-800 bg-[#151E32] text-slate-600'
+                  : 'border-slate-800 bg-[var(--bg-elevated)] text-slate-600'
               }`}
             >
               {activeStim?.pos === idx ? activeStim.letter : ''}
@@ -991,7 +1001,7 @@ export const DualNBackTrainer: React.FC<DrillBaseProps> = ({
                 className={`rounded-md py-2.5 text-xs font-semibold border transition-colors ${
                   respondedPos
                     ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-200'
-                    : 'border-slate-600 bg-[#192338] text-slate-100 hover:border-sky-400'
+                    : 'border-slate-600 bg-[var(--bg-elevated)] text-slate-100 hover:border-sky-400'
                 }`}
               >
                 Position Match ({nLevel}-Back)
@@ -1002,7 +1012,7 @@ export const DualNBackTrainer: React.FC<DrillBaseProps> = ({
                 className={`rounded-md py-2.5 text-xs font-semibold border transition-colors ${
                   respondedAudio
                     ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-200'
-                    : 'border-slate-600 bg-[#192338] text-slate-100 hover:border-sky-400'
+                    : 'border-slate-600 bg-[var(--bg-elevated)] text-slate-100 hover:border-sky-400'
                 }`}
               >
                 Letter Match ({nLevel}-Back)
@@ -1021,7 +1031,7 @@ export const DualNBackTrainer: React.FC<DrillBaseProps> = ({
         )}
 
         {finished && (
-          <div className="w-full max-w-sm rounded-md bg-[#0B111E] p-4 border border-slate-800 text-center space-y-2 animate-result-lock">
+          <div className="w-full max-w-sm rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800 text-center space-y-2 animate-result-lock">
             <div className="font-mono-tabular text-lg font-semibold text-slate-100">
               {accuracyPct >= 75 ? '🟢 ' : '🟡 '}
               Accuracy: <span className={accuracyPct >= 75 ? 'text-emerald-400' : 'text-amber-400'}>{accuracyPct}%</span>
@@ -1087,7 +1097,7 @@ export const ReverseInhibitionTrainer: React.FC<DrillBaseProps> = ({ modality, o
   const gateSec = drill === 'sevens' ? (phase5Speed ? 60 : 90) : phase5Speed ? 30 : 45;
 
   return (
-    <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5">
+    <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50 pb-4">
         <div>
           <p className="text-xs font-medium text-sky-400">H3.4 · Daily 2-Min Pre-Session Primer</p>
@@ -1121,7 +1131,7 @@ export const ReverseInhibitionTrainer: React.FC<DrillBaseProps> = ({ modality, o
         </div>
       </div>
 
-      <div className="mt-4 rounded-md bg-[#0B111E] p-4 border border-slate-800 space-y-3">
+      <div className="mt-4 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
           <span>
             {drill === 'sevens' ? '100 → 93 → 86 → 79 ... → 2' : 'Z → Y → X → W ... → A'}
@@ -1239,7 +1249,7 @@ export const VisualizationTimer: React.FC<DrillBaseProps> = ({
   };
 
   return (
-    <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5">
+    <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50 pb-4">
         <div>
           <p className="text-xs font-medium text-sky-400">Substrate & Regulation Timers</p>
@@ -1247,7 +1257,7 @@ export const VisualizationTimer: React.FC<DrillBaseProps> = ({
             Flame Seed · Spirit Zone · Incineration Closet
           </h4>
         </div>
-        <div className="flex items-center gap-1 rounded-md bg-[#0B111E] p-1 border border-slate-700/50">
+        <div className="flex items-center gap-1 rounded-md bg-[var(--bg-canvas)] p-1 border border-slate-700/50">
           {[
             { id: 'flame', label: 'Flame Seed' },
             { id: 'bubble', label: 'Spirit Zone' },
@@ -1266,7 +1276,7 @@ export const VisualizationTimer: React.FC<DrillBaseProps> = ({
         </div>
       </div>
 
-      <div className="mt-4 rounded-md bg-[#0B111E] p-4 border border-slate-800 space-y-4">
+      <div className="mt-4 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800 space-y-4">
         {mode === 'flame' && (
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="space-y-1">
@@ -1367,7 +1377,7 @@ export const VisualizationTimer: React.FC<DrillBaseProps> = ({
               </span>
               <span className="font-mono-tabular text-xs text-slate-400">{leftSec}s</span>
             </div>
-            <div className="rounded bg-[#121A2B] p-3 border border-slate-700/60 text-sm text-slate-100">
+            <div className="rounded bg-[var(--bg-surface)] p-3 border border-slate-700/60 text-sm text-slate-100">
               {closetSteps[closetStep]}
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1379,7 +1389,7 @@ export const VisualizationTimer: React.FC<DrillBaseProps> = ({
                     className={`h-7 w-7 rounded text-xs font-mono-tabular ${
                       closetStep === idx
                         ? 'bg-amber-500 text-slate-950 font-semibold'
-                        : 'bg-[#151E32] text-slate-400'
+                        : 'bg-[var(--bg-elevated)] text-slate-400'
                     }`}
                   >
                     {idx + 1}
@@ -1395,7 +1405,7 @@ export const VisualizationTimer: React.FC<DrillBaseProps> = ({
                     max={10}
                     value={heatBefore}
                     onChange={(e) => setHeatBefore(Number(e.target.value))}
-                    className="w-12 rounded border border-slate-700 bg-[#121A2B] px-1.5 py-0.5 font-mono-tabular"
+                    className="w-12 rounded border border-slate-700 bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono-tabular"
                   />
                 </label>
                 <label className="flex items-center gap-1">
@@ -1406,7 +1416,7 @@ export const VisualizationTimer: React.FC<DrillBaseProps> = ({
                     max={10}
                     value={heatAfter}
                     onChange={(e) => setHeatAfter(Number(e.target.value))}
-                    className="w-12 rounded border border-slate-700 bg-[#121A2B] px-1.5 py-0.5 font-mono-tabular"
+                    className="w-12 rounded border border-slate-700 bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono-tabular"
                   />
                 </label>
               </div>
@@ -1507,7 +1517,7 @@ export const TowerOfHanoiTrainer: React.FC<DrillBaseProps> = ({ modality, onLogD
   const solved = pegs[2].length === disks;
 
   return (
-    <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5">
+    <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50 pb-4">
         <div>
           <p className="text-xs font-medium text-sky-400">H5.1 · Lookahead & Dual-Load</p>
@@ -1536,7 +1546,7 @@ export const TowerOfHanoiTrainer: React.FC<DrillBaseProps> = ({ modality, onLogD
       </div>
 
       {dualWords.length > 0 && (
-        <div className="mt-3 rounded bg-[#0B111E] p-3 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2">
+        <div className="mt-3 rounded bg-[var(--bg-canvas)] p-3 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2">
           <div className="text-xs text-amber-200">
             <span className="font-semibold">5-Item WRAP Load: </span>
             {hideWords ? '••••• (Hold in working memory until solved)' : dualWords.join(' · ')}
@@ -1550,7 +1560,7 @@ export const TowerOfHanoiTrainer: React.FC<DrillBaseProps> = ({ modality, onLogD
         </div>
       )}
 
-      <div className="mt-4 grid grid-cols-3 gap-3 rounded-md bg-[#0B111E] p-4 border border-slate-800">
+      <div className="mt-4 grid grid-cols-3 gap-3 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800">
         {pegs.map((peg, idx) => (
           <button
             key={idx}
@@ -1558,7 +1568,7 @@ export const TowerOfHanoiTrainer: React.FC<DrillBaseProps> = ({ modality, onLogD
             className={`flex h-40 flex-col-reverse items-center justify-start gap-1.5 rounded border p-3 transition-colors ${
               selectedPeg === idx
                 ? 'border-sky-400 bg-sky-500/10'
-                : 'border-slate-800 bg-[#121A2B] hover:border-slate-600'
+                : 'border-slate-800 bg-[var(--bg-surface)] hover:border-slate-600'
             }`}
           >
             <div className="w-full h-1 rounded bg-slate-700 mt-1" />
@@ -1566,7 +1576,7 @@ export const TowerOfHanoiTrainer: React.FC<DrillBaseProps> = ({ modality, onLogD
               <div
                 key={disk}
                 style={{ width: `${30 + disk * 13}%` }}
-                className="h-4 rounded bg-sky-400/80 text-[10px] font-mono-tabular font-bold text-slate-950 flex items-center justify-center"
+                className="h-4 rounded bg-sky-400/80 text-[11px] font-mono-tabular font-bold text-slate-950 flex items-center justify-center"
               >
                 {disk}
               </div>
@@ -1593,14 +1603,14 @@ export const TowerOfHanoiTrainer: React.FC<DrillBaseProps> = ({ modality, onLogD
       </div>
 
       {solved && (
-        <div className="mt-3 space-y-2 rounded bg-[#0B111E] p-3 border border-emerald-500/30">
+        <div className="mt-3 space-y-2 rounded bg-[var(--bg-canvas)] p-3 border border-emerald-500/30">
           {dualWords.length > 0 && (
             <input
               type="text"
               value={recallInput}
               onChange={(e) => setRecallInput(e.target.value)}
               placeholder="Recall your 5 WRAP words separated by spaces..."
-              className="w-full rounded border border-slate-700 bg-[#121A2B] px-3 py-1.5 text-xs text-slate-100"
+              className="w-full rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-slate-100"
             />
           )}
           <button
@@ -1684,7 +1694,7 @@ export const CategoryFluencyTrainer: React.FC<DrillBaseProps> = ({ modality, onL
   };
 
   return (
-    <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5">
+    <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50 pb-4">
         <div>
           <p className="text-xs font-medium text-sky-400">H7.1 · Retrieval Speed & Inhibition</p>
@@ -1695,7 +1705,7 @@ export const CategoryFluencyTrainer: React.FC<DrillBaseProps> = ({ modality, onL
         <select
           value={cat}
           onChange={(e) => setCat(e.target.value)}
-          className="rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-200"
+          className="rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-200"
         >
           {FLUENCY_CATEGORIES.map((c) => (
             <option key={c} value={c}>
@@ -1705,7 +1715,7 @@ export const CategoryFluencyTrainer: React.FC<DrillBaseProps> = ({ modality, onL
         </select>
       </div>
 
-      <div className="mt-4 space-y-3 rounded-md bg-[#0B111E] p-4 border border-slate-800">
+      <div className="mt-4 space-y-3 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <label className="inline-flex items-center gap-2 text-slate-300 cursor-pointer">
             <input
@@ -1728,7 +1738,7 @@ export const CategoryFluencyTrainer: React.FC<DrillBaseProps> = ({ modality, onL
             disabled={secLeft === 0}
             onChange={(e) => setDraft(e.target.value)}
             placeholder={`Type ${cat.split('. ')[1]} item & press Enter...`}
-            className="flex-1 rounded border border-slate-700 bg-[#121A2B] px-3 py-2 text-sm text-slate-100 focus:border-sky-400 focus:outline-none"
+            className="flex-1 rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-2 text-sm text-slate-100 focus:border-sky-400 focus:outline-none"
           />
           <button
             type="button"
@@ -1757,7 +1767,7 @@ export const CategoryFluencyTrainer: React.FC<DrillBaseProps> = ({ modality, onL
         {items.length > 0 && (
           <div className="flex flex-wrap gap-1.5 pt-1 text-xs text-slate-300">
             {items.map((it, idx) => (
-              <span key={idx} className="rounded bg-[#151E32] px-2 py-0.5 border border-slate-800">
+              <span key={idx} className="rounded bg-[var(--bg-elevated)] px-2 py-0.5 border border-slate-800">
                 {idx + 1}. {it}
               </span>
             ))}
@@ -1905,7 +1915,7 @@ export const DecisionChainAndGlyphRunner: React.FC<{
   };
 
   return (
-    <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-4">
+    <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50 pb-4">
         <div>
           <p className="text-xs font-medium text-sky-400">Executive Software · Timed Runner & Logger</p>
@@ -1913,7 +1923,7 @@ export const DecisionChainAndGlyphRunner: React.FC<{
             8-Step Decision Chain · 4 Glyphs · Dice Oracle
           </h4>
         </div>
-        <div className="flex items-center gap-1 rounded-md bg-[#0B111E] p-1 border border-slate-700/50">
+        <div className="flex items-center gap-1 rounded-md bg-[var(--bg-canvas)] p-1 border border-slate-700/50">
           {[
             { id: 'glyphs', label: '4 Glyphs (26s)' },
             { id: 'chain', label: '8-Step (145s)' },
@@ -1942,7 +1952,7 @@ export const DecisionChainAndGlyphRunner: React.FC<{
           className={`space-y-3 rounded-md p-4 border ${
             mode === 'glyphs'
               ? `${DOMAIN_PALETTES[GLYPH_VISUALS[GLYPH_STEPS[activeIdx].name as GlyphKey].color].border} ${DOMAIN_PALETTES[GLYPH_VISUALS[GLYPH_STEPS[activeIdx].name as GlyphKey].color].surface}`
-              : 'bg-[#0B111E] border-slate-800'
+              : 'bg-[var(--bg-canvas)] border-slate-800'
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1999,7 +2009,7 @@ export const DecisionChainAndGlyphRunner: React.FC<{
                         : 'border-sky-400 bg-sky-500/20 text-sky-200'
                       : idx < activeIdx
                       ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                      : 'border-slate-800 bg-[#121A2B] text-slate-400'
+                      : 'border-slate-800 bg-[var(--bg-surface)] text-slate-400'
                   }`}
                 >
                   {'step' in st
@@ -2011,7 +2021,7 @@ export const DecisionChainAndGlyphRunner: React.FC<{
           </div>
         </div>
       ) : (
-        <div className="space-y-3 rounded-md bg-[#0B111E] p-4 border border-slate-800">
+        <div className="space-y-3 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800">
           <p className="text-xs text-slate-400">
             Break analytical paralysis: separate 2–6 options with commas, roll, and spend 60s arguing
             in favor while observing chest/stomach relief vs. dread.
@@ -2021,7 +2031,7 @@ export const DecisionChainAndGlyphRunner: React.FC<{
               type="text"
               value={oracleOptions}
               onChange={(e) => setOracleOptions(e.target.value)}
-              className="flex-1 rounded border border-slate-700 bg-[#121A2B] px-3 py-2 text-xs text-slate-100"
+              className="flex-1 rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-2 text-xs text-slate-100"
             />
             <button
               onClick={rollDice}
@@ -2032,7 +2042,7 @@ export const DecisionChainAndGlyphRunner: React.FC<{
             </button>
           </div>
           {rolledOption && (
-            <div className="rounded bg-[#121A2B] p-3 border border-amber-500/40 flex items-center justify-between">
+            <div className="rounded bg-[var(--bg-surface)] p-3 border border-amber-500/40 flex items-center justify-between">
               <div className="text-sm text-amber-200">
                 Defend for 60s: <span className="font-semibold text-white">{rolledOption}</span>
               </div>
@@ -2064,7 +2074,7 @@ export const DecisionChainAndGlyphRunner: React.FC<{
           setSavedMsg(true);
           setTimeout(() => setSavedMsg(false), 2000);
         }}
-        className="rounded-md bg-[#0B111E] p-4 border border-slate-800 space-y-2.5"
+        className="rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800 space-y-2.5"
       >
         <div className="text-xs font-semibold text-slate-300">
           Log Decision Entry (Phase 2 Gate requires 10+ real-life entries)
@@ -2075,12 +2085,12 @@ export const DecisionChainAndGlyphRunner: React.FC<{
             value={decisionPrompt}
             onChange={(e) => setDecisionPrompt(e.target.value)}
             placeholder="Dilemma / Decision..."
-            className="rounded border border-slate-700 bg-[#121A2B] px-3 py-1.5 text-xs text-slate-100"
+            className="rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-slate-100"
           />
           <select
             value={mainNeed}
             onChange={(e) => setMainNeed(e.target.value as RootNeed)}
-            className="rounded border border-slate-700 bg-[#121A2B] px-3 py-1.5 text-xs text-slate-100"
+            className="rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-slate-100"
           >
             {(['Safety', 'Connection', 'Growth', 'Freedom', 'Meaning'] as RootNeed[]).map((n) => (
               <option key={n} value={n}>
@@ -2093,7 +2103,7 @@ export const DecisionChainAndGlyphRunner: React.FC<{
             value={choice}
             onChange={(e) => setChoice(e.target.value)}
             placeholder="Chosen option..."
-            className="rounded border border-slate-700 bg-[#121A2B] px-3 py-1.5 text-xs text-slate-100"
+            className="rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-slate-100"
           />
         </div>
         <div className="flex gap-2">
@@ -2102,7 +2112,7 @@ export const DecisionChainAndGlyphRunner: React.FC<{
             value={firstAction}
             onChange={(e) => setFirstAction(e.target.value)}
             placeholder="Exact clock time + <5-min external first action..."
-            className="flex-1 rounded border border-slate-700 bg-[#121A2B] px-3 py-1.5 text-xs text-slate-100"
+            className="flex-1 rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-slate-100"
           />
           <button
             type="submit"
@@ -2147,7 +2157,7 @@ export const FocusBlockTimer: React.FC<DrillBaseProps> = ({ modality, soundEnabl
   const secs = remaining % 60;
 
   return (
-    <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5">
+    <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50 pb-4">
         <div>
           <p className="text-xs font-medium text-sky-400">H2.4 · Phase 3–4 Session Container</p>
@@ -2155,7 +2165,7 @@ export const FocusBlockTimer: React.FC<DrillBaseProps> = ({ modality, soundEnabl
             Sustained Single-Task Focus Block (Time-to-First-Drift)
           </h4>
         </div>
-        <div className="flex items-center gap-1 rounded-md bg-[#0B111E] p-1 border border-slate-700/50">
+        <div className="flex items-center gap-1 rounded-md bg-[var(--bg-canvas)] p-1 border border-slate-700/50">
           {[15, 25, 45, 60].map((m) => (
             <button
               key={m}
@@ -2175,7 +2185,7 @@ export const FocusBlockTimer: React.FC<DrillBaseProps> = ({ modality, soundEnabl
         </div>
       </div>
 
-      <div className="mt-4 rounded-md bg-[#0B111E] p-4 border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="mt-4 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
           <div className="font-mono-tabular text-3xl font-semibold text-slate-100">
             {String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}
@@ -2252,14 +2262,14 @@ export const QuickHLabLogger: React.FC<{
         setSaved(true);
         setTimeout(() => setSaved(false), 2000);
       }}
-      className="mt-3 flex flex-wrap items-center gap-2 rounded bg-[#0B111E] p-2.5 border border-slate-800"
+      className="mt-3 flex flex-wrap items-center gap-2 rounded bg-[var(--bg-canvas)] p-2.5 border border-slate-800"
     >
       <input
         type="text"
         value={scoreLabel}
         onChange={(e) => setScoreLabel(e.target.value)}
         placeholder={`Log ${protocolCode} result (e.g., 8/10 at 30m, <90s zero errors)...`}
-        className="flex-1 min-w-[200px] rounded border border-slate-700 bg-[#121A2B] px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
+        className="flex-1 min-w-[200px] rounded border border-slate-700 bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
       />
       <label className="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer px-1">
         <input
@@ -2283,6 +2293,8 @@ export const QuickHLabLogger: React.FC<{
 export const DrillWorkbench: React.FC<{
   modality: TrainingModality;
   soundEnabled: boolean;
+  activePhaseId?: string;
+  activePhaseLabel?: string;
   drillHistory: DrillRunEntry[];
   onLogDrill: (entry: Omit<DrillRunEntry, 'id' | 'createdAt'>) => void;
   onSaveQuickDecision: (entry: Omit<DecisionQuickLogEntry, 'id'>) => void;
@@ -2304,6 +2316,8 @@ export const DrillWorkbench: React.FC<{
 }> = ({
   modality,
   soundEnabled,
+  activePhaseId = 'phase-1',
+  activePhaseLabel = 'Phase 1',
   drillHistory,
   onLogDrill,
   onSaveQuickDecision,
@@ -2323,16 +2337,58 @@ export const DrillWorkbench: React.FC<{
   onDeleteCornellNote,
   drillFocusRequest,
 }) => {
-  const [selected, setSelected] = useState<string>('speed');
-  const [domainId, setDomainId] = useState<string>('core');
+  const phaseRecommendedMap: Record<string, string[]> = {
+    'phase-1': ['speed', 'chunking', 'recording', 'viz', 'wrap', 'cards', 'wakefulrest', 'namesfaces'],
+    'phase-2': ['decision', 'viz', 'auditory', 'trail', 'nback', 'speed', 'chunking'],
+    'buffer-12': ['speed', 'chunking', 'recording', 'viz', 'decision', 'rituals'],
+    'phase-3': ['study', 'speedread', 'focus', 'wm', 'spacedcards', 'interleaved', 'visualdiff'],
+    'phase-4': ['decision', 'corsi', 'drawscribe', 'majorsystem', 'hanoi', 'schedule'],
+    'phase-5': ['dualtask', 'hanoi', 'schedule', 'decision', 'viz', 'nback'],
+    'phase-6': ['corsi', 'drawscribe', 'majorsystem', 'visualdiff', 'spacedcards', 'interleaved'],
+    'phase-7': ['fluency', 'sudoku', 'rituals', 'decision', 'dualtask'],
+    'phase-8': ['rituals', 'fluency', 'sudoku', 'decision', 'speed', 'majorsystem'],
+  };
+  const myPhaseDrillIds = phaseRecommendedMap[activePhaseId] || phaseRecommendedMap['phase-1'];
+
+  const [domainId, setDomainId] = useState<string>('myphase');
+  const [selected, setSelected] = useState<string>(myPhaseDrillIds[0] || 'speed');
+  const [drillSearch, setDrillSearch] = useState<string>('');
+  const [pinnedIds, setPinnedIds] = useState<string[]>(() => {
+    try {
+      const raw = window.localStorage.getItem('msb_v17_pinned_drills');
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const togglePin = (id: string) => {
+    setPinnedIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [id, ...prev].slice(0, 8);
+      try {
+        window.localStorage.setItem('msb_v17_pinned_drills', JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!drillFocusRequest) return;
+    setDrillSearch('');
     setDomainId(drillFocusRequest.domainId);
     setSelected(drillFocusRequest.drillId);
   }, [drillFocusRequest]);
 
-  const domains = [
+  useEffect(() => {
+    if (domainId === 'myphase' && !myPhaseDrillIds.includes(selected)) {
+      setSelected(myPhaseDrillIds[0] || 'speed');
+    }
+  }, [activePhaseId]);
+
+  const baseDomains = [
     {
       id: 'core',
       label: 'Core Foundations (Ph 1)',
@@ -2401,7 +2457,7 @@ export const DrillWorkbench: React.FC<{
     { id: 'interleaved', label: 'H3.6 Interleaved Practice', icon: RotateCcw },
     { id: 'corsi', label: 'H4.1 Corsi Grid', icon: Compass },
     { id: 'drawscribe', label: 'H4.2/4.4 Draw & Scribe', icon: Sparkles },
-    { id: 'majorsystem', label: 'H4.5 Major System (0–9)', icon: Sparkles },
+    { id: 'majorsystem', label: 'H4.5 Major System (0–9 / PAO)', icon: Sparkles },
     { id: 'nback', label: 'H2.2 Dual N-Back', icon: AlertTriangle },
     { id: 'reverse', label: 'H3.4 Reverse-Inhibition', icon: RotateCcw },
     { id: 'viz', label: 'Flame / Bubble / Closet', icon: Flame },
@@ -2415,17 +2471,105 @@ export const DrillWorkbench: React.FC<{
     { id: 'fluency', label: 'H7.1 Category Fluency', icon: CheckCircle2 },
     { id: 'rituals', label: 'Carousel · Walk · Shower · Anchor', icon: Sparkles },
     { id: 'decision', label: '8-Step / Glyphs / Oracle', icon: Dices },
-    ...(academicMode ? [{ id: 'academic', label: 'Appendix A · 8 Tools & Schedule', icon: Layers }] : []),
+    ...(academicMode ? [{ id: 'academic', label: 'Appendix A · 9 Tools & Schedule', icon: Layers }] : []),
   ];
 
+  const allTabIds = tabs.map((t) => t.id);
+
+  const domains = [
+    {
+      id: 'myphase',
+      label: `★ My Phase (${activePhaseLabel})`,
+      drillIds: myPhaseDrillIds,
+    },
+    {
+      id: 'all',
+      label: `All Drills (${tabs.length})`,
+      drillIds: allTabIds,
+    },
+    ...baseDomains,
+  ];
+
+  const historyToTabId = (rawId: string): string | null => {
+    const key = rawId.toLowerCase();
+    const map: Record<string, string> = {
+      'speed-thinking': 'speed',
+      'corsi-grid': 'corsi',
+      'dual-nback': 'nback',
+      'reverse-inhibition': 'reverse',
+      'tower-of-hanoi': 'hanoi',
+      'category-fluency': 'fluency',
+      'focus-block': 'focus',
+      flame: 'viz',
+      bubble: 'viz',
+      closet: 'viz',
+      'h1.7': 'wakefulrest',
+      'h1.8': 'namesfaces',
+      'h2.1': 'auditory',
+      'h2.2': 'trail',
+      'h2.3': 'visualdiff',
+      'h3.1': 'wm',
+      'h3.2': 'study',
+      'h3.4': 'speedread',
+      'h3.5': 'spacedcards',
+      'h3.6': 'interleaved',
+      'h4.2': 'drawscribe',
+      'h4.3': 'visualdiff',
+      'h4.4': 'drawscribe',
+      'h4.5': 'majorsystem',
+      'h5.2': 'dualtask',
+      'h5.3': 'schedule',
+      'h5.4': 'dualtask',
+      'h5.5': 'schedule',
+      'h6.2': 'dualtask',
+      'h6.3': 'auditory',
+      'h7.1': 'fluency',
+      'h7.2': 'sudoku',
+    };
+    if (tabs.some((t) => t.id === key)) return key;
+    return map[key] || null;
+  };
+
+  const recentDrillIds = useMemo(() => {
+    const seen: string[] = [];
+    for (const run of drillHistory.slice(0, 20)) {
+      const mapped = historyToTabId(run.drillId);
+      if (mapped && !pinnedIds.includes(mapped) && !seen.includes(mapped)) {
+        seen.push(mapped);
+      }
+      if (seen.length >= 4) break;
+    }
+    return seen;
+  }, [drillHistory, pinnedIds, academicMode]);
+
   const activeDomain = domains.find((d) => d.id === domainId) || domains[0];
-  const activeDomainVisual = DRILL_DOMAIN_VISUALS[activeDomain.id] || DRILL_DOMAIN_VISUALS.core;
+  const activeDomainVisual =
+    DRILL_DOMAIN_VISUALS[activeDomain.id] || DRILL_DOMAIN_VISUALS.core;
   const activeDomainPalette = DOMAIN_PALETTES[activeDomainVisual.color];
-  const visibleTabs = tabs.filter((t) => activeDomain.drillIds.includes(t.id));
+  const normalizedDrillQuery = drillSearch.trim().toLowerCase();
+  const visibleTabs = normalizedDrillQuery
+    ? tabs.filter(
+        (t) =>
+          t.label.toLowerCase().includes(normalizedDrillQuery) ||
+          t.id.toLowerCase().includes(normalizedDrillQuery)
+      )
+    : tabs.filter((t) => activeDomain.drillIds.includes(t.id));
   const { held: wakeHeld, activeCount: wakeCount } = useWakeLockStatus();
+  const { isFoolMode } = useReadingTone();
+  const isSelectedPinned = pinnedIds.includes(selected);
 
   return (
     <div className="space-y-6">
+      {isFoolMode && (
+        <div className="space-y-2.5">
+          <ThompsonReassuranceBanner
+            headline="Every drill is just the same small trick in a different outfit."
+            body={FOOL_MODE_CORE.drillsIntro}
+            compact
+          />
+          <OneRuleAnchor compact />
+        </div>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-medium text-emerald-400">
@@ -2457,7 +2601,7 @@ export const DrillWorkbench: React.FC<{
               className={`min-h-[36px] rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
                 academicMode
                   ? 'border-violet-400 bg-violet-500/20 text-violet-200 font-semibold'
-                  : 'border-slate-700 bg-[#121A2B] text-slate-300 hover:border-violet-400'
+                  : 'border-slate-700 bg-[var(--bg-surface)] text-slate-300 hover:border-violet-400'
               }`}
             >
               🎓 Academic Mode: {academicMode ? 'On' : 'Off'}
@@ -2471,17 +2615,91 @@ export const DrillWorkbench: React.FC<{
         </div>
       </div>
 
-      <div className={`space-y-2.5 rounded-lg bg-[#121A2B] p-3.5 border ${activeDomainPalette.border}`}>
+      <div className={`space-y-2.5 rounded-lg bg-[var(--bg-surface)] p-3.5 border ${activeDomainPalette.border}`}>
+        {/* Pinned Favorites + Recent Quick-Jump Bar & Instant Drill Search */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
+            {pinnedIds.length === 0 && recentDrillIds.length === 0 ? (
+              <span className="text-[11px] text-slate-400">
+                Tip: star any drill to pin it here for one-tap access.
+              </span>
+            ) : (
+              <>
+                {pinnedIds
+                  .map((id) => tabs.find((t) => t.id === id))
+                  .filter((t): t is NonNullable<typeof t> => Boolean(t))
+                  .map((t) => (
+                    <button
+                      key={`pin-${t.id}`}
+                      type="button"
+                      onClick={() => {
+                        setDrillSearch('');
+                        setSelected(t.id);
+                      }}
+                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                        selected === t.id
+                          ? 'border-amber-400/70 bg-amber-500/20 text-amber-100'
+                          : 'border-amber-500/35 bg-amber-500/10 text-amber-200 hover:border-amber-400/60'
+                      }`}
+                    >
+                      <Star className="h-3 w-3 fill-amber-300 text-amber-300" />
+                      <span>{t.label}</span>
+                    </button>
+                  ))}
+                {recentDrillIds
+                  .map((id) => tabs.find((t) => t.id === id))
+                  .filter((t): t is NonNullable<typeof t> => Boolean(t))
+                  .map((t) => (
+                    <button
+                      key={`rec-${t.id}`}
+                      type="button"
+                      onClick={() => {
+                        setDrillSearch('');
+                        setSelected(t.id);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-md border border-slate-700/70 bg-[var(--bg-canvas)] px-2 py-1 text-[11px] text-slate-300 hover:border-slate-500 whitespace-nowrap"
+                    >
+                      <span aria-hidden="true">↺</span>
+                      <span>{t.label}</span>
+                    </button>
+                  ))}
+              </>
+            )}
+          </div>
+          <div className="relative w-full sm:w-56 shrink-0">
+            <Search className="h-3.5 w-3.5 absolute left-2.5 top-2 text-slate-500" />
+            <input
+              type="text"
+              value={drillSearch}
+              onChange={(e) => setDrillSearch(e.target.value)}
+              placeholder="Search drills (e.g. Major, Sleep)…"
+              aria-label="Search drills"
+              className="w-full rounded-md border border-slate-700/80 bg-[var(--bg-canvas)] pl-8 pr-7 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-[var(--accent-primary)] focus:outline-none"
+            />
+            {drillSearch && (
+              <button
+                type="button"
+                onClick={() => setDrillSearch('')}
+                aria-label="Clear drill search"
+                className="absolute right-2 top-2 text-slate-500 hover:text-slate-200"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+
         <div className="flex overflow-x-auto sm:flex-wrap gap-1.5 border-b border-slate-800 pb-2.5">
           {domains.map((dom) => {
             const dVis = DRILL_DOMAIN_VISUALS[dom.id] || DRILL_DOMAIN_VISUALS.core;
             const dPal = DOMAIN_PALETTES[dVis.color];
-            const isSel = domainId === dom.id;
+            const isSel = !normalizedDrillQuery && domainId === dom.id;
             return (
               <button
                 key={dom.id}
                 type="button"
                 onClick={() => {
+                  setDrillSearch('');
                   setDomainId(dom.id);
                   if (!dom.drillIds.includes(selected)) {
                     setSelected(dom.drillIds[0]);
@@ -2493,53 +2711,104 @@ export const DrillWorkbench: React.FC<{
                     : 'text-slate-400 hover:text-slate-200 border-transparent hover:bg-slate-800/50'
                 }`}
               >
-                <span aria-hidden="true">{dVis.emoji}</span>
+                <span aria-hidden="true">{dom.id === 'myphase' ? '🎯' : dom.id === 'all' ? '📋' : dVis.emoji}</span>
                 <span>{dom.label}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Plain-English Domain Summary + Active Drill Step-by-Step Deep-Dive */}
+        {/* Plain-English Domain Summary + Pin Favorite + Active Drill Step-by-Step Deep-Dive */}
         <div className={`flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs ${activeDomainPalette.border} ${activeDomainPalette.surface}`}>
           <div className="min-w-0 flex-1">
-            <span className={`font-semibold ${activeDomainPalette.text}`}>
-              {activeDomainVisual.emoji} {activeDomainVisual.shortName}:{' '}
-            </span>
-            <span className="text-slate-200">
-              <DeepDiveText text={activeDomainVisual.plainSummary} />
-            </span>
+            {domainId === 'myphase' && !normalizedDrillQuery ? (
+              <span className="text-slate-200">
+                <span className="font-semibold text-amber-300">🎯 {activePhaseLabel} Focus: </span>
+                Showing the {myPhaseDrillIds.length} drills matched to your active phase. Switch to{' '}
+                <strong>All Drills</strong> or search above anytime.
+              </span>
+            ) : domainId === 'all' && !normalizedDrillQuery ? (
+              <span className="text-slate-200">
+                <span className="font-semibold text-sky-300">📋 All {tabs.length} Drills: </span>
+                Browse every core &amp; H-Lab simulator, or tap <strong>My Phase</strong> to focus.
+              </span>
+            ) : normalizedDrillQuery ? (
+              <span className="text-slate-200">
+                Showing <strong>{visibleTabs.length}</strong> match{visibleTabs.length === 1 ? '' : 'es'} for &ldquo;{drillSearch.trim()}&rdquo;.
+              </span>
+            ) : (
+              <>
+                <span className={`font-semibold ${activeDomainPalette.text}`}>
+                  {activeDomainVisual.emoji} {activeDomainVisual.shortName}:{' '}
+                </span>
+                <span className="text-slate-200">
+                  <DeepDiveText text={activeDomainVisual.plainSummary} />
+                </span>
+              </>
+            )}
           </div>
-          <DeepDiveButton
-            id={`drill-${selected}`}
-            label="Why this drill works"
-            compact
-          />
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => togglePin(selected)}
+              aria-pressed={isSelectedPinned}
+              title={isSelectedPinned ? 'Unpin this drill from quick bar' : 'Pin this drill to quick bar'}
+              className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
+                isSelectedPinned
+                  ? 'border-amber-400/70 bg-amber-500/20 text-amber-200'
+                  : 'border-slate-700 bg-[var(--bg-canvas)] text-slate-300 hover:border-amber-400/60 hover:text-amber-200'
+              }`}
+            >
+              <Star className={`h-3.5 w-3.5 ${isSelectedPinned ? 'fill-amber-300 text-amber-300' : ''}`} />
+              <span>{isSelectedPinned ? 'Pinned' : 'Pin'}</span>
+            </button>
+            <DeepDiveButton
+              id={`drill-${selected}`}
+              label="Why this drill works"
+              compact
+            />
+          </div>
         </div>
 
         <div className="flex overflow-x-auto sm:flex-wrap gap-1.5 pt-0.5">
-          {visibleTabs.map((t) => {
-            const emoji = DRILL_EMOJIS[t.id] || '⚡';
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setSelected(t.id)}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-2 sm:py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors border ${
-                  selected === t.id
-                    ? `${activeDomainPalette.activeTab} font-semibold`
-                    : 'bg-[#0B111E] text-slate-300 border-slate-800 hover:border-slate-600'
-                }`}
-              >
-                <span aria-hidden="true">{emoji}</span>
-                <span>{t.label}</span>
-              </button>
-            );
-          })}
+          {visibleTabs.length === 0 ? (
+            <div className="text-xs text-slate-400 py-2">
+              No drills match &ldquo;{drillSearch.trim()}&rdquo;. Clear search to view {activeDomain.label}.
+            </div>
+          ) : (
+            visibleTabs.map((t) => {
+              const emoji = DRILL_EMOJIS[t.id] || '⚡';
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setSelected(t.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-2 sm:py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors border ${
+                    selected === t.id
+                      ? `${activeDomainPalette.activeTab} font-semibold`
+                      : 'bg-[var(--bg-canvas)] text-slate-300 border-slate-800 hover:border-slate-600'
+                  }`}
+                >
+                  <span aria-hidden="true">{emoji}</span>
+                  <span>{t.label}</span>
+                  {pinnedIds.includes(t.id) && (
+                    <Star className="h-3 w-3 fill-amber-300 text-amber-300" aria-label="Pinned" />
+                  )}
+                </button>
+              );
+            })
+          )}
         </div>
       </div>
 
-      <div key={selected} className="animate-cockpit-enter">
+      <div key={selected} className="animate-cockpit-enter space-y-4">
+        {isFoolMode && FOOL_DRILL_GUIDES[selected] && (
+          <FoolWhyAndReuseStrip
+            whyHeadache={FOOL_DRILL_GUIDES[selected].whyHeadache}
+            reusesWin={FOOL_DRILL_GUIDES[selected].reusesWin}
+            compact
+          />
+        )}
         {selected === 'speed' && (
           <SpeedThinkingTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
         )}
@@ -2665,7 +2934,7 @@ export const DrillWorkbench: React.FC<{
       </div>
 
       {/* Recent Drill Runs */}
-      <div className="rounded-lg border border-slate-700/50 bg-[#121A2B] p-5">
+      <div className="rounded-lg border border-slate-700/50 bg-[var(--bg-surface)] p-5">
         <div className="flex items-center justify-between pb-3 border-b border-slate-700/50">
           <h4 className="text-sm font-semibold text-slate-100">Recent Drill Log</h4>
           <span className="font-mono-tabular text-xs text-slate-400">

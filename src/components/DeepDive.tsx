@@ -2,8 +2,10 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { createPortal } from 'react-dom';
 import { Pin, PinOff, Search, X } from 'lucide-react';
 import { DEEP_DIVE_ENTRIES, DEEP_DIVE_TERM_PATTERNS } from '../data/deepDiveData';
+import { JARGON_PLAIN_MAP } from '../data/foolModeData';
 import { DOMAIN_PALETTES } from '../data/visualSemantics';
 import type { ViewLens } from '../types/cos';
+import { ScienceNotesDrawer, useReadingTone } from './FoolModeKit';
 
 interface AnchorRect {
   top: number;
@@ -48,6 +50,7 @@ export const DeepDiveProvider: React.FC<{
   lens: ViewLens;
   children: React.ReactNode;
 }> = ({ deepDiveMode, lens, children }) => {
+  const { isFoolMode } = useReadingTone();
   const [activeId, setActiveId] = useState<string | null>(null);
   const [historyIds, setHistoryIds] = useState<string[]>([]);
   const [pinned, setPinned] = useState(false);
@@ -277,11 +280,11 @@ export const DeepDiveProvider: React.FC<{
               style={isMobile ? undefined : desktopStyle}
               onMouseEnter={cancelClose}
               onMouseLeave={scheduleClose}
-              className={`${
+              className={`theme-deepdive-popover ${
                 isMobile
                   ? 'fixed inset-x-3 bottom-20 z-[70] max-h-[76vh] overflow-y-auto'
                   : 'z-[70] max-h-[84vh] overflow-y-auto'
-              } rounded-xl border ${pal.border} bg-[#131C30] p-4 shadow-2xl shadow-black/60 animate-panel-reveal`}
+              } rounded-xl border ${pal.border} bg-[var(--bg-elevated)] p-4 shadow-2xl shadow-black/60 animate-panel-reveal`}
             >
               {/* Header */}
               <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-2.5">
@@ -291,7 +294,7 @@ export const DeepDiveProvider: React.FC<{
                       <button
                         type="button"
                         onClick={goBack}
-                        className="rounded border border-slate-700 bg-[#0B111E] px-1.5 py-0.5 text-[11px] font-medium text-sky-300 hover:border-sky-400/60 hover:text-sky-200 whitespace-nowrap"
+                        className="rounded border border-slate-700 bg-[var(--bg-canvas)] px-1.5 py-0.5 text-[11px] font-medium text-sky-300 hover:border-sky-400/60 hover:text-sky-200 whitespace-nowrap"
                       >
                         ← Back
                       </button>
@@ -325,7 +328,7 @@ export const DeepDiveProvider: React.FC<{
                     className={`rounded-md border px-2 py-1 text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap transition-colors ${
                       pinned
                         ? 'border-sky-400/60 bg-sky-500/20 text-sky-200'
-                        : 'border-slate-700 bg-[#0B111E] text-slate-400 hover:text-slate-200'
+                        : 'border-slate-700 bg-[var(--bg-canvas)] text-slate-400 hover:text-slate-200'
                     }`}
                   >
                     {pinned ? <PinOff className="h-3 w-3" /> : <Pin className="h-3 w-3" />}
@@ -335,35 +338,48 @@ export const DeepDiveProvider: React.FC<{
                     type="button"
                     onClick={close}
                     aria-label="Close deep-dive card"
-                    className="rounded-md border border-slate-700 bg-[#0B111E] p-1 text-slate-400 hover:text-slate-100"
+                    className="rounded-md border border-slate-700 bg-[var(--bg-canvas)] p-1 text-slate-400 hover:text-slate-100"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
 
-              {/* Plain-English Hook */}
+              {/* Plain-English Hook (Fool Mode leads with jargon translation first) */}
+              {isFoolMode && activeEntry.id in JARGON_PLAIN_MAP && (
+                <div className="mt-2.5 rounded-md border border-emerald-500/35 bg-emerald-500/10 p-2.5 text-xs space-y-0.5">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+                    In Plain English First
+                  </div>
+                  <p className="text-slate-100 leading-relaxed">
+                    {JARGON_PLAIN_MAP[activeEntry.id].plain}{' '}
+                    <span className="text-slate-400">
+                      (Science name: {JARGON_PLAIN_MAP[activeEntry.id].term})
+                    </span>
+                  </p>
+                </div>
+              )}
               <p className="mt-2.5 text-xs sm:text-[13px] text-slate-100 font-medium leading-relaxed">
                 {activeEntry.tldr}
               </p>
 
               {/* 1-Glance Visual Brain Shift Flow */}
               {activeEntry.causalChain && (
-                <div className="mt-3 rounded-lg border border-slate-800 bg-[#0B111E]/95 divide-y sm:divide-y-0 sm:divide-x divide-slate-800 grid sm:grid-cols-3 text-[11px]">
+                <div className="mt-3 rounded-lg border border-slate-800 bg-[var(--bg-canvas)]/95 divide-y sm:divide-y-0 sm:divide-x divide-slate-800 grid sm:grid-cols-3 text-[11px]">
                   <div className="p-2.5 space-y-0.5">
-                    <div className="font-semibold uppercase tracking-wider text-rose-300/90 text-[10px]">
+                    <div className="font-semibold uppercase tracking-wider text-rose-300/90 text-[11px]">
                       1 · Old Bottleneck
                     </div>
                     <p className="text-slate-300 leading-relaxed">{activeEntry.causalChain.before}</p>
                   </div>
                   <div className="p-2.5 space-y-0.5">
-                    <div className="font-semibold uppercase tracking-wider text-sky-300 text-[10px]">
+                    <div className="font-semibold uppercase tracking-wider text-sky-300 text-[11px]">
                       2 · The COS Shift →
                     </div>
                     <p className="text-slate-100 font-medium leading-relaxed">{activeEntry.causalChain.shift}</p>
                   </div>
                   <div className="p-2.5 space-y-0.5">
-                    <div className="font-semibold uppercase tracking-wider text-emerald-300 text-[10px]">
+                    <div className="font-semibold uppercase tracking-wider text-emerald-300 text-[11px]">
                       3 · Upgraded Reflex
                     </div>
                     <p className="text-slate-200 leading-relaxed">{activeEntry.causalChain.after}</p>
@@ -385,7 +401,7 @@ export const DeepDiveProvider: React.FC<{
                 {/* Why Ordinary Habits Fail Contrast */}
                 {activeEntry.whyNaiveFails && (
                   <div className="border-l-2 border-amber-400/70 bg-amber-950/15 pl-3 pr-2 py-2 rounded-r">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
                       Why Ordinary Habits Stall Here
                     </div>
                     <p className="mt-0.5 text-slate-200 leading-relaxed">{activeEntry.whyNaiveFails}</p>
@@ -393,13 +409,14 @@ export const DeepDiveProvider: React.FC<{
                 )}
 
                 {/* 02 Step-by-Step Causal Mechanism */}
-                <div className="rounded-lg border border-slate-800 bg-[#0B111E]/90 p-3 space-y-2">
+                <div className="rounded-lg border border-slate-800 bg-[var(--bg-canvas)]/90 p-3 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 text-[11px] font-semibold text-sky-300">
                       <span className="font-mono-tabular">02</span>
                       <span>🔍 Step-by-Step: Why It Works</span>
                     </div>
-                    <div className="flex items-center rounded border border-slate-700/80 bg-[#131C30] p-0.5 text-[10px]">
+                    {!isFoolMode && (
+                    <div className="flex items-center rounded border border-slate-700/80 bg-[var(--bg-elevated)] p-0.5 text-[11px]">
                       {(
                         [
                           { id: 'crew', label: '🎭 Intuitive' },
@@ -421,46 +438,83 @@ export const DeepDiveProvider: React.FC<{
                         </button>
                       ))}
                     </div>
+                    )}
                   </div>
 
-                  {(effectiveLens === 'crew' || effectiveLens === 'both') && (
-                    <div className="space-y-1.5">
-                      {effectiveLens === 'both' && (
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-300">
-                          🎭 Plain-English Intuition
-                        </div>
-                      )}
+                  {isFoolMode ? (
+                    <>
                       <ol className="space-y-1.5">
                         {activeEntry.crewSteps.map((stepText, idx) => (
                           <li key={`crew-${idx}`} className="flex items-start gap-2 text-slate-200 leading-relaxed">
-                            <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-sky-500/40 bg-sky-500/15 font-mono-tabular text-[10px] font-semibold text-sky-300">
+                            <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-emerald-500/40 bg-emerald-500/15 font-mono-tabular text-[11px] font-semibold text-emerald-300">
                               {idx + 1}
                             </span>
                             <span>{stepText}</span>
                           </li>
                         ))}
                       </ol>
-                    </div>
-                  )}
-
-                  {(effectiveLens === 'neuro' || effectiveLens === 'both') && (
-                    <div className={`space-y-1.5 ${effectiveLens === 'both' ? 'pt-2 border-t border-slate-800/80' : ''}`}>
-                      {effectiveLens === 'both' && (
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-sky-300">
-                          🧠 Neurobiological Chain
+                      <div className="pt-1.5">
+                        <ScienceNotesDrawer
+                          key={`dd-sci-${activeEntry.id}`}
+                          title="For the Curious (Science Notes)"
+                          leadIn="Optional — peek inside for the step-by-step brain mechanics behind this idea."
+                          defaultOpen={false}
+                        >
+                          <ol className="space-y-1.5">
+                            {activeEntry.neuroSteps.map((stepText, idx) => (
+                              <li key={`neuro-${idx}`} className="flex items-start gap-2 text-slate-300 leading-relaxed">
+                                <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-violet-500/40 bg-violet-500/15 font-mono-tabular text-[11px] font-semibold text-violet-300">
+                                  {idx + 1}
+                                </span>
+                                <span>{stepText}</span>
+                              </li>
+                            ))}
+                          </ol>
+                        </ScienceNotesDrawer>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      {(effectiveLens === 'crew' || effectiveLens === 'both') && (
+                        <div className="space-y-1.5">
+                          {effectiveLens === 'both' && (
+                            <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                              🎭 Plain-English Intuition
+                            </div>
+                          )}
+                          <ol className="space-y-1.5">
+                            {activeEntry.crewSteps.map((stepText, idx) => (
+                              <li key={`crew-${idx}`} className="flex items-start gap-2 text-slate-200 leading-relaxed">
+                                <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-sky-500/40 bg-sky-500/15 font-mono-tabular text-[11px] font-semibold text-sky-300">
+                                  {idx + 1}
+                                </span>
+                                <span>{stepText}</span>
+                              </li>
+                            ))}
+                          </ol>
                         </div>
                       )}
-                      <ol className="space-y-1.5">
-                        {activeEntry.neuroSteps.map((stepText, idx) => (
-                          <li key={`neuro-${idx}`} className="flex items-start gap-2 text-slate-300 leading-relaxed">
-                            <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-violet-500/40 bg-violet-500/15 font-mono-tabular text-[10px] font-semibold text-violet-300">
-                              {idx + 1}
-                            </span>
-                            <span>{stepText}</span>
-                          </li>
-                        ))}
-                      </ol>
-                    </div>
+
+                      {(effectiveLens === 'neuro' || effectiveLens === 'both') && (
+                        <div className={`space-y-1.5 ${effectiveLens === 'both' ? 'pt-2 border-t border-slate-800/80' : ''}`}>
+                          {effectiveLens === 'both' && (
+                            <div className="text-[11px] font-semibold uppercase tracking-wider text-sky-300">
+                              🧠 Neurobiological Chain
+                            </div>
+                          )}
+                          <ol className="space-y-1.5">
+                            {activeEntry.neuroSteps.map((stepText, idx) => (
+                              <li key={`neuro-${idx}`} className="flex items-start gap-2 text-slate-300 leading-relaxed">
+                                <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-violet-500/40 bg-violet-500/15 font-mono-tabular text-[11px] font-semibold text-violet-300">
+                                  {idx + 1}
+                                </span>
+                                <span>{stepText}</span>
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                      )}
+                    </>
                   )}
                 </div>
 
@@ -493,7 +547,7 @@ export const DeepDiveProvider: React.FC<{
                 {/* Connected Mechanics */}
                 {resolvedRelated.length > 0 && (
                   <div className="border-t border-slate-800 pt-2.5 space-y-1.5">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                       Connected Mechanics (Tap to Jump)
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -502,7 +556,7 @@ export const DeepDiveProvider: React.FC<{
                           key={rel.id}
                           type="button"
                           onClick={() => jumpToRelated(rel.id)}
-                          className="inline-flex items-center gap-1 rounded border border-slate-700/80 bg-[#0B111E] px-2 py-1 text-[11px] font-medium text-slate-200 hover:border-sky-400/70 hover:text-sky-200 whitespace-nowrap transition-colors"
+                          className="inline-flex items-center gap-1 rounded border border-slate-700/80 bg-[var(--bg-canvas)] px-2 py-1 text-[11px] font-medium text-slate-200 hover:border-sky-400/70 hover:text-sky-200 whitespace-nowrap transition-colors"
                         >
                           <span aria-hidden="true">{rel.emoji}</span>
                           <span>{rel.title}</span>
@@ -546,7 +600,8 @@ export const DeepDiveTrigger: React.FC<{
         e.stopPropagation();
         ctx.togglePin(id, e.currentTarget);
       }}
-      className={`inline text-left underline decoration-dotted underline-offset-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 rounded-sm ${
+      data-open={isOpen ? 'true' : undefined}
+      className={`theme-deepdive-link inline text-left underline decoration-dotted underline-offset-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 rounded-sm ${
         isOpen
           ? 'decoration-sky-300 text-sky-200 bg-sky-500/15'
           : 'decoration-sky-400/70 hover:text-sky-200 hover:decoration-sky-300'
@@ -761,17 +816,18 @@ export const DeepDiveButton: React.FC<{
         onClick={(e) => {
           e.stopPropagation();
         }}
+        data-open={isOpen ? 'true' : undefined}
         title="Press and hold (0.45s) for step-by-step explanation"
-        className={`relative overflow-hidden select-none touch-manipulation inline-flex items-center gap-1 rounded-md border font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${
+        className={`theme-deepdive-btn relative overflow-hidden select-none touch-manipulation inline-flex items-center gap-1 rounded-md border font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${
           compact ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs'
         } ${
           isOpen
             ? pal.activeTab
             : holding
-              ? 'border-sky-400/80 bg-[#0B111E] text-sky-100'
+              ? 'border-sky-400/80 bg-[var(--bg-canvas)] text-sky-100'
               : hintRect
                 ? 'border-amber-400/75 bg-amber-950/35 text-amber-200'
-                : 'border-slate-700/80 bg-[#0B111E]/90 text-slate-300 hover:border-sky-400/60 hover:text-sky-200'
+                : 'border-slate-700/80 bg-[var(--bg-canvas)]/90 text-slate-300 hover:border-sky-400/60 hover:text-sky-200'
         } ${className}`}
       >
         {holding && (
@@ -787,7 +843,7 @@ export const DeepDiveButton: React.FC<{
           </>
         )}
         <Search
-          className={`relative z-10 ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} ${
+          className={`theme-deepdive-icon relative z-10 ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} ${
             hintRect ? 'text-amber-300' : 'text-sky-400'
           }`}
         />
@@ -802,7 +858,7 @@ export const DeepDiveButton: React.FC<{
             role="status"
             aria-live="polite"
             style={hintPortalStyle}
-            className="pointer-events-none z-[80] whitespace-nowrap rounded-md border border-amber-400/50 bg-[#0E1627]/95 px-2.5 py-1 text-[11px] font-semibold text-amber-200 shadow-lg shadow-black/50 animate-panel-reveal"
+            className="pointer-events-none z-[80] whitespace-nowrap rounded-md border border-amber-400/50 bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-semibold text-amber-200 shadow-lg shadow-black/50 animate-panel-reveal"
           >
             Hold ~0.5s for Deep-Dive
           </div>,

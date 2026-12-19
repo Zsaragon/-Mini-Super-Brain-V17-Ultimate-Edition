@@ -3,16 +3,159 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
-  :root {
+  :root,
+  [data-theme="cyber-blue"] {
     --bg-canvas: #0b111e;
+    --bg-canvas-end: #0b111e;
     --bg-surface: #121a2b;
     --bg-elevated: #192338;
+    --bg-header: rgba(11, 17, 30, 0.95);
+    --bg-toolbar: rgba(18, 26, 43, 0.85);
+    --bg-hero: #121a2b;
+    --bg-hero-callout: rgba(11, 17, 30, 0.9);
     --border-hairline: rgba(148, 163, 184, 0.14);
+    --border-subtle: rgba(30, 41, 59, 0.95);
+    --border-frame: rgba(51, 65, 85, 0.7);
+    --border-frame-strong: rgba(56, 189, 248, 0.45);
     --text-primary: #f1f5f9;
     --text-secondary: #cbd5e1;
     --text-muted: #94a3b8;
     --accent-primary: #38bdf8;
     --accent-warm: #f59e0b;
+    --accent-cta-bg: #0ea5e9;
+    --accent-cta-hover: #38bdf8;
+    --accent-cta-text: #020617;
+    --accent-cta-border: transparent;
+    --accent-active-bg: rgba(14, 165, 233, 0.18);
+    --accent-active-text: #bae6fd;
+    --progress-track: #1e293b;
+    --progress-fill: #38bdf8;
+    --card-bevel-shadow: none;
+    --font-display: "Fraunces", Georgia, serif;
+    --selection-bg: rgba(56, 189, 248, 0.25);
+    --selection-text: #e0f2fe;
+    --ornament-opacity: 0;
+    --brass-hi: transparent;
+    --brass-mid: transparent;
+    --brass-lo: transparent;
+    --brass-btn-bg: var(--accent-cta-bg);
+    --brass-btn-hover: var(--accent-cta-hover);
+    --brass-btn-text: var(--accent-cta-text);
+    --brass-btn-border: var(--accent-cta-border);
+    --bg-app-backdrop: linear-gradient(180deg, var(--bg-canvas) 0%, var(--bg-canvas-end) 100%);
+    --bg-surface-grad: var(--bg-surface);
+    --text-heading: var(--text-primary);
+  }
+
+  [data-theme="ninja-black"] {
+    --bg-canvas: #0f0d0b;
+    --bg-canvas-end: #171411;
+    --bg-app-backdrop: radial-gradient(ellipse 80% 42% at 50% 0%, rgba(110, 26, 26, 0.14) 0%, transparent 72%), linear-gradient(180deg, #0f0d0b 0%, #171411 100%);
+    --bg-surface: #171411;
+    --bg-surface-grad: linear-gradient(180deg, #1a1714 0%, #13110f 100%);
+    --bg-elevated: #1e1a16;
+    --bg-header: rgba(15, 13, 11, 0.97);
+    --bg-toolbar: rgba(21, 18, 15, 0.96);
+    --bg-hero: linear-gradient(180deg, #4b1316 0%, #2b0a0c 100%);
+    --bg-hero-callout: rgba(22, 8, 9, 0.72);
+    --border-hairline: rgba(166, 132, 70, 0.24);
+    --border-subtle: rgba(110, 86, 48, 0.55);
+    --border-frame: #6e5630;
+    --border-frame-strong: #a68446;
+    --text-primary: #e4d8c8;
+    --text-heading: #e6d3b3;
+    --text-secondary: #c9b9a4;
+    --text-muted: #a99882;
+    --accent-primary: #d4b475;
+    --accent-warm: #e6d3b3;
+    --accent-cta-bg: linear-gradient(180deg, #541619 0%, #310b0e 100%);
+    --accent-cta-hover: linear-gradient(180deg, #691c20 0%, #3f0f13 100%);
+    --accent-cta-text: #f2eae0;
+    --accent-cta-border: #b08d57;
+    --accent-active-bg: rgba(74, 23, 24, 0.85);
+    --accent-active-text: #f2eae0;
+    --progress-track: #140c0c;
+    --progress-fill: linear-gradient(90deg, #8f1d22 0%, #c59b4e 100%);
+    --card-bevel-shadow: inset 0 1px 0 rgba(212, 180, 117, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.65), 0 12px 28px rgba(0, 0, 0, 0.55);
+    --font-display: "Cinzel", Georgia, serif;
+    --selection-bg: rgba(197, 155, 78, 0.28);
+    --selection-text: #f2eae0;
+    --ornament-opacity: 1;
+    --brass-hi: #d4b475;
+    --brass-mid: #a68446;
+    --brass-lo: #4d3a1a;
+    --brass-btn-bg: linear-gradient(180deg, #221d19 0%, #171411 100%);
+    --brass-btn-hover: linear-gradient(180deg, #2d2620 0%, #1e1a16 100%);
+    --brass-btn-text: #f2eae0;
+    --brass-btn-border: #8a6d3b;
+
+    /* Native Tailwind v4 slate scale override for obsidian + aged bronze + parchment harmony */
+    --color-slate-50: #f6efe5;
+    --color-slate-100: #f2eae0;
+    --color-slate-200: #e4d8c8;
+    --color-slate-300: #c9b9a4;
+    --color-slate-400: #a99882;
+    --color-slate-500: #8e7e69;
+    --color-slate-600: #6e5630;
+    --color-slate-700: #5c4828;
+    --color-slate-800: #33291d;
+    --color-slate-900: #171411;
+    --color-slate-950: #0c0a08;
+  }
+
+  [data-theme="gilded-ronin"] {
+    --bg-canvas: #141311;
+    --bg-canvas-end: #171512;
+    --bg-app-backdrop: linear-gradient(180deg, #141311 0%, #171512 100%);
+    --bg-surface: #1b1916;
+    --bg-surface-grad: #1b1916;
+    --bg-elevated: #24211c;
+    --bg-header: rgba(20, 19, 17, 0.97);
+    --bg-toolbar: rgba(27, 25, 22, 0.95);
+    --bg-hero: linear-gradient(150deg, #25221c 0%, #1a1814 55%, #13120f 100%);
+    --bg-hero-callout: rgba(15, 14, 12, 0.82);
+    --border-hairline: rgba(197, 160, 89, 0.22);
+    --border-subtle: rgba(140, 107, 45, 0.38);
+    --border-frame: #8c6b2d;
+    --border-frame-strong: #c5a059;
+    --text-primary: #f2ece1;
+    --text-heading: #f2ece1;
+    --text-secondary: #c7bcab;
+    --text-muted: #9a8e7a;
+    --accent-primary: #c5a059;
+    --accent-warm: #e4c580;
+    --accent-cta-bg: linear-gradient(180deg, #332d23 0%, #1f1b15 100%);
+    --accent-cta-hover: linear-gradient(180deg, #40382c 0%, #28231b 100%);
+    --accent-cta-text: #f2dec0;
+    --accent-cta-border: #c5a059;
+    --accent-active-bg: rgba(197, 160, 89, 0.18);
+    --accent-active-text: #f3deb0;
+    --progress-track: #100f0d;
+    --progress-fill: linear-gradient(90deg, #7c6028 0%, #c5a059 75%, #ead093 100%);
+    --card-bevel-shadow: inset 0 1px 0 rgba(228, 197, 128, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.5), 0 10px 26px rgba(0, 0, 0, 0.45);
+    --font-display: "Cinzel", Georgia, serif;
+    --selection-bg: rgba(197, 160, 89, 0.24);
+    --selection-text: #f2ece1;
+    --ornament-opacity: 1;
+    --brass-hi: #ecd194;
+    --brass-mid: #c5a059;
+    --brass-lo: #6c5120;
+    --brass-btn-bg: linear-gradient(180deg, #2b261e 0%, #1a1712 100%);
+    --brass-btn-hover: linear-gradient(180deg, #383126 0%, #231f18 100%);
+    --brass-btn-text: #f2ece1;
+    --brass-btn-border: #c5a059;
+
+    --color-slate-50: #faf6ee;
+    --color-slate-100: #f2ece1;
+    --color-slate-200: #e5dccb;
+    --color-slate-300: #cfc3af;
+    --color-slate-400: #b8ac96;
+    --color-slate-500: #9a8e7a;
+    --color-slate-600: #806c47;
+    --color-slate-700: #786032;
+    --color-slate-800: #2f2a22;
+    --color-slate-900: #1b1916;
+    --color-slate-950: #0c0b09;
   }
 
   html {
@@ -23,6 +166,8 @@
   }
 
   body {
+    background: var(--bg-app-backdrop);
+    color: var(--text-primary);
     letter-spacing: 0.008em;
     line-height: 1.65;
     -webkit-tap-highlight-color: transparent;
@@ -32,11 +177,21 @@
     padding-right: env(safe-area-inset-right);
   }
 
+  ::selection {
+    background-color: var(--selection-bg);
+    color: var(--selection-text);
+  }
+
   h1,
   h2,
   .font-editorial {
-    font-family: "Fraunces", Georgia, serif;
+    font-family: var(--font-display);
     text-wrap: balance;
+  }
+
+  [data-theme="ninja-black"] h1,
+  [data-theme="ninja-black"] h2 {
+    color: var(--text-heading);
   }
 
   .font-mono-tabular {
@@ -47,6 +202,199 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+}
+
+/* Theme structural surface utilities */
+.theme-app-shell {
+  background: var(--bg-app-backdrop);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.theme-hero-card {
+  position: relative;
+  background: var(--bg-hero);
+  border: 1.5px solid var(--border-frame-strong);
+  box-shadow: var(--card-bevel-shadow);
+}
+
+[data-theme="ninja-black"] .theme-hero-card {
+  box-shadow:
+    inset 0 1px 0 rgba(212, 180, 117, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(77, 58, 26, 0.75),
+    0 16px 36px rgba(0, 0, 0, 0.62);
+}
+
+.theme-framed-card {
+  position: relative;
+  background: var(--bg-surface-grad);
+  border: 1px solid var(--border-frame);
+  box-shadow: var(--card-bevel-shadow);
+}
+
+[data-theme="ninja-black"] .theme-framed-card {
+  box-shadow:
+    inset 0 1px 0 rgba(212, 180, 117, 0.1),
+    inset 0 -2px 10px rgba(0, 0, 0, 0.52),
+    0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+.theme-hero-callout {
+  background: var(--bg-hero-callout);
+  border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 1px 0 rgba(212, 180, 117, 0.12);
+}
+
+.theme-btn-primary {
+  position: relative;
+  background: var(--accent-cta-bg);
+  color: var(--accent-cta-text);
+  border: 1px solid var(--accent-cta-border);
+  box-shadow: var(--card-bevel-shadow);
+}
+
+.theme-btn-primary:hover {
+  background: var(--accent-cta-hover);
+}
+
+.theme-brass-btn {
+  position: relative;
+  background: var(--brass-btn-bg);
+  color: var(--brass-btn-text);
+  border: 1px solid var(--brass-btn-border);
+  box-shadow: inset 0 1px 0 rgba(212, 180, 117, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.68), 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.theme-brass-btn:hover {
+  background: var(--brass-btn-hover);
+  border-color: var(--brass-hi);
+}
+
+.theme-brass-control {
+  border-color: var(--border-frame);
+  box-shadow: inset 0 1px 0 rgba(212, 180, 117, 0.1);
+}
+
+.theme-streak-glow {
+  border-color: #d4b475 !important;
+  box-shadow: 0 0 12px rgba(212, 180, 117, 0.24), inset 0 1px 0 rgba(230, 211, 179, 0.2);
+}
+
+.theme-bottom-nav-active {
+  background: radial-gradient(ellipse at 50% 0%, rgba(212, 180, 117, 0.2) 0%, transparent 72%);
+  text-shadow: 0 0 10px rgba(212, 180, 117, 0.3);
+}
+
+.ninja-header-tab-active {
+  color: #f2eae0;
+  border-color: #c59b4e;
+  background: radial-gradient(ellipse at 50% 100%, rgba(197, 155, 78, 0.2) 0%, transparent 72%);
+}
+
+/* Ninja Black Deep-Dive link, button, and popover harmonization */
+[data-theme="ninja-black"] .theme-deepdive-link {
+  text-decoration-color: rgba(197, 155, 78, 0.82);
+}
+
+[data-theme="ninja-black"] .theme-deepdive-link:hover {
+  color: #e6d3b3;
+  text-decoration-color: #e6d3b3;
+}
+
+[data-theme="ninja-black"] .theme-deepdive-link[data-open="true"] {
+  background-color: rgba(197, 155, 78, 0.18);
+  color: #f2eae0;
+  text-decoration-color: #d4b475;
+}
+
+[data-theme="ninja-black"] .theme-deepdive-btn {
+  background: linear-gradient(180deg, #221d19 0%, #171411 100%);
+  border-color: #8a6d3b;
+  color: #e6d3b3;
+}
+
+[data-theme="ninja-black"] .theme-deepdive-btn:hover {
+  border-color: #d4b475;
+  color: #f2eae0;
+}
+
+[data-theme="ninja-black"] .theme-deepdive-btn[data-open="true"] {
+  background: linear-gradient(180deg, #4b1316 0%, #2b0a0c 100%);
+  border-color: #c59f54;
+  color: #f2eae0;
+}
+
+[data-theme="ninja-black"] .theme-deepdive-btn .theme-deepdive-icon {
+  color: #d4b475;
+}
+
+[data-theme="ninja-black"] .theme-deepdive-popover {
+  background: linear-gradient(180deg, #1b1714 0%, #12100e 100%);
+  border-color: #a68446;
+  box-shadow: inset 0 1px 0 rgba(212, 180, 117, 0.16), 0 20px 44px rgba(0, 0, 0, 0.72);
+}
+
+[data-theme="ninja-black"] .theme-deepdive-popover .text-sky-300,
+[data-theme="ninja-black"] .theme-deepdive-popover .text-sky-400,
+[data-theme="ninja-black"] .theme-deepdive-popover .text-sky-200 {
+  color: #d4b475;
+}
+
+[data-theme="ninja-black"] .theme-deepdive-popover .text-emerald-300,
+[data-theme="ninja-black"] .theme-deepdive-popover .text-violet-300 {
+  color: #e6d3b3;
+}
+
+[data-theme="ninja-black"] .theme-deepdive-popover .bg-sky-500\/25,
+[data-theme="ninja-black"] .theme-deepdive-popover .bg-sky-500\/20,
+[data-theme="ninja-black"] .theme-deepdive-popover .bg-sky-500\/15,
+[data-theme="ninja-black"] .theme-deepdive-popover .bg-violet-500\/15,
+[data-theme="ninja-black"] .theme-deepdive-popover .bg-emerald-950\/20,
+[data-theme="ninja-black"] .theme-deepdive-popover .bg-sky-950\/20 {
+  background-color: rgba(74, 23, 24, 0.45);
+}
+
+[data-theme="ninja-black"] .theme-deepdive-popover .border-sky-400\/70,
+[data-theme="ninja-black"] .theme-deepdive-popover .border-sky-400\/60,
+[data-theme="ninja-black"] .theme-deepdive-popover .border-sky-500\/40,
+[data-theme="ninja-black"] .theme-deepdive-popover .border-violet-500\/40,
+[data-theme="ninja-black"] .theme-deepdive-popover .border-emerald-500\/30 {
+  border-color: rgba(176, 141, 87, 0.55);
+}
+
+.theme-progress-track {
+  background: var(--progress-track);
+}
+
+.theme-progress-fill {
+  background: var(--progress-fill);
+}
+
+/* Ornate corner hardware visibility (0 on Cyber Blue, 1 on Ninja Black & Gilded Ronin) */
+.ornate-hardware {
+  opacity: var(--ornament-opacity);
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+/* Antique brass inner hairline bevels shown only in Ninja Black & Gilded Ronin themes */
+.theme-corner-bevels::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  pointer-events: none;
+  opacity: var(--ornament-opacity);
+  border: 1px solid rgba(197, 155, 78, 0.24);
+  border-radius: inherit;
+  transition: opacity 150ms ease;
 }
 
 /* Custom subtle scrollbars */

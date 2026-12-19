@@ -1,7 +1,9 @@
 export type ViewLens = 'crew' | 'neuro';
+export type ReadingTone = 'standard' | 'fool';
 export type TrainingModality = 'embodied' | 'silent';
 export type TrafficBand = 'green' | 'yellow' | 'red';
 export type DailySymbol = 'full' | 'mini' | 'rest';
+export type AppThemeId = 'cyber-blue' | 'ninja-black' | 'gilded-ronin';
 
 export type ManualChapterId =
   | 'overview'
@@ -402,6 +404,9 @@ export interface CosUserState {
     lastChapterId?: ManualChapterId;
     chapterScrollPositions?: Partial<Record<ManualChapterId, number>>;
     readerPrefs?: ReaderPrefs;
+    theme?: AppThemeId;
+    readingTone?: ReadingTone;
+    lastBackupAt?: string;
   };
   verifiedGates: Record<string, string>; // gateId -> ISO timestamp
   dailyLogs: DailyLogEntry[];

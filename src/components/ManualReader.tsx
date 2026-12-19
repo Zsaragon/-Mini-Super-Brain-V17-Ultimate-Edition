@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -78,7 +78,9 @@ import type {
   StudySessionEntry,
   WorkspaceTab,
 } from '../types/cos';
-import { ForgeTowerStudio } from './ForgeTowerStudio';
+const ForgeTowerStudio = lazy(() =>
+  import('./ForgeTowerStudio').then((m) => ({ default: m.ForgeTowerStudio }))
+);
 import {
   MockScheduleAndSequenceTrainer,
   PhaseRitualAndSupportRunner,
@@ -88,20 +90,42 @@ import {
   TrailMakingTrainer,
   WorkingMemoryArithmeticSuite,
 } from './ExtendedDrills';
-import {
-  CategoryFluencyTrainer,
-  ChunkingTrainer,
-  CorsiGridTrainer,
-  DecisionChainAndGlyphRunner,
-  DualNBackTrainer,
-  FocusBlockTimer,
-  QuickHLabLogger,
-  RecordingTrainer,
-  ReverseInhibitionTrainer,
-  SpeedThinkingTrainer,
-  TowerOfHanoiTrainer,
-  VisualizationTimer,
-} from './InteractiveDrills';
+const CategoryFluencyTrainer = lazy(() =>
+  import('./InteractiveDrills').then((m) => ({ default: m.CategoryFluencyTrainer }))
+);
+const ChunkingTrainer = lazy(() =>
+  import('./InteractiveDrills').then((m) => ({ default: m.ChunkingTrainer }))
+);
+const CorsiGridTrainer = lazy(() =>
+  import('./InteractiveDrills').then((m) => ({ default: m.CorsiGridTrainer }))
+);
+const DecisionChainAndGlyphRunner = lazy(() =>
+  import('./InteractiveDrills').then((m) => ({ default: m.DecisionChainAndGlyphRunner }))
+);
+const DualNBackTrainer = lazy(() =>
+  import('./InteractiveDrills').then((m) => ({ default: m.DualNBackTrainer }))
+);
+const FocusBlockTimer = lazy(() =>
+  import('./InteractiveDrills').then((m) => ({ default: m.FocusBlockTimer }))
+);
+const QuickHLabLogger = lazy(() =>
+  import('./InteractiveDrills').then((m) => ({ default: m.QuickHLabLogger }))
+);
+const RecordingTrainer = lazy(() =>
+  import('./InteractiveDrills').then((m) => ({ default: m.RecordingTrainer }))
+);
+const ReverseInhibitionTrainer = lazy(() =>
+  import('./InteractiveDrills').then((m) => ({ default: m.ReverseInhibitionTrainer }))
+);
+const SpeedThinkingTrainer = lazy(() =>
+  import('./InteractiveDrills').then((m) => ({ default: m.SpeedThinkingTrainer }))
+);
+const TowerOfHanoiTrainer = lazy(() =>
+  import('./InteractiveDrills').then((m) => ({ default: m.TowerOfHanoiTrainer }))
+);
+const VisualizationTimer = lazy(() =>
+  import('./InteractiveDrills').then((m) => ({ default: m.VisualizationTimer }))
+);
 import {
   AppliedDualTaskLab,
   AuditoryAndListeningLab,
@@ -111,7 +135,9 @@ import {
   WrapAndNarrativeLab,
 } from './MasteryLabs';
 import { DeepDiveButton, DeepDiveText } from './DeepDive';
-import { PalaceArchitect } from './PalaceAndPatternStudio';
+const PalaceArchitect = lazy(() =>
+  import('./PalaceAndPatternStudio').then((m) => ({ default: m.PalaceArchitect }))
+);
 import {
   AcademicToolkitPanel,
   InterleavedPracticeLab,
@@ -120,6 +146,21 @@ import {
   SpacedFlashcardLab,
   WakefulRestTrainer,
 } from './ExpansionDrills';
+import { NinjaDragonBackdrop, OrnateCornerHardware } from './OrnateFrame';
+import {
+  FOOL_HLAB_GUIDES,
+  FOOL_MODE_CORE,
+  FOOL_PHASE_GUIDES,
+  FOOL_POWER_BAR_PLAIN,
+  softenLabel,
+} from '../data/foolModeData';
+import {
+  FoolWhyAndReuseStrip,
+  OneRuleAnchor,
+  ScienceNotesDrawer,
+  ThompsonReassuranceBanner,
+  useReadingTone,
+} from './FoolModeKit';
 
 interface ManualReaderProps {
   chapterId: ManualChapterId;
@@ -157,8 +198,15 @@ const SectionHeading: React.FC<{ kicker?: string; title: string; subtitle?: stri
   title,
   subtitle,
 }) => (
-  <div className="border-b border-slate-800 pb-3 pt-2">
-    {kicker && <p className="text-xs font-semibold uppercase tracking-wider text-sky-400">{kicker}</p>}
+  <div className="border-b border-[var(--border-subtle)] pb-3 pt-2">
+    {kicker && (
+      <p
+        className="text-xs font-semibold uppercase tracking-wider"
+        style={{ color: 'var(--accent-primary)' }}
+      >
+        {kicker}
+      </p>
+    )}
     <h3 className="font-editorial text-xl font-semibold text-slate-100 mt-0.5">{title}</h3>
     {subtitle && <p className="text-sm text-slate-400 mt-1 leading-relaxed">{subtitle}</p>}
   </div>
@@ -170,17 +218,20 @@ const SemanticCallout: React.FC<{
   deepDiveId?: string;
   children: React.ReactNode;
 }> = ({ kind, title, deepDiveId, children }) => {
+  const { isFoolMode } = useReadingTone();
   const style = CALLOUT_VISUALS[kind];
   return (
     <div className={`rounded-lg border p-4 space-y-1.5 ${style.wrapper}`}>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
         <span className={`inline-flex items-center gap-1.5 ${style.heading}`}>
           <span aria-hidden="true">{style.emoji}</span>
-          <span>{title}</span>
+          <span>{softenLabel(title, isFoolMode)}</span>
         </span>
         <div className="flex items-center gap-2">
           {deepDiveId && <DeepDiveButton id={deepDiveId} compact />}
-          <span className="text-[11px] font-medium opacity-75">{style.badge}</span>
+          <span className="text-[11px] font-medium opacity-75">
+            {softenLabel(style.badge, isFoolMode)}
+          </span>
         </div>
       </div>
       <div className="text-xs sm:text-sm leading-relaxed opacity-95">{children}</div>
@@ -217,60 +268,14 @@ const PhaseHeaderCard: React.FC<{
   gateDone: number;
   gateTotal: number;
 }> = ({ phase, lens, gateDone, gateTotal }) => {
+  const { isFoolMode } = useReadingTone();
   const pVis = PHASE_VISUALS[phase.id] || { emoji: '⚡', color: 'sky' as const, stageTag: 'Training' };
   const pal = DOMAIN_PALETTES[pVis.color];
   const allGreen = gateTotal > 0 && gateDone === gateTotal;
+  const foolGuide = FOOL_PHASE_GUIDES[phase.id];
 
-  return (
-    <div className={`rounded-lg border ${pal.border} bg-[#121A2B] p-5 space-y-4`}>
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800 pb-4">
-        <div>
-          <div className={`flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider ${pal.softText}`}>
-            <span aria-hidden="true">{pVis.emoji}</span>
-            <span>{phase.numberLabel}</span>
-            <span className="text-slate-600">·</span>
-            <span>{phase.months}</span>
-            <span className="text-slate-600">·</span>
-            <span>{phase.dailyCommitment}</span>
-          </div>
-          <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-slate-100 mt-1">
-            {phase.title}
-          </h2>
-          <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">
-            {lens === 'crew' ? phase.kidSummary : phase.neuroFocus}
-          </p>
-        </div>
-        <div className="flex flex-col items-end gap-1.5 shrink-0">
-          <div className={`rounded-md border px-3.5 py-2 text-right ${allGreen ? 'border-emerald-500/50 bg-emerald-950/30' : `${pal.border} bg-[#0B111E]`}`}>
-            <div className="text-[11px] uppercase tracking-wider text-slate-400">
-              {allGreen ? '✅ Gates Cleared' : '⛩️ Exit Gates'}
-            </div>
-            <div className={`font-mono-tabular text-lg font-bold ${allGreen ? 'text-emerald-300' : pal.text}`}>
-              {gateDone} / {gateTotal}
-            </div>
-          </div>
-          <DeepDiveButton id={phase.id} label="Why this phase works" compact />
-        </div>
-      </div>
-
-    {/* Power Bars */}
-    <div className="grid gap-3 sm:grid-cols-2">
-      {phase.powerBars.map((bar) => (
-        <div
-          key={bar.label}
-          className="rounded-md border border-slate-800 bg-[#0B111E] px-3.5 py-2.5 space-y-1"
-        >
-          <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="font-semibold text-slate-200">{bar.label}</span>
-            <span className="font-mono-tabular font-bold text-emerald-300">{bar.delta}</span>
-          </div>
-          <p className="text-[11px] text-slate-400">{bar.mechanism}</p>
-        </div>
-      ))}
-    </div>
-
-    {/* Brain Map Table */}
-    <div className="overflow-x-auto rounded-md border border-slate-800 bg-[#0B111E]">
+  const brainMapTable = (
+    <div className="overflow-x-auto rounded-md border border-slate-800 bg-[var(--bg-canvas)]">
       <table className="w-full text-left text-xs">
         <thead className="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
           <tr>
@@ -290,6 +295,82 @@ const PhaseHeaderCard: React.FC<{
         </tbody>
       </table>
     </div>
+  );
+
+  return (
+    <div className={`theme-framed-card theme-corner-bevels rounded-lg border ${pal.border} p-5`}>
+      <OrnateCornerHardware variant="card" />
+      <div className="relative z-10 space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
+        <div className="min-w-0 flex-1">
+          <div className={`flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider ${pal.softText}`}>
+            <span aria-hidden="true">{pVis.emoji}</span>
+            <span>{phase.numberLabel}</span>
+            <span className="text-slate-600">·</span>
+            <span>{phase.months}</span>
+            <span className="text-slate-600">·</span>
+            <span>{phase.dailyCommitment}</span>
+          </div>
+          <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-slate-100 mt-1">
+            {phase.title}
+          </h2>
+          <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">
+            {isFoolMode && foolGuide
+              ? foolGuide.dayOneSummary
+              : lens === 'crew'
+                ? phase.kidSummary
+                : phase.neuroFocus}
+          </p>
+        </div>
+        <div className="flex flex-col items-end gap-1.5 shrink-0">
+          <div className={`rounded-md border px-3.5 py-2 text-right ${allGreen ? 'border-emerald-500/50 bg-emerald-950/30' : `${pal.border} bg-[var(--bg-canvas)]`}`}>
+            <div className="text-[11px] uppercase tracking-wider text-slate-400">
+              {allGreen
+                ? '✅ Gates Cleared'
+                : isFoolMode
+                  ? '⛩️ Check-Ins'
+                  : '⛩️ Exit Gates'}
+            </div>
+            <div className={`font-mono-tabular text-lg font-bold ${allGreen ? 'text-emerald-300' : pal.text}`}>
+              {gateDone} / {gateTotal}
+            </div>
+          </div>
+          <DeepDiveButton id={phase.id} label={isFoolMode ? 'Why this works' : 'Why this phase works'} compact />
+        </div>
+      </div>
+
+      {/* Fool Mode: Rule 1 Reassurance, Rule 4/5 Why + Earlier Win, Rule 3 One Rule Anchor */}
+      {isFoolMode && foolGuide && (
+        <div className="space-y-2.5">
+          <ThompsonReassuranceBanner body={foolGuide.reassurance} compact />
+          <FoolWhyAndReuseStrip
+            whyHeadache={foolGuide.whyHeadache}
+            reusesWin={foolGuide.reusesWin}
+          />
+          <OneRuleAnchor compact />
+        </div>
+      )}
+
+    {/* Power Bars (all numbers intact in both modes; plain mechanism phrases in Fool Mode) */}
+    <div className="grid gap-3 sm:grid-cols-2">
+      {phase.powerBars.map((bar) => (
+        <div
+          key={bar.label}
+          className="rounded-md border border-slate-800 bg-[var(--bg-canvas)] px-3.5 py-2.5 space-y-1"
+        >
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-slate-200">{bar.label}</span>
+            <span className="font-mono-tabular font-bold text-emerald-300">{bar.delta}</span>
+          </div>
+          <p className="text-[11px] text-slate-400">
+            {isFoolMode ? (FOOL_POWER_BAR_PLAIN[bar.mechanism] ?? bar.mechanism) : bar.mechanism}
+          </p>
+        </div>
+      ))}
+    </div>
+
+    {/* Brain Map Table: inline in Standard Mode, tucked into Science Notes in Fool Mode */}
+    {!isFoolMode && brainMapTable}
 
     {/* Weekly Blueprint & Rotation Matrix */}
     {phase.weeklyTimeline && (
@@ -299,7 +380,7 @@ const PhaseHeaderCard: React.FC<{
         </p>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {phase.weeklyTimeline.map((blk) => (
-            <div key={blk.block} className="rounded border border-slate-800 bg-[#0B111E] p-2.5 text-xs">
+            <div key={blk.block} className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-2.5 text-xs">
               <div className="flex items-center justify-between text-sky-300 font-semibold">
                 <span>{blk.block}</span>
                 <span className="font-mono-tabular text-[11px] text-slate-400">{blk.duration}</span>
@@ -315,7 +396,7 @@ const PhaseHeaderCard: React.FC<{
       <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
         Weekly Rotation Matrix
       </p>
-      <div className="overflow-x-auto rounded-md border border-slate-800 bg-[#0B111E]">
+      <div className="overflow-x-auto rounded-md border border-slate-800 bg-[var(--bg-canvas)]">
         <table className="w-full text-left text-xs">
           <thead className="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
             <tr>
@@ -341,10 +422,39 @@ const PhaseHeaderCard: React.FC<{
 
     <div className={`rounded-md border p-3.5 text-xs space-y-1 ${CALLOUT_VISUALS.rule.wrapper}`}>
       <div className={`font-semibold flex items-center gap-1.5 ${CALLOUT_VISUALS.rule.heading}`}>
-        <span aria-hidden="true">🔒</span>
-        <span>Non-Negotiable Rule</span>
+        <span aria-hidden="true">{isFoolMode ? '🤝' : '🔒'}</span>
+        <span>{softenLabel('Non-Negotiable Rule', isFoolMode)}</span>
       </div>
-      <p className="leading-relaxed">{phase.nonNegotiableRule}</p>
+      <p className="leading-relaxed">
+        {isFoolMode && foolGuide ? foolGuide.calmGroundRule : phase.nonNegotiableRule}
+      </p>
+    </div>
+
+    {/* Rule 7: The Thompson Split — Deep Science Notes collapsed by default in Fool Mode */}
+    {isFoolMode && (
+      <ScienceNotesDrawer
+        key={`phase-sci-${phase.id}`}
+        leadIn={foolGuide?.scienceLeadIn || FOOL_MODE_CORE.scienceNotesHint}
+        defaultOpen={false}
+      >
+        <p className="text-slate-300 leading-relaxed">
+          <span className="font-semibold text-sky-300">Neuro Focus: </span>
+          {phase.neuroFocus}
+        </p>
+        <ul className="space-y-1 text-[11px] text-slate-400 list-disc list-inside">
+          {phase.powerBars.map((bar) => (
+            <li key={`sci-pb-${bar.label}`}>
+              <span className="font-semibold text-slate-300">{bar.label} ({bar.delta}):</span> {bar.mechanism}
+            </li>
+          ))}
+        </ul>
+        {brainMapTable}
+        <p className="text-[11px] text-slate-400 pt-1">
+          <span className="font-semibold text-slate-300">Original Manual Rule: </span>
+          {phase.nonNegotiableRule}
+        </p>
+      </ScienceNotesDrawer>
+    )}
     </div>
   </div>
   );
@@ -357,6 +467,7 @@ const PhaseExitGateInline: React.FC<{
   explorerMode: boolean;
   onToggleGate: (gateId: string) => void;
 }> = ({ phaseId, lens, verifiedGates, explorerMode, onToggleGate }) => {
+  const { isFoolMode } = useReadingTone();
   const gates = EXIT_GATES.filter((g) => g.phaseId === phaseId);
   const doneCount = gates.filter((g) => Boolean(verifiedGates[g.id])).length;
 
@@ -370,23 +481,28 @@ const PhaseExitGateInline: React.FC<{
   }, [explorerMode, phaseId, verifiedGates]);
 
   return (
-    <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+    <div className="theme-framed-card theme-corner-bevels rounded-lg p-5">
+      <OrnateCornerHardware variant="card" />
+      <div className="relative z-10 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-            ⛩️ Mandatory Checkpoint · Rule 2
+            {isFoolMode ? '🤝 Friendly Check-In (Before Moving On)' : '⛩️ Mandatory Checkpoint · Rule 2'}
           </p>
           <h4 className="text-base font-semibold text-slate-100">
             {doneCount === gates.length && gates.length > 0 ? '✅ ' : '🟡 '}
-            Phase Exit Gates ({doneCount}/{gates.length} GREEN)
+            {isFoolMode ? 'Checkpoint List' : 'Phase Exit Gates'} ({doneCount}/{gates.length} GREEN)
           </h4>
         </div>
         {isLocked && (
           <span className="inline-flex items-center gap-1.5 text-xs text-amber-300">
-            <Lock className="h-3.5 w-3.5" /> 🔒 Complete previous phase gates to unlock
+            <Lock className="h-3.5 w-3.5" /> {isFoolMode ? 'Finish earlier check-ins first' : '🔒 Complete previous phase gates to unlock'}
           </span>
         )}
       </div>
+      {isFoolMode && (
+        <p className="text-xs text-slate-300 leading-relaxed">{FOOL_MODE_CORE.gatesWhy}</p>
+      )}
       {gates.length > 0 && (
         <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
           <div
@@ -408,7 +524,7 @@ const PhaseExitGateInline: React.FC<{
               className={`flex items-start gap-2.5 rounded-md border p-3 text-left transition-colors ${
                 done
                   ? 'border-emerald-500/40 bg-emerald-950/20'
-                  : 'border-slate-800 bg-[#0B111E] hover:border-slate-600'
+                  : 'border-slate-800 bg-[var(--bg-canvas)] hover:border-slate-600'
               } disabled:opacity-50`}
             >
               <CheckCircle2
@@ -418,12 +534,17 @@ const PhaseExitGateInline: React.FC<{
                 <div className="text-xs font-semibold text-slate-100">{gate.title}</div>
                 <div className="text-[11px] text-sky-300">{gate.target}</div>
                 <div className="text-[11px] text-slate-400">
-                  {lens === 'crew' ? gate.crewHint : gate.neuroRationale}
+                  {isFoolMode
+                    ? gate.crewHint
+                    : lens === 'crew'
+                      ? gate.crewHint
+                      : gate.neuroRationale}
                 </div>
               </div>
             </button>
           );
         })}
+      </div>
       </div>
     </div>
   );
@@ -459,6 +580,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
   onAddCornellNote,
   onDeleteCornellNote,
 }) => {
+  const { isFoolMode } = useReadingTone();
   const { lens, modality, soundEnabled } = state.profile;
   const academicMode = Boolean(state.profile.academicMode);
   const readerPrefs: ReaderPrefs = state.profile.readerPrefs || {
@@ -569,6 +691,41 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
 
   const chapterVisual = CHAPTER_VISUALS[chapterId] || CHAPTER_VISUALS.overview;
   const chapterPalette = DOMAIN_PALETTES[chapterVisual.color];
+  const activeTheme = state.profile.theme || 'cyber-blue';
+  const isCyberBlue = activeTheme === 'cyber-blue';
+  const isNinjaBlack = activeTheme === 'ninja-black';
+  const chapterProgressPct = Math.round(((chapterIndex + 1) / MANUAL_CHAPTERS.length) * 100);
+
+  const ninjaGuideCardStyles: Record<
+    string,
+    { background: string; borderColor: string; titleColor: string }
+  > = {
+    sky: {
+      background: 'linear-gradient(180deg, rgba(84, 24, 27, 0.72) 0%, rgba(28, 16, 16, 0.94) 100%)',
+      borderColor: '#8E5A3C',
+      titleColor: '#F2EAE0',
+    },
+    emerald: {
+      background: 'linear-gradient(180deg, rgba(35, 30, 25, 0.9) 0%, rgba(20, 17, 14, 0.95) 100%)',
+      borderColor: '#6E5630',
+      titleColor: '#E6D3B3',
+    },
+    amber: {
+      background: 'linear-gradient(180deg, rgba(72, 44, 20, 0.75) 0%, rgba(26, 18, 12, 0.94) 100%)',
+      borderColor: '#9E7840',
+      titleColor: '#F2EAE0',
+    },
+    violet: {
+      background: 'linear-gradient(180deg, rgba(38, 33, 28, 0.88) 0%, rgba(20, 18, 15, 0.95) 100%)',
+      borderColor: '#746144',
+      titleColor: '#E6D3B3',
+    },
+    rose: {
+      background: 'linear-gradient(180deg, rgba(64, 22, 28, 0.72) 0%, rgba(24, 15, 16, 0.94) 100%)',
+      borderColor: '#8A5648',
+      titleColor: '#F2EAE0',
+    },
+  };
 
   return (
     <article
@@ -579,57 +736,88 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
         readerPrefs.measure === 'focused' ? 'max-w-4xl mx-auto' : ''
       }`}
     >
+      <Suspense
+        fallback={
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-center text-xs text-slate-400">
+            Loading interactive panel…
+          </div>
+        }
+      >
       {/* Fixed thin scroll progress line */}
       <div
         aria-hidden="true"
         className="fixed top-0 left-0 right-0 z-50 h-0.5 bg-transparent pointer-events-none"
       >
         <div
-          className={`h-full ${chapterPalette.barFill} transition-[width] duration-150`}
+          className={`h-full transition-[width] duration-150 ${isCyberBlue ? chapterPalette.barFill : 'theme-progress-fill'}`}
           style={{ width: `${scrollPct}%` }}
         />
       </div>
 
       {/* Chapter Ribbon Header */}
-      <div className={`rounded-lg border ${chapterPalette.border} bg-[#121A2B] px-5 py-4 space-y-3`}>
+      <div
+        className={
+          isCyberBlue
+            ? `rounded-lg border ${chapterPalette.border} bg-[var(--bg-surface)] px-5 py-4 space-y-3`
+            : 'theme-hero-card theme-corner-bevels rounded-lg px-5 py-4 sm:py-5'
+        }
+      >
+        {!isCyberBlue && <OrnateCornerHardware variant="hero" />}
+        <NinjaDragonBackdrop activeTheme={activeTheme} showSeal variant="hero" />
+
+        <div className={isCyberBlue ? 'space-y-3' : 'relative z-10 space-y-3.5'}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className={`flex flex-wrap items-center gap-2 text-xs font-medium ${chapterPalette.softText}`}>
+          <div className={!isCyberBlue ? 'pr-16 sm:pr-24' : undefined}>
+            <div
+              className={`flex flex-wrap items-center gap-2 text-xs font-medium ${isCyberBlue ? chapterPalette.softText : ''}`}
+              style={!isCyberBlue ? { color: 'var(--accent-primary)' } : undefined}
+            >
               <span>{currentMeta.partLabel}</span>
               {currentMeta.months && (
                 <>
-                  <span className="text-slate-600">·</span>
+                  <span className={isNinjaBlack ? 'text-[#8A6D3B]' : 'text-slate-600'}>·</span>
                   <span>{currentMeta.months}</span>
                 </>
               )}
-              <span className="text-slate-600">·</span>
-              <span className="text-slate-400">
+              <span className={isNinjaBlack ? 'text-[#8A6D3B]' : 'text-slate-600'}>·</span>
+              <span className={isNinjaBlack ? 'text-[#C9B9A4]' : 'text-slate-300'}>
                 Section {chapterIndex + 1} of {MANUAL_CHAPTERS.length}
               </span>
-              <span className="text-slate-600">·</span>
-              <span className="font-mono-tabular text-slate-400">{scrollPct}% read</span>
+              <span className={isNinjaBlack ? 'text-[#8A6D3B]' : 'text-slate-600'}>·</span>
+              <span className={`font-mono-tabular ${isNinjaBlack ? 'text-[#C9B9A4]' : 'text-slate-300'}`}>
+                {scrollPct}% read
+              </span>
             </div>
-            <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-slate-100 mt-1 flex items-center gap-2.5">
+            <h1
+              className={`font-editorial text-2xl sm:text-3xl font-semibold mt-1 flex items-center gap-2.5 ${
+                isNinjaBlack ? 'uppercase tracking-[0.04em] text-[#E6D3B3]' : 'text-slate-100'
+              }`}
+            >
               <span aria-hidden="true">{chapterVisual.emoji}</span>
               <span>{currentMeta.title}</span>
             </h1>
-            <p className="text-sm text-slate-400 mt-0.5">{currentMeta.subtitle}</p>
+            <p className={`text-sm mt-0.5 ${isNinjaBlack ? 'text-[#C9B9A4]' : 'text-slate-300'}`}>
+              {softenLabel(currentMeta.subtitle, isFoolMode)}
+            </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {onUpdateReaderPrefs && (
               <button
                 type="button"
                 onClick={() => setTypographyOpen((o) => !o)}
                 aria-expanded={typographyOpen}
                 title="Adjust reading font size, spacing, and width"
-                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-                  typographyOpen
-                    ? 'border-sky-400/70 bg-sky-500/15 text-sky-200'
-                    : 'border-slate-700 bg-[#0B111E] text-slate-300 hover:border-slate-500'
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                  !isCyberBlue
+                    ? `theme-brass-btn ${typographyOpen ? 'border-[var(--accent-primary)] ring-1 ring-[var(--accent-primary)]/40' : ''}`
+                    : typographyOpen
+                    ? 'border border-[var(--accent-primary)] bg-[var(--accent-active-bg)] text-[var(--accent-active-text)]'
+                    : 'border border-[var(--border-frame)] bg-[var(--bg-canvas)] text-slate-200 hover:border-[var(--accent-primary)]'
                 }`}
               >
-                <Type className="h-3.5 w-3.5" />
+                {!isCyberBlue && <OrnateCornerHardware variant="compact" />}
+                <Type className="h-3.5 w-3.5" style={{ color: 'var(--accent-primary)' }} />
                 <span>Aa</span>
               </button>
             )}
@@ -637,13 +825,20 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             <button
               type="button"
               onClick={() => onToggleBookmark(chapterId)}
-              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-                isBookmarked
-                  ? 'border-amber-400/50 bg-amber-500/15 text-amber-300'
-                  : 'border-slate-700 bg-[#0B111E] text-slate-300 hover:border-slate-500'
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                !isCyberBlue
+                  ? `theme-brass-btn ${isBookmarked ? 'border-[#D4B475] text-[#E6D3B3]' : ''}`
+                  : isBookmarked
+                  ? 'border border-amber-400/60 bg-amber-500/15 text-amber-300'
+                  : 'border border-[var(--border-frame)] bg-[var(--bg-canvas)] text-slate-200 hover:border-[var(--accent-primary)]'
               }`}
             >
-              {isBookmarked ? <BookmarkCheck className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
+              {!isCyberBlue && <OrnateCornerHardware variant="compact" />}
+              {isBookmarked ? (
+                <BookmarkCheck className="h-3.5 w-3.5" style={!isCyberBlue ? { color: 'var(--accent-primary)' } : undefined} />
+              ) : (
+                <Bookmark className="h-3.5 w-3.5" style={!isCyberBlue ? { color: 'var(--accent-primary)' } : undefined} />
+              )}
               {isBookmarked ? '🔖 Bookmarked' : 'Bookmark Chapter'}
             </button>
           </div>
@@ -651,10 +846,18 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
 
         {/* Inline Reader Comfort Controls */}
         {typographyOpen && onUpdateReaderPrefs && (
-          <div className="rounded-md border border-slate-700/80 bg-[#0B111E] p-3 text-xs space-y-2.5 animate-panel-reveal">
+          <div
+            className={`rounded-md border p-3 text-xs space-y-2.5 animate-panel-reveal ${
+              isNinjaBlack
+                ? 'border-[#6E5630] bg-[#14110F]'
+                : 'border-slate-700/80 bg-[var(--bg-canvas)]'
+            }`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-slate-400 mr-1">Text Size:</span>
+                <span className={`mr-1 ${isNinjaBlack ? 'text-[#A99882]' : 'text-slate-400'}`}>
+                  Text Size:
+                </span>
                 {(
                   [
                     { id: 'sm', label: 'Compact' },
@@ -667,10 +870,14 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                     key={opt.id}
                     type="button"
                     onClick={() => onUpdateReaderPrefs({ fontSize: opt.id })}
-                    className={`min-h-[32px] rounded px-2.5 py-1 font-medium transition-colors ${
-                      readerPrefs.fontSize === opt.id
-                        ? 'bg-sky-500/20 text-sky-300 border border-sky-400/50'
-                        : 'text-slate-400 hover:text-slate-200 border border-slate-800'
+                    className={`min-h-[32px] rounded px-2.5 py-1 font-medium transition-colors border ${
+                      isNinjaBlack
+                        ? readerPrefs.fontSize === opt.id
+                          ? 'bg-[#4A1718] text-[#F2EAE0] border-[#B08D57]'
+                          : 'text-[#A99882] hover:text-[#E6D3B3] border-[#33291D]'
+                        : readerPrefs.fontSize === opt.id
+                          ? 'bg-sky-500/20 text-sky-300 border-sky-400/50'
+                          : 'text-slate-400 hover:text-slate-200 border-slate-800'
                     }`}
                   >
                     {opt.label}
@@ -679,7 +886,9 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-slate-400 mr-1">Spacing:</span>
+                <span className={`mr-1 ${isNinjaBlack ? 'text-[#A99882]' : 'text-slate-400'}`}>
+                  Spacing:
+                </span>
                 {(
                   [
                     { id: 'snug', label: 'Snug' },
@@ -691,10 +900,14 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                     key={opt.id}
                     type="button"
                     onClick={() => onUpdateReaderPrefs({ lineSpacing: opt.id })}
-                    className={`min-h-[32px] rounded px-2.5 py-1 font-medium transition-colors ${
-                      readerPrefs.lineSpacing === opt.id
-                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/50'
-                        : 'text-slate-400 hover:text-slate-200 border border-slate-800'
+                    className={`min-h-[32px] rounded px-2.5 py-1 font-medium transition-colors border ${
+                      isNinjaBlack
+                        ? readerPrefs.lineSpacing === opt.id
+                          ? 'bg-[#4A1718] text-[#F2EAE0] border-[#B08D57]'
+                          : 'text-[#A99882] hover:text-[#E6D3B3] border-[#33291D]'
+                        : readerPrefs.lineSpacing === opt.id
+                          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50'
+                          : 'text-slate-400 hover:text-slate-200 border-slate-800'
                     }`}
                   >
                     {opt.label}
@@ -703,7 +916,9 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-slate-400 mr-1">Width:</span>
+                <span className={`mr-1 ${isNinjaBlack ? 'text-[#A99882]' : 'text-slate-400'}`}>
+                  Width:
+                </span>
                 {(
                   [
                     { id: 'focused', label: 'Focused' },
@@ -714,10 +929,14 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                     key={opt.id}
                     type="button"
                     onClick={() => onUpdateReaderPrefs({ measure: opt.id })}
-                    className={`min-h-[32px] rounded px-2.5 py-1 font-medium transition-colors ${
-                      readerPrefs.measure === opt.id
-                        ? 'bg-amber-500/20 text-amber-300 border border-amber-400/50'
-                        : 'text-slate-400 hover:text-slate-200 border border-slate-800'
+                    className={`min-h-[32px] rounded px-2.5 py-1 font-medium transition-colors border ${
+                      isNinjaBlack
+                        ? readerPrefs.measure === opt.id
+                          ? 'bg-[#4A1718] text-[#F2EAE0] border-[#B08D57]'
+                          : 'text-[#A99882] hover:text-[#E6D3B3] border-[#33291D]'
+                        : readerPrefs.measure === opt.id
+                          ? 'bg-amber-500/20 text-amber-300 border-amber-400/50'
+                          : 'text-slate-400 hover:text-slate-200 border-slate-800'
                     }`}
                   >
                     {opt.label}
@@ -729,19 +948,44 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
         )}
 
         {/* Plain-English TL;DR Strip */}
-        <div className={`rounded-md border px-3.5 py-2.5 text-xs leading-relaxed ${chapterPalette.border} ${chapterPalette.surface}`}>
-          <span className={`font-semibold ${chapterPalette.text}`}>💡 In Plain English (TL;DR): </span>
-          <span className="text-slate-200">
+        <div
+          className={
+            isCyberBlue
+              ? `rounded-md border px-3.5 py-2.5 text-xs leading-relaxed ${chapterPalette.border} ${chapterPalette.surface}`
+              : 'theme-hero-callout rounded-md px-3.5 py-2.5 text-xs leading-relaxed'
+          }
+        >
+          <span
+            className={`font-semibold ${isCyberBlue ? chapterPalette.text : ''}`}
+            style={!isCyberBlue ? { color: 'var(--accent-primary)' } : undefined}
+          >
+            💡 In Plain English (TL;DR):{' '}
+          </span>
+          <span className={isNinjaBlack ? 'text-[#E4D8C8]' : 'text-slate-100'}>
             <DeepDiveText text={chapterVisual.tldr} />
           </span>
         </div>
 
         {/* Thin Codex Progress Track */}
-        <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
-          <div
-            className={`h-full ${chapterPalette.barFill} transition-all duration-300`}
-            style={{ width: `${Math.round(((chapterIndex + 1) / MANUAL_CHAPTERS.length) * 100)}%` }}
-          />
+        <div className="relative flex items-center pt-0.5">
+          <div className={`h-2 w-full rounded-full overflow-hidden ${isCyberBlue ? 'h-1.5 bg-slate-800' : 'theme-progress-track border border-[var(--border-subtle)]'}`}>
+            <div
+              className={`h-full transition-all duration-300 ${isCyberBlue ? chapterPalette.barFill : 'theme-progress-fill rounded-full'}`}
+              style={{ width: `${chapterProgressPct}%` }}
+            />
+          </div>
+          {!isCyberBlue && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-4 w-4 rounded-full border border-[#4D3712]"
+              style={{
+                left: `${chapterProgressPct}%`,
+                background: 'radial-gradient(circle at 32% 30%, #FFF7DC, #E4BE6E 52%, #7C5C23 100%)',
+                boxShadow: '0 0 10px rgba(212, 175, 106, 0.5), inset 0 1px 1px rgba(255,255,255,0.65)',
+              }}
+            />
+          )}
+        </div>
         </div>
       </div>
 
@@ -751,18 +995,43 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
       {chapterId === 'overview' && (
         <div className="space-y-7">
           {/* Quick Visual Color & Emote Legend */}
-          <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-4 space-y-2.5">
+          <div className="theme-framed-card theme-corner-bevels rounded-lg p-4">
+            <OrnateCornerHardware variant="card" />
+            <NinjaDragonBackdrop activeTheme={activeTheme} variant="subtle" />
+            <div className="relative z-10 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-slate-100">
+              <span className={`font-semibold ${isNinjaBlack ? 'text-[#F2EAE0]' : 'text-slate-100'}`}>
                 🎨 Visual Color &amp; Emote Guide (How to Scan Fast)
               </span>
-              <span className="text-[11px] text-slate-400">
+              <span className={`text-[11px] ${isNinjaBlack ? 'text-[#A99882]' : 'text-slate-400'}`}>
                 Colors always pair with emotes + labels
               </span>
             </div>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
               {LEGEND_ITEMS.map((item) => {
                 const pal = DOMAIN_PALETTES[item.color];
+                const ninjaStyle = ninjaGuideCardStyles[item.color] || ninjaGuideCardStyles.emerald;
+                if (isNinjaBlack) {
+                  return (
+                    <div
+                      key={item.label}
+                      className="rounded-md border px-3 py-2 text-xs shadow-[inset_0_1px_0_rgba(212,180,117,0.12)]"
+                      style={{
+                        background: ninjaStyle.background,
+                        borderColor: ninjaStyle.borderColor,
+                      }}
+                    >
+                      <div
+                        className="font-semibold flex items-center gap-1.5"
+                        style={{ color: ninjaStyle.titleColor }}
+                      >
+                        <span aria-hidden="true">{item.emoji}</span>
+                        <span>{softenLabel(item.label, isFoolMode)}</span>
+                      </div>
+                      <div className="text-[11px] text-[#C9B9A4] mt-0.5">{item.hint}</div>
+                    </div>
+                  );
+                }
                 return (
                   <div
                     key={item.label}
@@ -770,31 +1039,54 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                   >
                     <div className={`font-semibold flex items-center gap-1.5 ${pal.text}`}>
                       <span aria-hidden="true">{item.emoji}</span>
-                      <span>{item.label}</span>
+                      <span>{softenLabel(item.label, isFoolMode)}</span>
                     </div>
                     <div className="text-[11px] text-slate-300 mt-0.5">{item.hint}</div>
                   </div>
                 );
               })}
             </div>
+            </div>
           </div>
 
-          <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-6 space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-sky-400">
+          <div className="theme-framed-card theme-corner-bevels rounded-lg p-6">
+            <OrnateCornerHardware variant="card" />
+            <NinjaDragonBackdrop activeTheme={activeTheme} variant="subtle" />
+            <div className="relative z-10 space-y-4">
+            <p
+              className="text-xs font-semibold uppercase tracking-wider"
+              style={{ color: 'var(--accent-primary)' }}
+            >
               🧭 Mini Super Brain V17 · Ultimate Edition
             </p>
-            <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-slate-100 leading-tight">
+            <h2
+              className={`font-editorial text-2xl sm:text-3xl font-semibold leading-tight ${
+                isNinjaBlack ? 'uppercase tracking-[0.03em] text-[#E6D3B3]' : 'text-slate-100'
+              }`}
+            >
               The Complete 42-Month Cognitive Operating System
             </h2>
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl">
+            <p className={`text-sm sm:text-base leading-relaxed max-w-3xl ${isNinjaBlack ? 'text-[#E4D8C8]' : 'text-slate-300'}`}>
               <DeepDiveText
                 text={
-                  lens === 'crew'
-                    ? 'Welcome to your interactive upgrade manual! Across 8 careful phases (42 months), you will train your 8 Brain Crew teammates—speeding up your mental computer, snapping loose numbers into Lego chunks, building 5 vivid 3D Memory Palaces, and locking in a calm 7-room decision tower.'
-                    : 'Mini Super Brain V17 integrates activity-dependent myelination, parietal working memory chunking, hippocampal-neocortical spatial mapping, basal ganglia proceduralization, and vmPFC-amygdala executive regulation into one verified 42-month neuro-engineering architecture.'
+                  isFoolMode
+                    ? FOOL_MODE_CORE.welcomeBody
+                    : lens === 'crew'
+                      ? 'Welcome to your interactive upgrade manual! Across 8 careful phases (42 months), you will train your 8 Brain Crew teammates—speeding up your mental computer, snapping loose numbers into Lego chunks, building 5 vivid 3D Memory Palaces, and locking in a calm 7-room decision tower.'
+                      : 'Mini Super Brain V17 integrates activity-dependent myelination, parietal working memory chunking, hippocampal-neocortical spatial mapping, basal ganglia proceduralization, and vmPFC-amygdala executive regulation into one verified 42-month neuro-engineering architecture.'
                 }
               />
             </p>
+            {isFoolMode && (
+              <div className="space-y-2.5 pt-1">
+                <ThompsonReassuranceBanner
+                  headline={FOOL_MODE_CORE.welcomeHeadline}
+                  body="Every single number, minute, protocol, and checkpoint is still right here—we simply took out the frightening tone and tucked the dense brain biology into optional Science Notes."
+                  compact
+                />
+                <OneRuleAnchor compact />
+              </div>
+            )}
 
             {/* Quick Daily Check-In Widget directly inside Overview */}
             <form
@@ -812,16 +1104,22 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                 setQuickSaved(true);
                 setTimeout(() => setQuickSaved(false), 2000);
               }}
-              className="rounded-md border border-slate-800 bg-[#0B111E] p-4 space-y-3"
+              className={`rounded-md border p-4 space-y-3 ${
+                isNinjaBlack
+                  ? 'border-[#6E5630] bg-[#14110F]'
+                  : 'border-slate-800 bg-[var(--bg-canvas)]'
+              }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-slate-200">
+                <span className={`text-xs font-semibold ${isNinjaBlack ? 'text-[#E6D3B3]' : 'text-slate-200'}`}>
                   Quick Daily Check-In ({phaseById(state.profile.activePhaseId).numberLabel} · {modality})
                 </span>
                 <button
                   type="button"
                   onClick={() => onNavigateWorkspace('scorecard')}
-                  className="text-xs text-sky-400 hover:underline"
+                  className={`text-xs hover:underline ${
+                    isNinjaBlack ? 'text-[#D4B475]' : 'text-sky-400'
+                  }`}
                 >
                   Open Full Scorecard & Sunday Boss Test →
                 </button>
@@ -842,9 +1140,13 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                       setQuickMin(item.min);
                     }}
                     className={`rounded border px-3 py-1.5 text-xs font-medium ${
-                      quickSym === item.id
-                        ? 'border-sky-400 bg-sky-500/15 text-sky-200'
-                        : 'border-slate-700 text-slate-400 hover:text-slate-200'
+                      isNinjaBlack
+                        ? quickSym === item.id
+                          ? 'border-[#B08D57] bg-[#4A1718] text-[#F2EAE0]'
+                          : 'border-[#6E5630] bg-[#1E1A16] text-[#A99882] hover:text-[#E6D3B3]'
+                        : quickSym === item.id
+                          ? 'border-[var(--accent-primary)] bg-[var(--accent-active-bg)] text-[var(--accent-active-text)]'
+                          : 'border-slate-700 text-slate-400 hover:text-slate-200'
                     }`}
                   >
                     {item.label}
@@ -857,7 +1159,11 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                   disabled={quickSym === 'rest'}
                   value={quickMin}
                   onChange={(e) => setQuickMin(Number(e.target.value))}
-                  className="w-20 rounded border border-slate-700 bg-[#121A2B] px-2.5 py-1.5 text-xs text-slate-100 tabular-nums"
+                  className={`w-20 rounded border px-2.5 py-1.5 text-xs tabular-nums ${
+                    isNinjaBlack
+                      ? 'border-[#6E5630] bg-[#1E1A16] text-[#F2EAE0]'
+                      : 'border-slate-700 bg-[var(--bg-surface)] text-slate-100'
+                  }`}
                   title="Duration minutes"
                 />
                 <input
@@ -865,16 +1171,21 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                   value={quickNote}
                   onChange={(e) => setQuickNote(e.target.value)}
                   placeholder="Quick session note (optional)..."
-                  className="flex-1 min-w-[180px] rounded border border-slate-700 bg-[#121A2B] px-3 py-1.5 text-xs text-slate-100"
+                  className={`flex-1 min-w-[180px] rounded border px-3 py-1.5 text-xs ${
+                    isNinjaBlack
+                      ? 'border-[#6E5630] bg-[#1E1A16] text-[#F2EAE0] placeholder:text-[#8E7E69]'
+                      : 'border-slate-700 bg-[var(--bg-surface)] text-slate-100'
+                  }`}
                 />
                 <button
                   type="submit"
-                  className="rounded bg-sky-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-sky-400"
+                  className="theme-btn-primary rounded px-3.5 py-1.5 text-xs font-semibold transition-colors"
                 >
                   {quickSaved ? 'Logged ✓' : 'Log Today'}
                 </button>
               </div>
             </form>
+            </div>
           </div>
 
           {/* 42-Month Interactive Phase Roadmap */}
@@ -898,7 +1209,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                   className={`rounded-lg border p-4 flex flex-col justify-between gap-3 transition-colors ${
                     isActive
                       ? `${pal.border} ${pal.surface}`
-                      : 'border-slate-800 bg-[#121A2B] hover:border-slate-700'
+                      : 'theme-framed-card border-slate-800 hover:border-slate-700'
                   }`}
                 >
                   <div className="space-y-1.5">
@@ -922,7 +1233,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
 
                   <div className="space-y-2 pt-1">
                     {gc.total > 0 && (
-                      <div className="h-1 w-full rounded-full bg-slate-800 overflow-hidden">
+                      <div className="h-1 w-full rounded-full theme-progress-track overflow-hidden">
                         <div
                           className={`h-full ${allGreen ? 'bg-emerald-400' : pal.barFill}`}
                           style={{ width: `${Math.round((gc.done / gc.total) * 100)}%` }}
@@ -960,7 +1271,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             kicker="42-Month Transformation"
             title="Global Cognitive Operating System Benchmarks"
           />
-          <div className="overflow-x-auto rounded-lg border border-slate-800 bg-[#121A2B]">
+          <div className="overflow-x-auto rounded-lg border border-slate-800 bg-[var(--bg-surface)]">
             <table className="w-full text-left text-xs sm:text-sm">
               <thead className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
                 <tr>
@@ -988,50 +1299,98 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
       {/* ==================================================================== */}
       {chapterId === 'part-1a' && (
         <div className="space-y-7">
+          {/* 1.1 Four Directives */}
+          <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5 space-y-4">
+            <div className="space-y-1">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-sky-400">
+                {softenLabel('1.1 Four Non-Negotiable Directives', isFoolMode)}
+              </div>
+              <h3 className="text-base font-semibold text-slate-100">
+                {isFoolMode ? 'Four Steady Ground Rules for Every Session' : '1.1 Four Non-Negotiable Directives'}
+              </h3>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+              {PART_1A_DIRECTIVES.map((d) => (
+                <div key={d.num} className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3 space-y-1">
+                  <div className="font-mono-tabular font-bold text-sky-400">
+                    {isFoolMode ? `RULE ${d.num}` : `DIRECTIVE ${d.num}`}
+                  </div>
+                  <div className="font-semibold text-slate-100">{d.title}</div>
+                  <p className="text-slate-400 leading-relaxed">{d.detail}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <SectionHeading
-            kicker="Chapter 1 · Core Architecture"
-            title="The Neural Engine & Three Pillars of Remodeling"
-            subtitle="Every drill alters physical white-matter tracts, hippocampal place maps, or basal ganglia loops."
+            kicker={isFoolMode ? '1.2 · How It Works (Plain English)' : '1.2 · Core Architecture'}
+            title={
+              isFoolMode
+                ? 'Three Very Simple Ways Practice Changes Your Habits'
+                : 'The Neural Engine & Three Pillars of Remodeling'
+            }
+            subtitle={
+              isFoolMode
+                ? 'No biology exam needed—these three ideas explain why short calm daily sessions beat cramming.'
+                : 'Every drill alters physical white-matter tracts, hippocampal place maps, or basal ganglia loops.'
+            }
           />
 
-          <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-4">
-            <div className="rounded-md border border-slate-800 bg-[#0B111E] p-4 font-mono-tabular text-xs text-sky-300 overflow-x-auto">
-              [Prefrontal Cortex: Deliberate Slow Reasoning] → Repetitive Myelination + Spatial Mapping → [Hippocampus: 5-Palace Storage] → Automatic Basal Ganglia Loops [Habit Engine: 20s Glyphs & Flow]
-            </div>
+          <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5 space-y-4">
+            {isFoolMode ? (
+              <div className="rounded-md border border-emerald-500/35 bg-emerald-500/10 p-3.5 text-xs text-slate-100 leading-relaxed">
+                <span className="font-semibold text-emerald-300">The Simple Path: </span>
+                Start slow and deliberate → walk the path calmly every day until it smooths out → park key facts in familiar rooms → let practiced moves run quietly on autopilot.
+              </div>
+            ) : (
+              <div className="rounded-md border border-slate-800 bg-[var(--bg-canvas)] p-4 font-mono-tabular text-xs text-sky-300 overflow-x-auto">
+                [Prefrontal Cortex: Deliberate Slow Reasoning] → Repetitive Myelination + Spatial Mapping → [Hippocampus: 5-Palace Storage] → Automatic Basal Ganglia Loops [Habit Engine: 20s Glyphs & Flow]
+              </div>
+            )}
             <div className="grid gap-4 md:grid-cols-3 text-sm">
-              <div className="rounded-md border border-slate-800 bg-[#0B111E] p-4 space-y-1.5">
+              <div className="rounded-md border border-slate-800 bg-[var(--bg-canvas)] p-4 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <h4 className="font-semibold text-amber-300">1.2.1 Myelination (Speed)</h4>
+                  <h4 className="font-semibold text-amber-300">
+                    {isFoolMode ? '1.2.1 Paving the Path (Speed)' : '1.2.1 Myelination (Speed)'}
+                  </h4>
                   <DeepDiveButton id="myelination" compact label="Why" />
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
                   <DeepDiveText
                     text={
-                      lens === 'crew'
-                        ? 'Paves bumpy dirt roads in your brain into smooth, super-fast electric highways so numbers and words click fast.'
-                        : 'Repeated high-precision neural firing triggers oligodendrocytes to wrap axons in thicker myelin sheaths, driving high-velocity saltatory conduction across Nodes of Ranvier.'
+                      isFoolMode
+                        ? 'Walking the same calm route every day turns a bumpy dirt path into a smooth road, so answers click faster without strain. (Science name: Myelination.)'
+                        : lens === 'crew'
+                          ? 'Paves bumpy dirt roads in your brain into smooth, super-fast electric highways so numbers and words click fast.'
+                          : 'Repeated high-precision neural firing triggers oligodendrocytes to wrap axons in thicker myelin sheaths, driving high-velocity saltatory conduction across Nodes of Ranvier.'
                     }
                   />
                 </p>
               </div>
-              <div className="rounded-md border border-slate-800 bg-[#0B111E] p-4 space-y-1.5">
+              <div className="rounded-md border border-slate-800 bg-[var(--bg-canvas)] p-4 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <h4 className="font-semibold text-emerald-300">1.2.2 Hippocampal Transfer</h4>
+                  <h4 className="font-semibold text-emerald-300">
+                    {isFoolMode ? '1.2.2 Overnight Filing (Memory)' : '1.2.2 Hippocampal Transfer'}
+                  </h4>
                   <DeepDiveButton id="hippocampus" compact label="Why" />
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
                   <DeepDiveText
                     text={
-                      lens === 'crew'
-                        ? 'The Palace Builder nails ideas to real rooms during the day and replays them cleanly while you sleep.'
-                        : 'Place cells and grid cells anchor facts to 3D space. During Slow-Wave Sleep (SWS), 140–200Hz ripples replay daytime traces into permanent neocortical networks.'
+                      isFoolMode
+                        ? 'Pin facts onto rooms you already know well during the day, and let sleep quietly file them onto permanent shelves overnight. (Science name: Hippocampal Transfer.)'
+                        : lens === 'crew'
+                          ? 'The Palace Builder nails ideas to real rooms during the day and replays them cleanly while you sleep.'
+                          : 'Place cells and grid cells anchor facts to 3D space. During Slow-Wave Sleep (SWS), 140–200Hz ripples replay daytime traces into permanent neocortical networks.'
                     }
                   />
                 </p>
               </div>
-              <div className="rounded-md border border-slate-800 bg-[#0B111E] p-4 space-y-1.5">
+              <div className="rounded-md border border-slate-800 bg-[var(--bg-canvas)] p-4 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <h4 className="font-semibold text-sky-300">1.2.3 Basal Ganglia STDP</h4>
+                  <h4 className="font-semibold text-sky-300">
+                    {isFoolMode ? '1.2.3 Quiet Autopilot (Habits)' : '1.2.3 Basal Ganglia STDP'}
+                  </h4>
                   <div className="flex items-center gap-1">
                     <DeepDiveButton id="basal-ganglia" compact label="Why" />
                     <DeepDiveButton id="stdp" compact label="STDP" />
@@ -1040,38 +1399,111 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                 <p className="text-xs text-slate-300 leading-relaxed">
                   <DeepDiveText
                     text={
-                      lens === 'crew'
-                        ? 'Moves heavy thinking out of the tired front desk into effortless autopilot routines like riding a bike.'
-                        : 'Dopaminergic D1 (Go) and D2 (No-Go) striatal medium spiny neurons convert slow prefrontal chains into automatic 20–30s cortical reflexes.'
+                      isFoolMode
+                        ? 'Once you practice a sequence cleanly enough, your brain hands it over to quiet autopilot—just like tying your shoes. (Science name: Basal Ganglia STDP.)'
+                        : lens === 'crew'
+                          ? 'Moves heavy thinking out of the tired front desk into effortless autopilot routines like riding a bike.'
+                          : 'Dopaminergic D1 (Go) and D2 (No-Go) striatal medium spiny neurons convert slow prefrontal chains into automatic 20–30s cortical reflexes.'
                     }
                   />
                 </p>
               </div>
             </div>
+            {isFoolMode && (
+              <ScienceNotesDrawer
+                key="part1a-pillars-sci"
+                title="For the Curious (Science Notes)"
+                leadIn="Optional — the exact biology terms behind these 3 simple ideas."
+                defaultOpen={false}
+              >
+                <div className="space-y-2 text-slate-300 leading-relaxed">
+                  <p>
+                    <strong className="text-amber-300">Myelination:</strong> Repeated high-precision neural firing triggers oligodendrocytes to wrap axons in thicker myelin sheaths, driving high-velocity saltatory conduction across Nodes of Ranvier.
+                  </p>
+                  <p>
+                    <strong className="text-emerald-300">Hippocampal Transfer:</strong> Place cells and grid cells anchor facts to 3D space. During Slow-Wave Sleep (SWS), 140–200Hz ripples replay daytime traces into permanent neocortical networks.
+                  </p>
+                  <p>
+                    <strong className="text-sky-300">Basal Ganglia STDP:</strong> Dopaminergic D1 (Go) and D2 (No-Go) striatal medium spiny neurons convert slow prefrontal chains into automatic 20–30s cortical reflexes.
+                  </p>
+                </div>
+              </ScienceNotesDrawer>
+            )}
           </div>
 
           {/* 3 Unbreakable Rules */}
           <SectionHeading
-            kicker="1.3 Non-Negotiables"
-            title="🔒 The Three Unbreakable System Rules"
+            kicker={softenLabel('1.3 Non-Negotiables', isFoolMode)}
+            title={isFoolMode ? '🤝 The Three Steady Ground Rules' : '🔒 The Three Unbreakable System Rules'}
           />
           <div className="grid gap-4 md:grid-cols-3">
-            <SemanticCallout kind="neuro" title="🔁 Rule 1 · Absolute Consistency" deepDiveId="rule-consistency">
-              <DeepDiveText text="4–5 scheduled sessions per week (30–40 min). On emergencies, run a 10-min 🔸 Mini Session (1 Speed Thinking sprint + 1 Palace walk) to keep the anti-pruning signal alive." />
+            <SemanticCallout
+              kind="neuro"
+              title={isFoolMode ? '🔁 Rule 1 · Steady Rhythm' : '🔁 Rule 1 · Absolute Consistency'}
+              deepDiveId="rule-consistency"
+            >
+              <DeepDiveText
+                text={
+                  isFoolMode
+                    ? 'Aim for 4–5 short sessions a week (30–40 min). On busy or tired days, a 10-min 🔸 Mini Session (1 Speed Thinking sprint + 1 Palace walk) keeps your path swept clear without burnout.'
+                    : '4–5 scheduled sessions per week (30–40 min). On emergencies, run a 10-min 🔸 Mini Session (1 Speed Thinking sprint + 1 Palace walk) to keep the anti-pruning signal alive.'
+                }
+              />
             </SemanticCallout>
-            <SemanticCallout kind="rule" title="⛩️ Rule 2 · Strict Exit Gate Progression" deepDiveId="rule-gates">
-              <DeepDiveText text="NEVER advance to the next phase while any Exit Gate is 🟡 Yellow or 🔴 Red. Entering Phase 2 without solid Phase 1 speeds causes a system stall around Month 9." />
+            <SemanticCallout
+              kind="rule"
+              title={isFoolMode ? '🤝 Rule 2 · Solid Steps Before Speed' : '⛩️ Rule 2 · Strict Exit Gate Progression'}
+              deepDiveId="rule-gates"
+            >
+              <DeepDiveText
+                text={
+                  isFoolMode
+                    ? 'Pause before moving to the next phase while any checkpoint is still 🟡 Yellow or 🔴 Red. Skipping shaky basics causes avoidable stalls around Month 9—taking one extra week now saves months later.'
+                    : 'NEVER advance to the next phase while any Exit Gate is 🟡 Yellow or 🔴 Red. Entering Phase 2 without solid Phase 1 speeds causes a system stall around Month 9.'
+                }
+              />
             </SemanticCallout>
-            <SemanticCallout kind="tip" title="🌿 Rule 3 · Environmental Optimization" deepDiveId="rule-sleep">
-              <DeepDiveText text="Protect 8.5 hours sleep + 90-min digital curfew (screens block SWS consolidation), daily movement (BDNF growth), hydration/nutrition, and cortisol control via the Mental Incineration Closet." />
+            <SemanticCallout
+              kind="tip"
+              title={isFoolMode ? '🌿 Rule 3 · Sleep, Move & Stay Calm' : '🌿 Rule 3 · Environmental Optimization'}
+              deepDiveId="rule-sleep"
+            >
+              <DeepDiveText
+                text={
+                  isFoolMode
+                    ? 'Protect 8.5 hours sleep + a 90-min screen wind-down (so your brain files today’s notes overnight), add daily movement, eat/hydrate simply, and cool big feelings in the Mental Incineration Closet.'
+                    : 'Protect 8.5 hours sleep + 90-min digital curfew (screens block SWS consolidation), daily movement (BDNF growth), hydration/nutrition, and cortisol control via the Mental Incineration Closet.'
+                }
+              />
             </SemanticCallout>
+          </div>
+
+          {/* 1.4 Voice of This Manual */}
+          <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5 space-y-3">
+            <div className="space-y-1">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-sky-400">
+                {isFoolMode ? '1.4 · How This Guide Speaks' : '1.4 · Voice of This Manual'}
+              </div>
+              <h4 className="text-sm font-semibold text-slate-100">
+                {isFoolMode ? 'Plain, Calm Guidance — With Full Science One Click Away' : 'How This Manual Communicates'}
+              </h4>
+            </div>
+            <ul className="space-y-1 text-xs text-slate-300 list-disc list-inside">
+              {PART_1A_VOICE_TRAITS.map((v) => (
+                <li key={v}>{v}</li>
+              ))}
+            </ul>
           </div>
 
           {/* Interactive 8-Member Brain Crew Roster */}
           <SectionHeading
             kicker="1.5 Meet Your Hardware Team"
             title="The 8 Brain Crew Members"
-            subtitle="Switch the Brain Crew / Neuro-Engineer lens in the top toolbar to compare kid-friendly analogies against exact anatomical circuits."
+            subtitle={
+              isFoolMode
+                ? 'In Fool Mode every card opens in plain English first—peek inside Science Notes whenever you want the exact brain structure name and job.'
+                : 'Switch the Brain Crew / Neuro-Engineer lens in the top toolbar to compare kid-friendly analogies against exact anatomical circuits.'
+            }
           />
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {BRAIN_CREW_MEMBERS.map((member) => {
@@ -1089,21 +1521,37 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
               return (
               <div
                 key={member.id}
-                className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-2"
+                className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-2xl">{member.emoji}</span>
-                  <span className="text-[11px] font-medium text-sky-400 text-right">
-                    {member.anatomicalStructure}
-                  </span>
+                  {!isFoolMode && (
+                    <span className="text-[11px] font-medium text-sky-400 text-right">
+                      {member.anatomicalStructure}
+                    </span>
+                  )}
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <h4 className="text-sm font-semibold text-slate-100">{member.crewName}</h4>
                   {ddId && <DeepDiveButton id={ddId} compact label="Steps" />}
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
-                  <DeepDiveText text={lens === 'crew' ? member.crewAnalogy : member.neuroFunction} />
+                  <DeepDiveText
+                    text={isFoolMode ? member.crewAnalogy : lens === 'crew' ? member.crewAnalogy : member.neuroFunction}
+                  />
                 </p>
+                {isFoolMode && (
+                  <ScienceNotesDrawer
+                    key={`crew-sci-${member.id}`}
+                    title="Science note"
+                    leadIn=""
+                    defaultOpen={false}
+                  >
+                    <p className="text-xs text-slate-300 leading-relaxed">
+                      <strong className="text-sky-300">{member.anatomicalStructure}:</strong> {member.neuroFunction}
+                    </p>
+                  </ScienceNotesDrawer>
+                )}
               </div>
               );
             })}
@@ -1114,55 +1562,39 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             kicker="Chapter 2 · Visual Navigation & Scorecard"
             title="Visual Key (29 System Symbols) & Auto-Adjust Rules"
           />
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 max-h-[420px] overflow-y-auto pr-1 rounded-lg border border-slate-800 bg-[#0B111E] p-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 max-h-[420px] overflow-y-auto pr-1 rounded-lg border border-slate-800 bg-[var(--bg-canvas)] p-3">
             {EMOJI_KEY.map((item) => (
               <div
                 key={item.meaning}
-                className="rounded border border-slate-800 bg-[#121A2B] p-3 text-xs space-y-1"
+                className="rounded border border-slate-800 bg-[var(--bg-surface)] p-3 text-xs space-y-1"
               >
                 <div className="flex items-center gap-2 font-semibold text-slate-100">
                   <span className="text-base">{item.emoji}</span>
-                  <span>{item.meaning.split(':')[0]}</span>
+                  <span>{softenLabel(item.meaning.split(':')[0], isFoolMode)}</span>
                 </div>
-                <p className="text-slate-400">{item.meaning.split(':').slice(1).join(':').trim()}</p>
-                <p className="text-[11px] text-sky-300">Example: {item.example}</p>
+                <p className="text-slate-400">
+                  {softenLabel(item.meaning, isFoolMode).split(':').slice(1).join(':').trim()}
+                </p>
+                <p className="text-[11px] text-sky-300">
+                  Example: {softenLabel(item.example, isFoolMode)}
+                </p>
               </div>
             ))}
           </div>
 
-          <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-4">
-            <h4 className="text-sm font-semibold text-slate-100">
-              1.1 Four Non-Negotiable Directives &amp; 1.4 Voice of This Manual
-            </h4>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
-              {PART_1A_DIRECTIVES.map((d) => (
-                <div key={d.num} className="rounded border border-slate-800 bg-[#0B111E] p-3 space-y-1">
-                  <div className="font-mono-tabular font-bold text-sky-400">DIRECTIVE {d.num}</div>
-                  <div className="font-semibold text-slate-100">{d.title}</div>
-                  <p className="text-slate-400 leading-relaxed">{d.detail}</p>
-                </div>
-              ))}
-            </div>
-            <ul className="space-y-1 text-xs text-slate-300 list-disc list-inside border-t border-slate-800 pt-3">
-              {PART_1A_VOICE_TRAITS.map((v) => (
-                <li key={v}>{v}</li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-3">
+          <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5 space-y-3">
             <h4 className="text-sm font-semibold text-slate-100">
               Callout Box Conventions &amp; Phase 1 Sunday Boss Test Reference Table
             </h4>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5 text-xs">
               {CALLOUT_CONVENTIONS.map((c) => (
-                <div key={c.badge} className="rounded border border-slate-800 bg-[#0B111E] p-2.5 space-y-1">
+                <div key={c.badge} className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-2.5 space-y-1">
                   <div className="font-semibold text-amber-300">{c.badge}</div>
                   <p className="text-slate-400 leading-relaxed">{c.meaning}</p>
                 </div>
               ))}
             </div>
-            <div className="overflow-x-auto rounded-md border border-slate-800 bg-[#0B111E]">
+            <div className="overflow-x-auto rounded-md border border-slate-800 bg-[var(--bg-canvas)]">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
                   <tr>
@@ -1189,7 +1621,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             </p>
           </div>
 
-          <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-3">
+          <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5 space-y-3">
             <h4 className="text-sm font-semibold text-slate-100">
               🚦 Tiny Brain Scorecard · Automated Traffic-Light Rules
             </h4>
@@ -1248,7 +1680,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
           <p className="text-sm text-slate-300 leading-relaxed">
             Progress systematically across three timed levels: Level 1 (1–50 in 20–25s), Level 2 (1–100 in 45–55s), and Level 3 (1–250 in ~40s Embodied / ~48–58s Silent with 90%+ clean articulation). Drop the word "and" after 100 ("one-hundred-one") to shatter the 100-Wall syllable bottleneck.
           </p>
-          <div className="rounded-md border border-slate-800 bg-[#121A2B] p-4 space-y-1.5 text-xs">
+          <div className="rounded-md border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5 text-xs">
             <div className="font-semibold text-sky-300">
               {modality === 'embodied' ? 'Embodied Steps 1–4' : 'Silent Steps 1–4 & Early Checkpoint'}
             </div>
@@ -1270,7 +1702,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
           <p className="text-sm text-slate-300 leading-relaxed">
             Never read single digits ("4, 8, 2..."). Group cleanly as a 3-digit chunk + 4-digit chunk ("Four-eighty-two ... ninety-one-forty-seven"). When ready, push into 8–12 digit 4–4–4 grouped stretches.
           </p>
-          <div className="rounded-md border border-slate-800 bg-[#121A2B] p-4 space-y-1.5 text-xs">
+          <div className="rounded-md border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5 text-xs">
             <div className="font-semibold text-sky-300">
               {modality === 'embodied' ? 'Embodied Finger-Anchor Protocol' : 'Silent Glowing Red/Blue Box Protocol'}
             </div>
@@ -1290,13 +1722,13 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             subtitle="Walk strictly from Doorknob (Spot 1) to Laundry Hamper (Spot 15) with zero teleporting, applying Size, Action, Senses, Emotion, and Bizarre rules + H4.4 Inner Scribe pre-burn."
           />
           <div className="grid gap-3 md:grid-cols-2 text-xs">
-            <div className="rounded-md border border-slate-800 bg-[#121A2B] p-4 space-y-1.5">
+            <div className="rounded-md border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5">
               <div className="font-semibold text-emerald-300">5-Walk Palace Consolidation Protocol</div>
               {PHASE1_PROTOCOL_STEPS.palaceWalks.map((w) => (
                 <p key={w} className="text-slate-300 leading-relaxed">{w}</p>
               ))}
             </div>
-            <div className="rounded-md border border-slate-800 bg-[#121A2B] p-4 space-y-1.5">
+            <div className="rounded-md border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5">
               <div className="font-semibold text-amber-300">4 Phase 1 Palace Troubleshooting Fixes</div>
               {PHASE1_PROTOCOL_STEPS.palaceTroubleshooting.map((t) => (
                 <p key={t.issue} className="text-slate-300 leading-relaxed">
@@ -1320,7 +1752,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
           />
           <div className="grid gap-2.5 md:grid-cols-3 text-xs">
             {PHASE1_PROTOCOL_STEPS.recordingLadder.map((r) => (
-              <div key={r.rung} className="rounded border border-slate-800 bg-[#121A2B] p-3.5 space-y-1">
+              <div key={r.rung} className="rounded border border-slate-800 bg-[var(--bg-surface)] p-3.5 space-y-1">
                 <div className="font-semibold text-sky-300">{r.rung}</div>
                 <p className="text-slate-300 leading-relaxed">{r.desc}</p>
               </div>
@@ -1370,13 +1802,13 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             title="Nighttime Consolidation & Phase 1 Bottleneck Fixes"
           />
           <div className="grid gap-3 md:grid-cols-2 text-xs">
-            <div className="rounded-md border border-slate-800 bg-[#121A2B] p-4 space-y-1.5">
+            <div className="rounded-md border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5">
               <div className="font-semibold text-emerald-300">Rule 3 · Lifestyle Pillar Checklist</div>
               <p className="text-slate-300 leading-relaxed">
                 8.5 hours sleep · 90-min pre-bed screen curfew · 20–30 min daily movement (BDNF) · Consistent hydration &amp; omega-3 nutrition · Cortisol management.
               </p>
             </div>
-            <div className="rounded-md border border-slate-800 bg-[#121A2B] p-4 space-y-1.5">
+            <div className="rounded-md border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5">
               <div className="font-semibold text-amber-300">3.9 Key Phase 1 Fixes (Normalized Sequencing)</div>
               <p className="text-slate-300 leading-relaxed">
                 100-Wall? Run 5 micro-reps on 90–110 dropping "and". Dropping Chunk 2? Snap eyes right at 1.5s &amp; speak Chunk 2 first. Using synonyms in Recording? Drop down to 60–75w passages for 5 days.
@@ -1419,7 +1851,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
 
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
             {PHASE2_EXECUTION_DETAILS.versionASteps.map((s) => (
-              <div key={s.code} className="rounded-md border border-slate-800 bg-[#121A2B] p-3 text-xs space-y-1">
+              <div key={s.code} className="rounded-md border border-slate-800 bg-[var(--bg-surface)] p-3 text-xs space-y-1">
                 <div className="font-mono-tabular font-semibold text-sky-400">{s.code}</div>
                 <div className="font-semibold text-slate-100">{s.title}</div>
                 <p className="text-slate-400 leading-relaxed">{s.spec}</p>
@@ -1427,12 +1859,12 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             ))}
           </div>
 
-          <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-4 space-y-2 text-xs">
+          <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-4 space-y-2 text-xs">
             <div className="font-semibold text-sky-300">Version B Pacing &amp; 4.5 Three Real-Life Mission Domains</div>
             <p className="text-slate-300 leading-relaxed">{PHASE2_EXECUTION_DETAILS.versionBRules}</p>
             <div className="grid gap-2 sm:grid-cols-3 pt-1">
               {PHASE2_EXECUTION_DETAILS.missions.map((m) => (
-                <div key={m.name} className="rounded border border-slate-800 bg-[#0B111E] p-2.5">
+                <div key={m.name} className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-2.5">
                   <div className="font-semibold text-emerald-300">{m.name}</div>
                   <p className="text-slate-400 mt-0.5">{m.detail}</p>
                 </div>
@@ -1441,7 +1873,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
           </div>
 
           {/* Walkthrough */}
-          <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-2">
+          <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5 space-y-2">
             <h4 className="text-sm font-semibold text-amber-300">
               Complete Worked Walkthrough: Safe Corporate Job A vs. Uncertain Startup B
             </h4>
@@ -1464,7 +1896,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
 
           <div className="grid gap-2.5 sm:grid-cols-2 text-xs">
             {PHASE2_EXECUTION_DETAILS.supportLabs.map((lab) => (
-              <div key={lab.title} className="rounded border border-slate-800 bg-[#121A2B] p-3.5 space-y-1">
+              <div key={lab.title} className="rounded border border-slate-800 bg-[var(--bg-surface)] p-3.5 space-y-1">
                 <div className="font-semibold text-sky-300">{lab.title}</div>
                 <p className="text-slate-300 leading-relaxed">{lab.desc}</p>
               </div>
@@ -1511,13 +1943,13 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             gateTotal={gateCounts('phase-3').total}
           />
 
-          <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-4 space-y-3 text-xs">
+          <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-4 space-y-3 text-xs">
             <div className="font-semibold text-sky-300">
               How Phase 1 &amp; Phase 2 Hardware Directly Powers Phase 3
             </div>
             <div className="grid gap-2.5 sm:grid-cols-3">
               {PHASE3_EXTENDED.hardwareMapping.map((m) => (
-                <div key={m.p12} className="rounded border border-slate-800 bg-[#0B111E] p-3 space-y-1">
+                <div key={m.p12} className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3 space-y-1">
                   <div className="font-semibold text-emerald-300">{m.p12}</div>
                   <p className="text-slate-300 leading-relaxed">{m.powers}</p>
                 </div>
@@ -1531,7 +1963,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             subtitle="Replace passive highlighting (~20% retention) with H3.1 Active Recall → H3.2 Feynman → Mental Models → H3.3 Living Knowledge Maps → H3.4 Speed Reading."
           />
 
-          <div className="rounded-md border border-slate-800 bg-[#0B111E] p-3.5 font-mono-tabular text-xs text-emerald-300 overflow-x-auto">
+          <div className="rounded-md border border-slate-800 bg-[var(--bg-canvas)] p-3.5 font-mono-tabular text-xs text-emerald-300 overflow-x-auto">
             {PHASE3_EXTENDED.loopDiagram}
             <div className="mt-1.5 text-[11px] font-sans text-slate-400">
               Mandatory H-Labs: {PHASE3_EXTENDED.mandatoryIntegrations}
@@ -1561,7 +1993,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                 body: 'Prime 3 minutes holding an Inner Symphony tone/melody in the phonological loop to silence throat subvocalization, then glide eyes across 3–4 word phrase fixations at 300+ WPM (7/10+ comprehension).',
               },
             ].map((card) => (
-              <div key={card.title} className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-1.5">
+              <div key={card.title} className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5">
                 <h4 className="text-sm font-semibold text-emerald-300">{card.title}</h4>
                 <p className="text-slate-300 leading-relaxed">{card.body}</p>
               </div>
@@ -1595,11 +2027,11 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
           <InterleavedPracticeLab modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
           <WakefulRestTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
 
-          <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-2 text-xs">
+          <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-2 text-xs">
             <div className="font-semibold text-amber-300">5.6 Phase 3 Diagnostic Troubleshooting</div>
             <div className="grid gap-2.5 sm:grid-cols-2">
               {PHASE3_EXTENDED.troubleshooting.map((t) => (
-                <div key={t.issue} className="rounded border border-slate-800 bg-[#0B111E] p-3">
+                <div key={t.issue} className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3">
                   <div className="font-semibold text-slate-100">{t.issue}</div>
                   <p className="text-slate-400 mt-0.5 leading-relaxed">{t.fix}</p>
                 </div>
@@ -1635,13 +2067,13 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             subtitle="Each glyph operates like an instant app icon firing 2–3 steps of the Phase 2 chain simultaneously via striatal reflexes."
           />
 
-          <div className="rounded-md border border-slate-800 bg-[#0B111E] p-3.5 font-mono-tabular text-xs text-amber-300 overflow-x-auto">
+          <div className="rounded-md border border-slate-800 bg-[var(--bg-canvas)] p-3.5 font-mono-tabular text-xs text-amber-300 overflow-x-auto">
             {PHASE4_EXTENDED.pipelineDiagram}
           </div>
 
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4 text-xs">
             {PHASE4_EXTENDED.synergies.map((syn) => (
-              <div key={syn.region} className="rounded border border-slate-800 bg-[#121A2B] p-3 space-y-1">
+              <div key={syn.region} className="rounded border border-slate-800 bg-[var(--bg-surface)] p-3 space-y-1">
                 <div className="font-semibold text-sky-300">{syn.region}</div>
                 <p className="text-slate-400 leading-relaxed">{syn.role}</p>
               </div>
@@ -1696,11 +2128,11 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
           </div>
 
           {/* 6.4 4-Stage Glyph Installation Ladder */}
-          <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-2 text-xs">
+          <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-2 text-xs">
             <div className="font-semibold text-emerald-300">6.4 The 4-Stage Glyph Installation Ladder (Months 19–22)</div>
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
               {PHASE4_EXTENDED.installationLadder.map((st) => (
-                <div key={st.month} className="rounded border border-slate-800 bg-[#0B111E] p-3 space-y-1">
+                <div key={st.month} className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3 space-y-1">
                   <div className="font-semibold text-slate-100">{st.month}</div>
                   <p className="text-slate-400 leading-relaxed">{st.detail}</p>
                 </div>
@@ -1720,7 +2152,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             subtitle="Solve 31 optimal moves while holding a 5-item verbal recall list in working memory, and clear H5.3 schedule conflicts under 12 min."
           />
 
-          <div className="overflow-x-auto rounded-lg border border-slate-800 bg-[#121A2B]">
+          <div className="overflow-x-auto rounded-lg border border-slate-800 bg-[var(--bg-surface)]">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
                 <tr>
@@ -1744,11 +2176,11 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
           <TowerOfHanoiTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
           <MockScheduleAndSequenceTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
 
-          <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-2 text-xs">
+          <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-2 text-xs">
             <div className="font-semibold text-amber-300">6.7 Phase 4 Diagnostic Troubleshooting</div>
             <div className="grid gap-2.5 sm:grid-cols-3">
               {PHASE4_EXTENDED.troubleshooting.map((t) => (
-                <div key={t.issue} className="rounded border border-slate-800 bg-[#0B111E] p-3">
+                <div key={t.issue} className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3">
                   <div className="font-semibold text-slate-100">{t.issue}</div>
                   <p className="text-slate-400 mt-0.5 leading-relaxed">{t.fix}</p>
                 </div>
@@ -1784,19 +2216,19 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
           />
 
           <div className="grid gap-3 md:grid-cols-3 text-xs">
-            <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-1.5">
+            <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5">
               <h4 className="text-sm font-semibold text-amber-300">Skill 17 · Cognitive-Motor Dual-Tasking</h4>
               <p className="text-slate-300 leading-relaxed">
                 H6.1 Walk + Backward 7s (brisk un-slowed stride), H6.2 Physical Rhythm + 12+ words/min, H5.4 Cooking Questions (4–5/5 + zero food errors), H6.3 Unpaused 10m Audio + Notes, H6.4 Ecological Errands.
               </p>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-1.5">
+            <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5">
               <h4 className="text-sm font-semibold text-sky-300">Skill 18 · Upgraded Reverse-Inhibition</h4>
               <p className="text-slate-300 leading-relaxed">
                 Execute H3.4 (100→2 by 7s or Z→A) at 1.5× speed or standing on one leg for 3 consecutive 2-minute blocks with zero errors.
               </p>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-1.5">
+            <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5">
               <h4 className="text-sm font-semibold text-emerald-300">Skill 19 · Stress-Proof Glyphs & H4.4 Stage 4</h4>
               <p className="text-slate-300 leading-relaxed">
                 Induce acute arousal (60s sprint or cold splash), cool via Mental Incineration Closet to ≤5/10, then inscribe 10 symbols (H4.4) or fire 20–30s glyphs cleanly.
@@ -1805,13 +2237,13 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
           </div>
 
           <div className="grid gap-3 md:grid-cols-2 text-xs">
-            <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-1.5">
+            <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5">
               <div className="font-semibold text-sky-300">H6.1 4-Level Dual-Task Gait Progression</div>
               {PHASE5_EXTENDED.h61Levels.map((lvl) => (
                 <p key={lvl} className="text-slate-300 leading-relaxed">{lvl}</p>
               ))}
             </div>
-            <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-1.5">
+            <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5">
               <div className="font-semibold text-amber-300">7.4 The 4-Week Emotional Pressure Ladder (≤1–2 Variance)</div>
               {PHASE5_EXTENDED.pressureLadder.map((p) => (
                 <p key={p.week} className="text-slate-300 leading-relaxed">
@@ -1825,11 +2257,11 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             When acute stress overwhelms working memory, do not force all 8 steps or abandon structure. Touch strictly three anchors: (1) <span className="font-semibold text-amber-300">⚡ SPARK</span> Main Driving Need, (2) <span className="font-semibold text-sky-300">🕸️ WEB</span> Brightest Opportunity Quadrant, (3) <span className="font-semibold text-emerald-300">🌸 BLOOM</span> Immediate &lt;24h First Action.
           </SemanticCallout>
 
-          <div className="rounded-lg border border-rose-500/30 bg-[#121A2B] p-4 space-y-2 text-xs">
+          <div className="rounded-lg border border-rose-500/30 bg-[var(--bg-surface)] p-4 space-y-2 text-xs">
             <div className="font-semibold text-rose-300">🛠️ 7.6 Phase 5 Diagnostic Troubleshooting</div>
             <div className="grid gap-2.5 sm:grid-cols-3">
               {PHASE5_EXTENDED.troubleshooting.map((t) => (
-                <div key={t.issue} className="rounded border border-slate-800 bg-[#0B111E] p-3">
+                <div key={t.issue} className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3">
                   <div className="font-semibold text-amber-200">⚠️ {t.issue}</div>
                   <p className="text-slate-300 mt-0.5 leading-relaxed">{t.fix}</p>
                 </div>
@@ -1869,16 +2301,16 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             subtitle="Never build two palaces at once. Stitch all 5 palaces via impossible skybridges and portals until you can sweep P1→P5 in under 5 minutes."
           />
 
-          <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-3 text-xs">
+          <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-3 text-xs">
             <div className="font-semibold text-sky-300">8.1 Phase 5 Prerequisites &amp; 8.3 5-Palace Domain Assignment</div>
             <div className="grid gap-2 sm:grid-cols-4">
               {PHASE6_EXTENDED.prerequisites.map((p) => (
-                <div key={p} className="rounded border border-slate-800 bg-[#0B111E] p-2.5 text-slate-200">
+                <div key={p} className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-2.5 text-slate-200">
                   {p}
                 </div>
               ))}
             </div>
-            <div className="overflow-x-auto rounded border border-slate-800 bg-[#0B111E]">
+            <div className="overflow-x-auto rounded border border-slate-800 bg-[var(--bg-canvas)]">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-slate-800 text-[11px] uppercase text-slate-400">
                   <tr>
@@ -1903,7 +2335,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
           </div>
 
           <div className="grid gap-3 md:grid-cols-2 text-xs">
-            <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-1.5">
+            <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5">
               <div className="font-semibold text-emerald-300">3-Stage 8-Week Sequential Build &amp; Sub-Zone Methods</div>
               {PHASE6_EXTENDED.threeStageBuild.map((s) => (
                 <p key={s} className="text-slate-300 leading-relaxed">{s}</p>
@@ -1914,10 +2346,10 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
               ))}
               <p className="text-slate-400 pt-1">{PHASE6_EXTENDED.subZoneSteps}</p>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-2">
+            <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-2">
               <div className="font-semibold text-sky-300">8.6 8-Month Build Roadmap (Months 26–34)</div>
               {PHASE6_EXTENDED.roadmap8Month.map((rm) => (
-                <div key={rm.months} className="rounded border border-slate-800 bg-[#0B111E] p-2.5">
+                <div key={rm.months} className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-2.5">
                   <div className="font-mono-tabular font-semibold text-amber-300">{rm.months}</div>
                   <p className="text-slate-300">{rm.milestone}</p>
                 </div>
@@ -1926,16 +2358,38 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
           </div>
 
           <div className="grid gap-3 md:grid-cols-2 text-xs">
-            <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-1.5">
+            <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5">
               <div className="font-semibold text-emerald-300">8.4 Landscape Memory (3 Stages)</div>
               {PHASE6_EXTENDED.landscapeStages.map((s) => (
                 <p key={s} className="text-slate-300 leading-relaxed">{s}</p>
               ))}
             </div>
-            <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-1.5">
+            <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5">
               <div className="font-semibold text-amber-300">8.5 Cross-Palace Portals &amp; P1→P5 Retrieval</div>
               {PHASE6_EXTENDED.crossPalaceSteps.map((s) => (
                 <p key={s} className="text-slate-300 leading-relaxed">{s}</p>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-amber-500/35 bg-[var(--bg-surface)] p-4 space-y-3 text-xs">
+            <div>
+              <div className="font-semibold text-amber-300">
+                🧹 {PHASE6_EXTENDED.ghostClearingProtocol.title}
+              </div>
+              <p className="text-slate-300 mt-1 leading-relaxed">
+                {PHASE6_EXTENDED.ghostClearingProtocol.intro}
+              </p>
+            </div>
+            <div className="grid gap-2.5 md:grid-cols-3">
+              {PHASE6_EXTENDED.ghostClearingProtocol.steps.map((s) => (
+                <div
+                  key={s.step}
+                  className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3 space-y-1"
+                >
+                  <div className="font-semibold text-slate-100">{s.step}</div>
+                  <p className="text-slate-300 leading-relaxed">{s.detail}</p>
+                </div>
               ))}
             </div>
           </div>
@@ -1951,11 +2405,11 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
           <VisualDiffAndSequenceLab modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
           <MajorSystemTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
 
-          <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-2 text-xs">
+          <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-2 text-xs">
             <div className="font-semibold text-rose-300">8.8 Phase 6 Diagnostic Troubleshooting</div>
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {PHASE6_EXTENDED.troubleshooting.map((t) => (
-                <div key={t.issue} className="rounded border border-slate-800 bg-[#0B111E] p-3">
+                <div key={t.issue} className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3">
                   <div className="font-semibold text-slate-100">{t.issue}</div>
                   <p className="text-slate-400 mt-0.5 leading-relaxed">{t.fix}</p>
                 </div>
@@ -1991,7 +2445,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
           />
 
           <div className="grid gap-3 md:grid-cols-2 text-xs">
-            <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-1.5">
+            <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5">
               <h4 className="text-sm font-semibold text-rose-300">H7.1 4-Step Blindspot Hunt &amp; H7.3 Sunday Brain Shower</h4>
               {PHASE7_8_EXTENDED.h71BlindspotSteps.map((s) => (
                 <p key={s} className="text-slate-300 leading-relaxed">{s}</p>
@@ -2003,7 +2457,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                 </p>
               ))}
             </div>
-            <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-1.5">
+            <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5">
               <h4 className="text-sm font-semibold text-sky-300">H7.2 Pattern Alchemist Workflow &amp; 9.5 NeuroMotor Lab</h4>
               {PHASE7_8_EXTENDED.h72Workflow.map((w) => (
                 <p key={w} className="text-slate-300 leading-relaxed">{w}</p>
@@ -2018,7 +2472,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
           <CategoryFluencyTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
           <PhaseRitualAndSupportRunner modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
 
-          <div className="rounded-md border border-slate-800 bg-[#121A2B] p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-md border border-slate-800 bg-[var(--bg-surface)] p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="text-xs text-slate-300">
               Ready to add to your 850+ Pattern Library or log a weekly H7.1 Blindspot Hunt?
             </div>
@@ -2063,19 +2517,19 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
           </div>
 
           <div className="grid gap-3 md:grid-cols-3 text-xs">
-            <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-1.5">
+            <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5">
               <h4 className="text-sm font-semibold text-sky-300">H8.1 Full Stack Gauntlet</h4>
               <p className="text-slate-300 leading-relaxed">
                 Unfamiliar high-stakes crisis → Closet (≤5/10) + 60m Focus → Speed Read + WRAP → Knowledge Map + &lt;3m Feynman → 850-Pattern match + 20–30s Glyphs → 5-Palace H4.4 storage.
               </p>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-1.5">
+            <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5">
               <h4 className="text-sm font-semibold text-amber-300">H8.2 Teach a Novice</h4>
               <p className="text-slate-300 leading-relaxed">
                 Mentor one friend/colleague through Phase 1 hardware (Speed, Chunking, Bathroom Palace, Recording) and Phase 2 P-H-I-S-L-C-S-B, diagnosing their stumbles live.
               </p>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-1.5">
+            <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5">
               <h4 className="text-sm font-semibold text-emerald-300">H8.3 15–20m Daily Anchor</h4>
               <p className="text-slate-300 leading-relaxed">
                 4×5-min daily blocks (Hardware &amp; Space · Executive Glyphs · Learning Loop · Rotating Support) + 3×/wk 10-min H6.1 Commute Walk. Optional Hero Mode on weekends.
@@ -2083,9 +2537,9 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-3 text-xs">
+          <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-3 text-xs">
             <div className="font-semibold text-emerald-300">H8.3 Lifelong Daily Anchor Breakdown (Mon–Fri + Commute/Hero Mode)</div>
-            <div className="overflow-x-auto rounded border border-slate-800 bg-[#0B111E]">
+            <div className="overflow-x-auto rounded border border-slate-800 bg-[var(--bg-canvas)]">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-slate-800 text-[11px] uppercase text-slate-400">
                   <tr>
@@ -2108,18 +2562,18 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             <p className="text-slate-400">{PHASE7_8_EXTENDED.heroMode}</p>
           </div>
 
-          <div className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-3 text-xs">
+          <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-3 text-xs">
             <div className="font-semibold text-sky-300">
               10.3 Final 42-Month Benchmark Snapshot &amp; Verification Checklists
             </div>
             <div className="grid gap-2.5 sm:grid-cols-2">
-              <div className="rounded border border-slate-800 bg-[#0B111E] p-3 space-y-1">
+              <div className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3 space-y-1">
                 <div className="font-semibold text-amber-300">H8.1 Full Stack Challenge Protocol</div>
                 <p className="text-slate-300 leading-relaxed">
                   Take one high-stakes unfamiliar real problem and verify: (1) Closet cools arousal ≤5/10; (2) 60m single-task Focus Block holds zero unplanned tabs; (3) Speed Read + H1.4 WRAP captures core mechanism; (4) &lt;3m Feynman passes jargon-free; (5) 20–30s Glyphs + Pattern Library yield an external commitment; (6) Key rules lock into Palace 5 via H4.4 Inner Scribe.
                 </p>
               </div>
-              <div className="rounded border border-slate-800 bg-[#0B111E] p-3 space-y-1">
+              <div className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3 space-y-1">
                 <div className="font-semibold text-emerald-300">H8.2 Teach a Novice &amp; 42-Month Standard</div>
                 <p className="text-slate-300 leading-relaxed">
                   Teach Speed Thinking (dropping "and" at 100), 3–4 Chunking, Bathroom Palace SASEB placement, and the 8-Step Chain to another person while diagnosing live stumbles. Final Baseline: 1–250 in ~40s · 9–12d chunks · ≥90% Recording · 150–250+ P1–P5 items &lt;5m · 850+ Patterns · 20–30s Glyphs under load.
@@ -2145,7 +2599,17 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
       {/* ==================================================================== */}
       {chapterId === 'part-5-hlabs' && (
         <div className="space-y-6">
-          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-800 bg-[#121A2B] p-4">
+          {isFoolMode && (
+            <div className="space-y-2.5">
+              <ThompsonReassuranceBanner
+                headline="39 small sandboxes—pick one calm tool at a time."
+                body="You never run all of these at once. Each protocol solves one ordinary everyday headache, keeps its exact score target intact, and tucks the brain wiring neatly inside optional Science Notes."
+                compact
+              />
+              <OneRuleAnchor compact />
+            </div>
+          )}
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4">
             <div className="relative flex-1 min-w-[200px]">
               <Search className="h-3.5 w-3.5 text-slate-500 absolute left-3 top-2.5" />
               <input
@@ -2153,13 +2617,13 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                 value={hQuery}
                 onChange={(e) => setHQuery(e.target.value)}
                 placeholder="Search H1.1–H8.3 protocols, mechanisms, or skills..."
-                className="w-full rounded-md border border-slate-700 bg-[#0B111E] pl-8 pr-3 py-1.5 text-xs text-slate-100"
+                className="w-full rounded-md border border-slate-700 bg-[var(--bg-canvas)] pl-8 pr-3 py-1.5 text-xs text-slate-100"
               />
             </div>
             <select
               value={hDomainFilter}
               onChange={(e) => setHDomainFilter(e.target.value)}
-              className="rounded-md border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-200"
+              className="rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-200"
             >
               <option value="ALL">All Domains (H1–H8)</option>
               <option value="H1">H1 · Encoding & Memory</option>
@@ -2174,7 +2638,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             <select
               value={hTierFilter}
               onChange={(e) => setHTierFilter(e.target.value)}
-              className="rounded-md border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-200"
+              className="rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-200"
             >
               <option value="ALL">All Tiers</option>
               <option value="Essential">Essential</option>
@@ -2224,7 +2688,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
               return (
               <div
                 key={lab.code}
-                className={`rounded-lg border ${pal.border} bg-[#121A2B] p-5 space-y-3`}
+                className={`rounded-lg border ${pal.border} bg-[var(--bg-surface)] p-5 space-y-3`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-800 pb-3">
                   <div>
@@ -2256,12 +2720,21 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                   </div>
                 </div>
 
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  <span className="font-semibold text-slate-200">
-                    {lens === 'crew' ? 'Brain Crew Analogy: ' : 'Neural Mechanism: '}
-                  </span>
-                  <DeepDiveText text={lens === 'crew' ? lab.crewAnalogy : lab.neuroMechanism} />
-                </p>
+                {isFoolMode && FOOL_HLAB_GUIDES[lab.code] ? (
+                  <FoolWhyAndReuseStrip
+                    whyHeadache={FOOL_HLAB_GUIDES[lab.code].whyHeadache}
+                    reusesWin={FOOL_HLAB_GUIDES[lab.code].reusesWin}
+                    plainSummary={FOOL_HLAB_GUIDES[lab.code].plainSummary}
+                    compact
+                  />
+                ) : (
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    <span className="font-semibold text-slate-200">
+                      {lens === 'crew' ? 'Brain Crew Analogy: ' : 'Neural Mechanism: '}
+                    </span>
+                    <DeepDiveText text={lens === 'crew' ? lab.crewAnalogy : lab.neuroMechanism} />
+                  </p>
+                )}
 
                 <div className="text-xs text-slate-400">
                   <span className="font-semibold text-slate-300">Setup: </span>
@@ -2277,19 +2750,36 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                 </ol>
 
                 <div className="grid gap-2 sm:grid-cols-2 text-xs pt-1">
-                  <div className="rounded border border-slate-800 bg-[#0B111E] p-2.5">
+                  <div className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-2.5">
                     <span className="font-semibold text-emerald-300">Targets & Exit Gate: </span>
                     <span className="text-slate-300">
                       <DeepDiveText text={lab.targetsAndGate} />
                     </span>
                   </div>
-                  <div className="rounded border border-slate-800 bg-[#0B111E] p-2.5">
+                  <div className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-2.5">
                     <span className="font-semibold text-sky-300">Real-World Transfer: </span>
                     <span className="text-slate-300">
                       <DeepDiveText text={lab.realWorldTransfer} />
                     </span>
                   </div>
                 </div>
+
+                {isFoolMode && (
+                  <ScienceNotesDrawer
+                    key={`hlab-sci-${lab.code}`}
+                    leadIn="Optional — open whenever you want the brain science behind this protocol."
+                    defaultOpen={false}
+                  >
+                    <p className="text-slate-300 leading-relaxed">
+                      <span className="font-semibold text-violet-300">Neural Mechanism: </span>
+                      <DeepDiveText text={lab.neuroMechanism} />
+                    </p>
+                    <p className="text-slate-400 leading-relaxed">
+                      <span className="font-semibold text-amber-300">Brain Crew Picture: </span>
+                      {lab.crewAnalogy}
+                    </p>
+                  </ScienceNotesDrawer>
+                )}
 
                 <QuickHLabLogger
                   protocolCode={lab.code}
@@ -2302,13 +2792,13 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             })}
           </div>
 
-          <div className="rounded-lg border border-violet-500/35 bg-[#121A2B] p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="rounded-lg border border-violet-500/35 bg-[var(--bg-surface)] p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div>
               <div className="font-semibold text-violet-200">
-                Looking for Specialized Academic Tools (Cornell Notes, Keyword Method, Binary, Number Pegs)?
+                Looking for Specialized Academic Tools (Cornell Notes, Keyword Method, Formula Symbol Lexicon, Binary, Number Pegs)?
               </div>
               <p className="text-slate-400 mt-0.5">
-                Per System Rule 2, those 8 tools live in optional Appendix A &amp; the Student/Academic Plug-In Schedule.
+                Per System Rule 2, those 9 tools live in optional Appendix A &amp; the Student/Academic Plug-In Schedule.
               </p>
             </div>
             <button
@@ -2328,43 +2818,100 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
       {chapterId === 'part-6-appendix' && (
         <div className="space-y-8">
           <SectionHeading
-            kicker="Chapter 11 · Microcircuit Neurobiology"
-            title="Synaptic Mechanics Inside the COS"
+            kicker={isFoolMode ? 'Chapter 11 · For the Curious (Optional Science Notes)' : 'Chapter 11 · Microcircuit Neurobiology'}
+            title={isFoolMode ? 'How the Brain Wiring Works (Read Only When Curious)' : 'Synaptic Mechanics Inside the COS'}
           />
 
-          <div className="grid gap-3 md:grid-cols-2 text-xs">
-            {[
-              {
-                title: '11.1 NMDA Receptor Kinetics & Persistent Working Memory',
-                body: 'Slow-decay GluN2B-containing NMDA channels sustain reverberatory firing across Layer III pyramidal microcircuits in dlPFC without continuous sensory input—the cellular engine holding 3-Back Dual N-Back and Chunking slots.',
-              },
-              {
-                title: '11.2 PV / SST Interneurons & Cognitive Disinhibition',
-                body: 'Parvalbumin (PV) basket cells clamp cortical noise for razor-sharp focus, while Somatostatin (SST) Martinotti interneurons transiently inhibit PV cells so Perspective Carousel and Dice Oracle can shift mental frames.',
-              },
-              {
-                title: '11.3 Basal Ganglia D1/D2 STDP Reflex Routing',
-                body: 'Dopamine reinforces direct D1 "Go" action streams (SPARK → BLOOM execution) while indirect D2 "No-Go" paths suppress knee-jerk forward counting during H3.4 Reverse-Inhibition.',
-              },
-              {
-                title: '11.4 Trisynaptic Loop & SWS Ripples',
-                body: 'Entorhinal Cortex → Dentate Gyrus (pattern separation) → CA3 (auto-associative completion) → CA1. During Slow-Wave Sleep, 140–200Hz ripples phase-lock with 12–16Hz thalamocortical spindles and slow oscillations.',
-              },
-              {
-                title: '11.5 vmPFC → Amygdala ITC Top-Down Gating',
-                body: 'Exact affect labeling ("Ashamed", never "kinda bad") recruits ventromedial PFC to fire intercalated GABAergic amygdala neurons, suppressing catecholamine overload above 5/10 heat.',
-              },
-              {
-                title: '11.6 ~200ms 6-Region Synchrony (Lock Wall)',
-                body: 'Forge Tower Station 7 co-fires Hippocampus + vmPFC + Motor Cortex + Broca’s Area + Basal Ganglia + Insula inside one ~200ms theta-gamma binding window so external action outlasts late-night doubt.',
-              },
-            ].map((item) => (
-              <div key={item.title} className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-1.5">
-                <h4 className="text-sm font-semibold text-sky-300">{item.title}</h4>
-                <p className="text-slate-300 leading-relaxed">{item.body}</p>
-              </div>
-            ))}
-          </div>
+          {isFoolMode ? (
+            <div className="space-y-3">
+              <ThompsonReassuranceBanner
+                headline="You do not need any of these long names to build every habit."
+                body={FOOL_MODE_CORE.appendixIntro}
+                compact
+              />
+              <ScienceNotesDrawer
+                key="part6-microcircuit-notes"
+                title="For the Curious · 11.1–11.6 Deep Science Notes (Optional)"
+                leadIn="Receptors, brain waves, and microcircuit mechanics—kept completely intact whenever you want to peek inside."
+                defaultOpen={false}
+              >
+                <div className="grid gap-3 md:grid-cols-2 text-xs">
+                  {[
+                    {
+                      title: '11.1 NMDA Receptor Kinetics & Persistent Working Memory',
+                      plain: 'Plain English: Sticky memory hinges that keep two thoughts connected for a few extra seconds.',
+                      body: 'Slow-decay GluN2B-containing NMDA channels sustain reverberatory firing across Layer III pyramidal microcircuits in dlPFC without continuous sensory input—the cellular engine holding 3-Back Dual N-Back and Chunking slots.',
+                    },
+                    {
+                      title: '11.2 PV / SST Interneurons & Cognitive Disinhibition',
+                      plain: 'Plain English: Quiet bouncers that keep noise down for focus, then step aside briefly so you can swap viewpoints.',
+                      body: 'Parvalbumin (PV) basket cells clamp cortical noise for razor-sharp focus, while Somatostatin (SST) Martinotti interneurons transiently inhibit PV cells so Perspective Carousel and Dice Oracle can shift mental frames.',
+                    },
+                    {
+                      title: '11.3 Basal Ganglia D1/D2 STDP Reflex Routing',
+                      plain: 'Plain English: Your brain’s green-light/red-light autopilot switch for practiced moves and braking habits.',
+                      body: 'Dopamine reinforces direct D1 "Go" action streams (SPARK → BLOOM execution) while indirect D2 "No-Go" paths suppress knee-jerk forward counting during H3.4 Reverse-Inhibition.',
+                    },
+                    {
+                      title: '11.4 Trisynaptic Loop & SWS Ripples',
+                      plain: 'Plain English: Your overnight filing clerk replaying today’s lessons gently while you sleep.',
+                      body: 'Entorhinal Cortex → Dentate Gyrus (pattern separation) → CA3 (auto-associative completion) → CA1. During Slow-Wave Sleep, 140–200Hz ripples phase-lock with 12–16Hz thalamocortical spindles and slow oscillations.',
+                    },
+                    {
+                      title: '11.5 vmPFC → Amygdala ITC Top-Down Gating',
+                      plain: 'Plain English: Putting an exact honest word on a feeling pulls the calm front-of-brain brake pedal.',
+                      body: 'Exact affect labeling ("Ashamed", never "kinda bad") recruits ventromedial PFC to fire intercalated GABAergic amygdala neurons, suppressing catecholamine overload above 5/10 heat.',
+                    },
+                    {
+                      title: '11.6 ~200ms 6-Region Synchrony (Lock Wall)',
+                      plain: 'Plain English: Writing one real next step wakes up words, pictures, feeling, and action together so it sticks.',
+                      body: 'Forge Tower Station 7 co-fires Hippocampus + vmPFC + Motor Cortex + Broca’s Area + Basal Ganglia + Insula inside one ~200ms theta-gamma binding window so external action outlasts late-night doubt.',
+                    },
+                  ].map((item) => (
+                    <div key={item.title} className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5">
+                      <h4 className="text-sm font-semibold text-sky-300">{item.title}</h4>
+                      <p className="text-emerald-300 text-[11px] font-medium">{item.plain}</p>
+                      <p className="text-slate-300 leading-relaxed">{item.body}</p>
+                    </div>
+                  ))}
+                </div>
+              </ScienceNotesDrawer>
+            </div>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-2 text-xs">
+              {[
+                {
+                  title: '11.1 NMDA Receptor Kinetics & Persistent Working Memory',
+                  body: 'Slow-decay GluN2B-containing NMDA channels sustain reverberatory firing across Layer III pyramidal microcircuits in dlPFC without continuous sensory input—the cellular engine holding 3-Back Dual N-Back and Chunking slots.',
+                },
+                {
+                  title: '11.2 PV / SST Interneurons & Cognitive Disinhibition',
+                  body: 'Parvalbumin (PV) basket cells clamp cortical noise for razor-sharp focus, while Somatostatin (SST) Martinotti interneurons transiently inhibit PV cells so Perspective Carousel and Dice Oracle can shift mental frames.',
+                },
+                {
+                  title: '11.3 Basal Ganglia D1/D2 STDP Reflex Routing',
+                  body: 'Dopamine reinforces direct D1 "Go" action streams (SPARK → BLOOM execution) while indirect D2 "No-Go" paths suppress knee-jerk forward counting during H3.4 Reverse-Inhibition.',
+                },
+                {
+                  title: '11.4 Trisynaptic Loop & SWS Ripples',
+                  body: 'Entorhinal Cortex → Dentate Gyrus (pattern separation) → CA3 (auto-associative completion) → CA1. During Slow-Wave Sleep, 140–200Hz ripples phase-lock with 12–16Hz thalamocortical spindles and slow oscillations.',
+                },
+                {
+                  title: '11.5 vmPFC → Amygdala ITC Top-Down Gating',
+                  body: 'Exact affect labeling ("Ashamed", never "kinda bad") recruits ventromedial PFC to fire intercalated GABAergic amygdala neurons, suppressing catecholamine overload above 5/10 heat.',
+                },
+                {
+                  title: '11.6 ~200ms 6-Region Synchrony (Lock Wall)',
+                  body: 'Forge Tower Station 7 co-fires Hippocampus + vmPFC + Motor Cortex + Broca’s Area + Basal Ganglia + Insula inside one ~200ms theta-gamma binding window so external action outlasts late-night doubt.',
+                },
+              ].map((item) => (
+                <div key={item.title} className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5">
+                  <h4 className="text-sm font-semibold text-sky-300">{item.title}</h4>
+                  <p className="text-slate-300 leading-relaxed">{item.body}</p>
+                </div>
+              ))}
+            </div>
+          )}
 
           {/* Searchable Master Diagnostic Matrix */}
           <SectionHeading
@@ -2379,11 +2926,11 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                 value={matrixSearch}
                 onChange={(e) => setMatrixSearch(e.target.value)}
                 placeholder="Search symptom (e.g., 100-wall, teleporting, fade, hijack)..."
-                className="w-full rounded-md border border-slate-700 bg-[#121A2B] pl-8 pr-3 py-1.5 text-xs text-slate-100"
+                className="w-full rounded-md border border-slate-700 bg-[var(--bg-surface)] pl-8 pr-3 py-1.5 text-xs text-slate-100"
               />
             </div>
 
-            <div className="overflow-x-auto rounded-lg border border-slate-800 bg-[#121A2B]">
+            <div className="overflow-x-auto rounded-lg border border-slate-800 bg-[var(--bg-surface)]">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
                   <tr>
@@ -2451,7 +2998,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                 value={glossarySearch}
                 onChange={(e) => setGlossarySearch(e.target.value)}
                 placeholder="Filter glossary terms..."
-                className="w-full rounded-md border border-slate-700 bg-[#121A2B] pl-8 pr-3 py-1.5 text-xs text-slate-100"
+                className="w-full rounded-md border border-slate-700 bg-[var(--bg-surface)] pl-8 pr-3 py-1.5 text-xs text-slate-100"
               />
             </div>
             <div className="grid gap-3 md:grid-cols-2">
@@ -2493,17 +3040,36 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                 };
                 const ddId = glossaryDeepMap[g.term];
                 return (
-                  <div key={g.term} className="rounded-md border border-slate-800 bg-[#121A2B] p-3.5 text-xs space-y-1.5">
+                  <div key={g.term} className="rounded-md border border-slate-800 bg-[var(--bg-surface)] p-3.5 text-xs space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <div className="font-semibold text-sky-300">{g.term}</div>
                       {ddId && <DeepDiveButton id={ddId} compact label="Steps" />}
                     </div>
                     <p className="text-slate-300 leading-relaxed">
-                      <DeepDiveText text={lens === 'crew' ? g.crewNote : g.definition} />
+                      <DeepDiveText
+                        text={
+                          isFoolMode
+                            ? g.crewNote
+                            : lens === 'crew'
+                              ? g.crewNote
+                              : g.definition
+                        }
+                      />
                     </p>
-                    <p className="text-[11px] text-slate-500">
-                      {lens === 'crew' ? `Neuro: ${g.definition}` : `Brain Crew: ${g.crewNote}`}
-                    </p>
+                    {isFoolMode ? (
+                      <ScienceNotesDrawer
+                        key={`gloss-sci-${g.term}`}
+                        title="Science note"
+                        leadIn=""
+                        defaultOpen={false}
+                      >
+                        <p className="text-[11px] text-slate-300 leading-relaxed">{g.definition}</p>
+                      </ScienceNotesDrawer>
+                    ) : (
+                      <p className="text-[11px] text-slate-500">
+                        {lens === 'crew' ? `Neuro: ${g.definition}` : `Brain Crew: ${g.crewNote}`}
+                      </p>
+                    )}
                   </div>
                 );
               })}
@@ -2514,7 +3080,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
           <SectionHeading kicker="FAQ & Manifesto" title="Frequently Asked Questions & Concluding Oath" />
           <div className="space-y-2.5">
             {FAQ_ITEMS.map((faq) => (
-              <div key={faq.question} className="rounded-lg border border-slate-800 bg-[#121A2B] p-4 space-y-1.5 text-xs">
+              <div key={faq.question} className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5 text-xs">
                 <div className="font-semibold text-slate-100">{faq.question}</div>
                 <p className="text-slate-300 leading-relaxed">{faq.answer}</p>
               </div>
@@ -2523,11 +3089,11 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
 
           <div className="rounded-lg border border-amber-500/30 bg-amber-950/20 p-5 space-y-3 text-xs">
             <div className="font-semibold text-amber-300">
-              11.4 Diagnostic Emotion Rule · Nameable Signal vs. Pre-Conscious Clouding
+              11.7 Diagnostic Emotion Rule · Nameable Signal vs. Pre-Conscious Clouding
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               {PART_6_EXTENDED.diagnosticEmotionRule.map((r) => (
-                <div key={r.state} className="rounded border border-slate-800 bg-[#0B111E] p-3 space-y-1">
+                <div key={r.state} className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3 space-y-1">
                   <div className="font-semibold text-slate-100">{r.state}</div>
                   <p className="text-slate-300 leading-relaxed">{r.action}</p>
                 </div>
@@ -2542,7 +3108,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             </div>
             <div className="grid gap-3 md:grid-cols-3 text-xs">
               {PART_6_EXTENDED.manifestoSections.map((sec) => (
-                <div key={sec.heading} className="rounded border border-slate-800 bg-[#0B111E] p-3.5 space-y-1.5">
+                <div key={sec.heading} className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3.5 space-y-1.5">
                   <div className="font-semibold text-sky-300">{sec.heading}</div>
                   <p className="text-slate-300 leading-relaxed">{sec.body}</p>
                 </div>
@@ -2554,7 +3120,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
           <SectionHeading
             kicker="Appendix A · Optional Academic Plug-In (System Rule 2)"
             title="Specialized & Academic Encoding Toolkit & Plug-In Schedule"
-            subtitle="Keep your 42-month Core COS lean by default, or enable Academic Mode anytime to unlock Cornell Notes, Elaborative Interrogation, Keyword Method, Number Pegs, Binary Systems, and the Mon–Fri Schedule."
+            subtitle="Keep your 42-month Core COS lean by default, or enable Academic Mode anytime to unlock Cornell Notes, Elaborative Interrogation, Keyword Method, Number Pegs, Binary Systems, Formula & Equation Symbol Lexicon, and the Mon–Fri Schedule."
           />
 
           {academicMode ? (
@@ -2567,13 +3133,13 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
               onAddFlashcard={onAddFlashcard}
             />
           ) : (
-            <div className="rounded-lg border border-violet-500/35 bg-[#121A2B] p-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="rounded-lg border border-violet-500/35 bg-[var(--bg-surface)] p-5 flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-1 max-w-2xl">
                 <div className="text-sm font-semibold text-violet-200">
                   Academic Mode is currently OFF (Core COS Lean View)
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
-                  Per System Rule 2, specialized encoders (Cornell 3-Zone Notes, Elaborative Interrogation, Story/Link Method, Foreign-Language Keyword Method, 1–10 Number Pegs, Binary Converter, Memory Town, Auditory/Musical Mnemonics) and the Student/Academic Weekly Plug-In Schedule stay tucked cleanly inside Appendix A until needed.
+                  Per System Rule 2, specialized encoders (Cornell 3-Zone Notes, Elaborative Interrogation, Story/Link Method, Foreign-Language Keyword Method, 1–10 Number Pegs, Binary Converter, Memory Town, Auditory/Musical Mnemonics, Formula &amp; Equation Symbol Lexicon) and the Student/Academic Weekly Plug-In Schedule stay tucked cleanly inside Appendix A until needed.
                 </p>
               </div>
               {onToggleAcademicMode && (
@@ -2595,7 +3161,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
       {/* ==================================================================== */}
       {chapterId === 'part-7-forge-tower' && (
         <div className="space-y-8">
-          <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-4">
+          <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-400">
                 <Compass className="h-4 w-4" />
@@ -2618,24 +3184,29 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
               "{FORGE_TOWER_MOTTO}"
             </p>
             <p className="text-sm text-slate-300 leading-relaxed">
-              {lens === 'crew'
-                ? 'Forge Tower is a 3-layer, 7-room mental citadel where emotional cooling, Mirror Gate clarity check, root needs, wild options (ACT/STOP/WAIT), 3-year body gut checks, Six Hats analysis, and real-world stone lock commitment each get their own locked room.'
-                : 'Forge Tower v2.1 integrates Phases 1–7 into a three-layer segregated decision palace: Layer 1 Substrate (Entry Gate ≤5/10 + Incinerator), Layer 2 Anchor (Room 2 Clear/Clouded Mirror Gate + Phonological ROOT Compass), and Layer 3 Architecture (Three-Wall Flood with Double Fear 3-second pause, Insular Temporal Corridor, Hexagonal Six-Hat Table, and ~200ms 6-Region Lock Wall).'}
+              {isFoolMode
+                ? FOOL_MODE_CORE.forgeIntro
+                : lens === 'crew'
+                  ? 'Forge Tower is a 3-layer, 7-room mental citadel where emotional cooling, Mirror Gate clarity check, root needs, wild options (ACT/STOP/WAIT), 3-year body gut checks, Six Hats analysis, and real-world stone lock commitment each get their own locked room.'
+                  : 'Forge Tower v2.1 integrates Phases 1–7 into a three-layer segregated decision palace: Layer 1 Substrate (Entry Gate ≤5/10 + Incinerator), Layer 2 Anchor (Room 2 Clear/Clouded Mirror Gate + Phonological ROOT Compass), and Layer 3 Architecture (Three-Wall Flood with Double Fear 3-second pause, Insular Temporal Corridor, Hexagonal Six-Hat Table, and ~200ms 6-Region Lock Wall).'}
             </p>
+            {isFoolMode && (
+              <OneRuleAnchor compact />
+            )}
             <div className="grid gap-2 sm:grid-cols-3 text-xs pt-1">
-              <div className="rounded border border-slate-800 bg-[#0B111E] p-3">
+              <div className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3">
                 <div className="font-semibold text-sky-300">6 Tower Prerequisites</div>
                 <p className="text-slate-400 mt-0.5 leading-relaxed">
                   {FORGE_TOWER_PREREQUISITES.join(' · ')}.
                 </p>
               </div>
-              <div className="rounded border border-slate-800 bg-[#0B111E] p-3">
+              <div className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3">
                 <div className="font-semibold text-amber-300">Plain-Language Walkthrough (Alex)</div>
                 <p className="text-slate-400 mt-0.5">
                   Alex delays a tough money-boundary talk with a close friend: cools heat 6→4 outside Gate, burns "Ashamed", confirms Clear Mirror at Room 2, breaks Connection vs Freedom tie via Sequential Necessity, surfaces the identity shift on Double Fear 2, and seals a 5:30 PM text plan at the Lock Wall.
                 </p>
               </div>
-              <div className="rounded border border-slate-800 bg-[#0B111E] p-3">
+              <div className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3">
                 <div className="font-semibold text-emerald-300">Room 2 Halt &amp; Bypass Shaft</div>
                 <p className="text-slate-400 mt-0.5">
                   Trigger Mandatory Halt at Room 2 if emotional fog is unnameable, or pull the Bypass Shaft anytime you spot you are arguing the wrong question. Audit 30-day satisfaction &amp; Safety-bias drift inside the Studio below.
@@ -2644,7 +3215,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             </div>
 
             {/* Part 1 Synthesis Table (Phases 1-8 -> Forge Tower) */}
-            <div className="overflow-x-auto rounded border border-slate-800 bg-[#0B111E]">
+            <div className="overflow-x-auto rounded border border-slate-800 bg-[var(--bg-canvas)]">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-slate-800 text-[11px] uppercase text-slate-400">
                   <tr>
@@ -2667,7 +3238,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
 
             {/* 6 Synchronized Brain Regions (~200ms) + Full Alex Walkthrough + 6-Point Cheat Sheet */}
             <div className="grid gap-3 md:grid-cols-2 text-xs">
-              <div className="rounded border border-slate-800 bg-[#0B111E] p-3.5 space-y-1.5">
+              <div className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3.5 space-y-1.5">
                 <div className="font-semibold text-sky-300">
                   6 Synchronized Brain Regions (~200ms Lock-Wall Binding Window)
                 </div>
@@ -2677,7 +3248,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                   </p>
                 ))}
               </div>
-              <div className="rounded border border-slate-800 bg-[#0B111E] p-3.5 space-y-1.5">
+              <div className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3.5 space-y-1.5">
                 <div className="font-semibold text-emerald-300">6-Point Summary Cheat-Sheet</div>
                 {FORGE_6_POINT_CHEATSHEET.map((pt) => (
                   <p key={pt} className="text-slate-300">{pt}</p>
@@ -2685,7 +3256,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
               </div>
             </div>
 
-            <div className="rounded border border-slate-800 bg-[#0B111E] p-3.5 space-y-1.5 text-xs">
+            <div className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3.5 space-y-1.5 text-xs">
               <div className="font-semibold text-amber-300">
                 Complete Alex Walkthrough (Gate + Stations 1–7)
               </div>
@@ -2704,7 +3275,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                   ? DOMAIN_PALETTES.sky
                   : DOMAIN_PALETTES.emerald;
               return (
-              <div key={st.station} className={`rounded-lg border ${layerPal.border} bg-[#121A2B] p-4 space-y-2 text-xs`}>
+              <div key={st.station} className={`rounded-lg border ${layerPal.border} bg-[var(--bg-surface)] p-4 space-y-2 text-xs`}>
                 <div className="flex items-center justify-between gap-2">
                   <div className={`text-[11px] font-semibold uppercase tracking-wider ${layerPal.softText}`}>
                     {st.layerNumber === 1 ? '🪨 ' : st.layerNumber === 2 ? '⚓ ' : '🏛️ '}
@@ -2753,7 +3324,9 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
       {/* ==================================================================== */}
       {/* CHAPTER FIELD NOTE LOGGER (PERSISTED PER CHAPTER)                    */}
       {/* ==================================================================== */}
-      <section className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-4">
+      <section className="theme-framed-card theme-corner-bevels rounded-lg p-5">
+        <OrnateCornerHardware variant="card" />
+        <div className="relative z-10 space-y-4">
         <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <FileText className="h-4 w-4 text-amber-400" />
@@ -2772,14 +3345,14 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             value={noteSection}
             onChange={(e) => setNoteSection(e.target.value)}
             placeholder="Section / topic tag (optional, e.g., 100-Wall fix or Palace Spot 7)..."
-            className="w-full rounded-md border border-slate-700 bg-[#0B111E] px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-600"
+            className="w-full rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-600"
           />
           <textarea
             rows={2}
             value={noteBody}
             onChange={(e) => setNoteBody(e.target.value)}
             placeholder="Write an insight, stumble, or personal calibration note for this chapter..."
-            className="w-full rounded-md border border-slate-700 bg-[#0B111E] px-3 py-2 text-xs text-slate-100 placeholder:text-slate-600"
+            className="w-full rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-3 py-2 text-xs text-slate-100 placeholder:text-slate-600"
           />
           <button
             type="submit"
@@ -2795,7 +3368,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             {chapterNotes.map((n) => (
               <div
                 key={n.id}
-                className="flex items-start justify-between gap-3 rounded-md border border-slate-800 bg-[#0B111E] p-3 text-xs"
+                className="flex items-start justify-between gap-3 rounded-md border border-slate-800 bg-[var(--bg-canvas)] p-3 text-xs"
               >
                 <div className="space-y-1">
                   <div className="font-semibold text-amber-300">
@@ -2818,6 +3391,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             ))}
           </div>
         )}
+        </div>
       </section>
 
       {/* ==================================================================== */}
@@ -2831,9 +3405,14 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
               onSelectChapter(prevChapter.id);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center sm:justify-start gap-2 rounded-md border border-slate-700 bg-[#121A2B] px-4 py-2 text-xs font-medium text-slate-200 hover:border-sky-400"
+            className={`inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center sm:justify-start gap-2 rounded-md px-4 py-2 text-xs font-medium transition-colors ${
+              isCyberBlue
+                ? 'border border-[var(--border-frame)] bg-[var(--bg-surface)] text-slate-200 hover:border-[var(--accent-primary)]'
+                : 'theme-brass-btn'
+            }`}
           >
-            <ArrowLeft className="h-3.5 w-3.5 text-sky-400 shrink-0" />
+            {!isCyberBlue && <OrnateCornerHardware variant="compact" />}
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent-primary)' }} />
             <span>
               {CHAPTER_VISUALS[prevChapter.id].emoji} {prevChapter.partLabel}: {prevChapter.title}
             </span>
@@ -2849,12 +3428,17 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
               onSelectChapter(nextChapter.id);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center sm:justify-end gap-2 rounded-md border border-sky-500/40 bg-sky-500/15 px-4 py-2 text-xs font-semibold text-sky-200 hover:bg-sky-500/25"
+            className={`inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center sm:justify-end gap-2 rounded-md px-4 py-2 text-xs font-semibold transition-colors ${
+              isCyberBlue
+                ? 'border border-[var(--border-frame-strong)] bg-[var(--accent-active-bg)] text-[var(--accent-active-text)]'
+                : 'theme-btn-primary'
+            }`}
           >
+            {!isCyberBlue && <OrnateCornerHardware variant="compact" />}
             <span>
               Next · {CHAPTER_VISUALS[nextChapter.id].emoji} {nextChapter.partLabel}: {nextChapter.title}
             </span>
-            <ArrowRight className="h-3.5 w-3.5 text-sky-300 shrink-0" />
+            <ArrowRight className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent-primary)' }} />
           </button>
         ) : (
           <button
@@ -2873,11 +3457,12 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Scroll back to top"
-          className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-700 bg-[#121A2B]/95 text-slate-200 shadow-lg backdrop-blur hover:border-sky-400 hover:text-sky-300 transition-colors animate-panel-reveal"
+          className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-frame)] bg-[var(--bg-surface)]/95 text-slate-200 shadow-lg backdrop-blur hover:border-[var(--accent-primary)] transition-colors animate-panel-reveal"
         >
           <ArrowUp className="h-4 w-4" />
         </button>
       )}
+      </Suspense>
     </article>
   );
 };

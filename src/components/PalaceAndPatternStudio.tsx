@@ -4,10 +4,12 @@ import {
   Compass,
   Play,
   Plus,
+  RotateCcw,
   Shuffle,
   Trash2,
   AlertCircle,
 } from 'lucide-react';
+import { PHASE6_EXTENDED } from '../data/extendedManualData';
 import { DOMAIN_PALETTES, GLYPH_VISUALS } from '../data/visualSemantics';
 import type {
   BlindspotAuditEntry,
@@ -19,6 +21,13 @@ import type {
   PatternEntry,
 } from '../types/cos';
 import { DeepDiveButton } from './DeepDive';
+import { FOOL_MODE_CORE, FOOL_PALACE_TAB_GUIDES } from '../data/foolModeData';
+import {
+  FoolWhyAndReuseStrip,
+  OneRuleAnchor,
+  ThompsonReassuranceBanner,
+  useReadingTone,
+} from './FoolModeKit';
 
 interface PalaceAndPatternProps {
   palaces: MemoryPalace[];
@@ -52,6 +61,11 @@ export const PalaceArchitect: React.FC<{
   const [sweepRunning, setSweepRunning] = useState(false);
   const [sweepSec, setSweepSec] = useState(0);
 
+  // Palace 1 30-second Scrub Walk countdown timer
+  const [scrubRunning, setScrubRunning] = useState(false);
+  const [scrubLeft, setScrubLeft] = useState(30);
+  const [scrubDone, setScrubDone] = useState(false);
+
   // Sub-zone form
   const [subPos, setSubPos] = useState<'Top' | 'Middle' | 'Bottom'>('Top');
   const [subLabel, setSubLabel] = useState('');
@@ -62,6 +76,21 @@ export const PalaceArchitect: React.FC<{
     const id = window.setInterval(() => setSweepSec((s) => s + 1), 1000);
     return () => window.clearInterval(id);
   }, [sweepRunning]);
+
+  useEffect(() => {
+    if (!scrubRunning) return;
+    const id = window.setInterval(() => {
+      setScrubLeft((prev) => {
+        if (prev <= 1) {
+          setScrubRunning(false);
+          setScrubDone(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [scrubRunning]);
 
   const palace = palaces.find((p) => p.number === selectedNum) || palaces[0];
   const activeSpot = palace.spots.find((s) => s.index === editingSpotIdx) || palace.spots[0];
@@ -86,7 +115,7 @@ export const PalaceArchitect: React.FC<{
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex w-full sm:w-auto overflow-x-auto gap-1.5 rounded-lg bg-[#0B111E] p-1 border border-slate-700/50">
+        <div className="flex w-full sm:w-auto overflow-x-auto gap-1.5 rounded-lg bg-[var(--bg-canvas)] p-1 border border-slate-700/50">
           {palaces.map((p) => (
             <button
               key={p.id}
@@ -98,7 +127,7 @@ export const PalaceArchitect: React.FC<{
               className={`px-3 py-2 sm:py-1.5 text-xs font-medium rounded whitespace-nowrap shrink-0 transition-colors ${
                 selectedNum === p.number
                   ? 'bg-violet-500 text-slate-950 font-semibold'
-                  : 'text-slate-300 hover:bg-[#192338]'
+                  : 'text-slate-300 hover:bg-[var(--bg-elevated)]'
               }`}
             >
               {p.type === 'landscape' ? '🌲 ' : '🏠 '}
@@ -117,7 +146,7 @@ export const PalaceArchitect: React.FC<{
           </button>
           <button
             onClick={() => setSweepRunning((r) => !r)}
-            className="inline-flex items-center gap-1.5 rounded border border-slate-700 bg-[#0B111E] px-3 py-1.5 font-mono-tabular text-xs text-slate-200"
+            className="inline-flex items-center gap-1.5 rounded border border-slate-700 bg-[var(--bg-canvas)] px-3 py-1.5 font-mono-tabular text-xs text-slate-200"
           >
             <Play className="w-3 h-3 text-emerald-400" />
             Sweep: {Math.floor(sweepSec / 60)}:{String(sweepSec % 60).padStart(2, '0')} (&lt;5m)
@@ -137,7 +166,7 @@ export const PalaceArchitect: React.FC<{
       </div>
 
       {jumpSpot && (
-        <div className="rounded-md border border-sky-500/40 bg-[#0B111E] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-md border border-sky-500/40 bg-[var(--bg-canvas)] p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="text-xs text-sky-400">Shuffled Direct-Access Check (&lt;3s target)</div>
             <div className="text-sm font-semibold text-white mt-0.5">
@@ -160,9 +189,20 @@ export const PalaceArchitect: React.FC<{
       )}
 
       {/* Palace Domain & Transit Corridor Header */}
-      <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-4 grid gap-3 sm:grid-cols-3">
+      <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-4 grid gap-3 sm:grid-cols-3">
         <div>
-          <span className="text-xs text-slate-400">Assigned Domain (Zero Cross-Contamination)</span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs text-slate-400">Assigned Domain (Zero Cross-Contamination)</span>
+            <span
+              className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${
+                palace.id === 'palace-1'
+                  ? 'bg-slate-800 text-slate-300 border border-slate-600/60'
+                  : 'bg-amber-500/10 text-amber-300 border border-amber-500/30'
+              }`}
+            >
+              {palace.id === 'palace-1' ? '🌧️ Temp Filter: B&W / Rain' : '☀️ Lighting Tag: Bright Daylight'}
+            </span>
+          </div>
           <div className="text-sm font-semibold text-slate-100 mt-0.5">{palace.domain}</div>
           <div className="text-xs text-slate-400 mt-1 font-mono-tabular">
             {encodedCount}/{palace.spots.length} base loci · {subZoneCount} sub-zones · Target {palace.targetCapacity}
@@ -174,7 +214,7 @@ export const PalaceArchitect: React.FC<{
             type="text"
             value={palace.physicalSpace}
             onChange={(e) => onUpdatePalaceMeta(palace.id, e.target.value, palace.transitCorridorToNext)}
-            className="w-full rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-100"
+            className="w-full rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-100"
           />
         </div>
         <div>
@@ -183,14 +223,78 @@ export const PalaceArchitect: React.FC<{
             type="text"
             value={palace.transitCorridorToNext}
             onChange={(e) => onUpdatePalaceMeta(palace.id, palace.physicalSpace, e.target.value)}
-            className="w-full rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-100"
+            className="w-full rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-100"
           />
         </div>
       </div>
 
+      {/* Palace 1 / Temporary Sub-Zones: 3-Step Ghost-Image Clearing Protocol */}
+      {palace.id === 'palace-1' && (
+        <div className="rounded-lg border border-amber-500/35 bg-[var(--bg-surface)] p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-xs font-semibold text-amber-300">
+                🧹 {PHASE6_EXTENDED.ghostClearingProtocol.title}
+              </div>
+              <p className="text-xs text-slate-300 mt-0.5">
+                {PHASE6_EXTENDED.ghostClearingProtocol.intro}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  if (scrubRunning) {
+                    setScrubRunning(false);
+                  } else {
+                    setScrubDone(false);
+                    if (scrubLeft === 0) setScrubLeft(30);
+                    setScrubRunning(true);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 font-mono-tabular text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
+              >
+                <Play className="w-3 h-3" />
+                {scrubRunning
+                  ? `Scrub Walk: ${scrubLeft}s`
+                  : scrubDone
+                  ? 'Scrub Walk Done ✓'
+                  : 'Start 30s Scrub Walk'}
+              </button>
+              {(scrubRunning || scrubLeft < 30 || scrubDone) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setScrubRunning(false);
+                    setScrubLeft(30);
+                    setScrubDone(false);
+                  }}
+                  className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-200"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  Reset
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="grid gap-2.5 sm:grid-cols-3">
+            {PHASE6_EXTENDED.ghostClearingProtocol.steps.map((s) => (
+              <div
+                key={s.step}
+                className="rounded-md border border-slate-800 bg-[var(--bg-canvas)] p-3 space-y-1 text-xs"
+              >
+                <div className="font-semibold text-slate-100">{s.step}</div>
+                <p className="text-slate-400 leading-relaxed">{s.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* 2-Column Split: Spot Route List + Active Spot Editor */}
       <div className="grid gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-5 rounded-lg border border-slate-700/60 bg-[#121A2B] p-3 max-h-[240px] lg:max-h-[480px] overflow-y-auto divide-y divide-slate-800/70">
+        <div className="lg:col-span-5 rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-3 max-h-[240px] lg:max-h-[480px] overflow-y-auto divide-y divide-slate-800/70">
           {palace.spots.map((spot) => {
             const active = spot.index === activeSpot.index;
             const sasebDone = Object.values(spot.sasebChecks).filter(Boolean).length;
@@ -199,7 +303,7 @@ export const PalaceArchitect: React.FC<{
                 key={spot.index}
                 onClick={() => setEditingSpotIdx(spot.index)}
                 className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 text-left text-xs rounded transition-colors ${
-                  active ? 'bg-sky-500/15 text-sky-200' : 'hover:bg-[#192338] text-slate-300'
+                  active ? 'bg-sky-500/15 text-sky-200' : 'hover:bg-[var(--bg-elevated)] text-slate-300'
                 }`}
               >
                 <div className="truncate">
@@ -219,7 +323,7 @@ export const PalaceArchitect: React.FC<{
           })}
         </div>
 
-        <div className="lg:col-span-7 rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-4">
+        <div className="lg:col-span-7 rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/50 pb-3">
             <div>
               <span className="text-xs text-sky-400">
@@ -234,7 +338,7 @@ export const PalaceArchitect: React.FC<{
                     locusName: e.target.value,
                   }))
                 }
-                className="mt-1 block w-full rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1 text-sm font-semibold text-white"
+                className="mt-1 block w-full rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1 text-sm font-semibold text-white"
               />
             </div>
           </div>
@@ -257,7 +361,7 @@ export const PalaceArchitect: React.FC<{
                   }))
                 }
                 placeholder="Target word / concept inscribed on this locus..."
-                className="w-full rounded border border-slate-700 bg-[#0B111E] px-3 py-2 text-xs text-slate-100"
+                className="w-full rounded border border-slate-700 bg-[var(--bg-canvas)] px-3 py-2 text-xs text-slate-100"
               />
             </div>
 
@@ -278,7 +382,7 @@ export const PalaceArchitect: React.FC<{
                   }))
                 }
                 placeholder="e.g., A giant exploding apple jammed onto the doorknob dripping freezing sticky juice..."
-                className="w-full rounded border border-slate-700 bg-[#0B111E] px-3 py-2 text-xs text-slate-100"
+                className="w-full rounded border border-slate-700 bg-[var(--bg-canvas)] px-3 py-2 text-xs text-slate-100"
               />
             </div>
 
@@ -306,7 +410,7 @@ export const PalaceArchitect: React.FC<{
                     className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs border transition-colors ${
                       checked
                         ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200'
-                        : 'border-slate-700 bg-[#0B111E] text-slate-400'
+                        : 'border-slate-700 bg-[var(--bg-canvas)] text-slate-400'
                     }`}
                   >
                     {checked && <Check className="w-3 h-3" />}
@@ -339,7 +443,7 @@ export const PalaceArchitect: React.FC<{
                 {activeSpot.subZones.map((sz, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between gap-2 rounded bg-[#0B111E] px-3 py-2 text-xs border border-slate-800"
+                    className="flex items-center justify-between gap-2 rounded bg-[var(--bg-canvas)] px-3 py-2 text-xs border border-slate-800"
                   >
                     <div>
                       <span className="font-semibold text-sky-300">{sz.position}:</span>{' '}
@@ -368,7 +472,7 @@ export const PalaceArchitect: React.FC<{
               <select
                 value={subPos}
                 onChange={(e) => setSubPos(e.target.value as 'Top' | 'Middle' | 'Bottom')}
-                className="rounded border border-slate-700 bg-[#0B111E] px-2 py-1.5 text-xs text-slate-100"
+                className="rounded border border-slate-700 bg-[var(--bg-canvas)] px-2 py-1.5 text-xs text-slate-100"
               >
                 <option value="Top">Top</option>
                 <option value="Middle">Middle</option>
@@ -379,14 +483,14 @@ export const PalaceArchitect: React.FC<{
                 value={subLabel}
                 onChange={(e) => setSubLabel(e.target.value)}
                 placeholder="Sub-zone word..."
-                className="rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-100"
+                className="rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-100"
               />
               <input
                 type="text"
                 value={subImage}
                 onChange={(e) => setSubImage(e.target.value)}
                 placeholder="SASEB cue..."
-                className="rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-100"
+                className="rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-100"
               />
               <button
                 type="button"
@@ -472,8 +576,20 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
       p.category.toLowerCase().includes(patFilter.toLowerCase())
   );
 
+  const { isFoolMode } = useReadingTone();
+
   return (
     <div className="space-y-6">
+      {isFoolMode && (
+        <div className="space-y-2.5">
+          <ThompsonReassuranceBanner
+            headline="Your brain already maps familiar rooms automatically."
+            body={FOOL_MODE_CORE.palacesIntro}
+            compact
+          />
+          <OneRuleAnchor compact />
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs font-medium text-violet-400">
@@ -483,7 +599,7 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
             5-Palace Builder · 850+ Patterns · Knowledge Maps &amp; Mental Models
           </h2>
         </div>
-        <div className="flex w-full sm:w-auto overflow-x-auto items-center gap-1 rounded-md bg-[#121A2B] p-1 border border-violet-500/30">
+        <div className="flex w-full sm:w-auto overflow-x-auto items-center gap-1 rounded-md bg-[var(--bg-surface)] p-1 border border-violet-500/30">
           {[
             { id: 'palaces', label: '🏰 5-Palace & Landscape' },
             { id: 'patterns', label: `🧩 Pattern Library (${patterns.length}/850)` },
@@ -503,7 +619,14 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
         </div>
       </div>
 
-      <div key={subTab} className="animate-cockpit-enter">
+      <div key={subTab} className="animate-cockpit-enter space-y-4">
+        {isFoolMode && FOOL_PALACE_TAB_GUIDES[subTab] && (
+          <FoolWhyAndReuseStrip
+            whyHeadache={FOOL_PALACE_TAB_GUIDES[subTab].whyHeadache}
+            reusesWin={FOOL_PALACE_TAB_GUIDES[subTab].reusesWin}
+            compact
+          />
+        )}
         {subTab === 'palaces' && (
           <PalaceArchitect
             palaces={palaces}
@@ -531,7 +654,7 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
                 setPatMech('');
                 setPatCounter('');
               }}
-              className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-4 space-y-3"
+              className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-4 space-y-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-sm font-semibold text-slate-100">
@@ -545,19 +668,19 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
                   value={patTitle}
                   onChange={(e) => setPatTitle(e.target.value)}
                   placeholder="Punchy Pattern Title..."
-                  className="rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-100"
+                  className="rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-100"
                 />
                 <input
                   type="text"
                   value={patCat}
                   onChange={(e) => setPatCat(e.target.value)}
                   placeholder="Domain / Category..."
-                  className="rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-100"
+                  className="rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-100"
                 />
                 <select
                   value={patGlyph}
                   onChange={(e) => setPatGlyph(e.target.value as 'SPARK' | 'WEB' | 'PRISM' | 'BLOOM')}
-                  className="rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-100"
+                  className="rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-100"
                 >
                   <option value="SPARK">⚡ Glyph: SPARK</option>
                   <option value="WEB">🕸️ Glyph: WEB</option>
@@ -570,7 +693,7 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
                 value={patMech}
                 onChange={(e) => setPatMech(e.target.value)}
                 placeholder="1-Sentence Core Causal Rule (e.g., Saying yes out of guilt delays conflict 48h)..."
-                className="w-full rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-100"
+                className="w-full rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-100"
               />
               <div className="grid gap-2 sm:grid-cols-2">
                 <input
@@ -578,14 +701,14 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
                   value={patSpot}
                   onChange={(e) => setPatSpot(e.target.value)}
                   placeholder="Palace 5 Anchor Spot..."
-                  className="rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-100"
+                  className="rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-100"
                 />
                 <input
                   type="text"
                   value={patCounter}
                   onChange={(e) => setPatCounter(e.target.value)}
                   placeholder="If-Then Countermeasure..."
-                  className="rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-100"
+                  className="rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-100"
                 />
               </div>
               <button
@@ -596,7 +719,7 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
               </button>
             </form>
 
-            <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-4 space-y-3">
+            <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h4 className="text-sm font-semibold text-slate-100">Cataloged Patterns</h4>
                 <input
@@ -604,7 +727,7 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
                   value={patFilter}
                   onChange={(e) => setPatFilter(e.target.value)}
                   placeholder="Filter patterns..."
-                  className="rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1 text-xs text-slate-100"
+                  className="rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1 text-xs text-slate-100"
                 />
               </div>
               <div className="divide-y divide-slate-800">
@@ -656,7 +779,7 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
                 setAuditBias('');
                 setAuditRule('');
               }}
-              className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-4 space-y-2.5"
+              className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-4 space-y-2.5"
             >
               <h4 className="text-sm font-semibold text-slate-100">
                 H7.1 Metacognitive Blindspot Hunt
@@ -666,28 +789,28 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
                 value={auditEvent}
                 onChange={(e) => setAuditEvent(e.target.value)}
                 placeholder="Notable decision / friction event..."
-                className="w-full rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-100"
+                className="w-full rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-100"
               />
               <input
                 type="text"
                 value={auditDistortion}
                 onChange={(e) => setAuditDistortion(e.target.value)}
                 placeholder="Where did SPARK / WEB / PRISM distort?"
-                className="w-full rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-100"
+                className="w-full rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-100"
               />
               <input
                 type="text"
                 value={auditBias}
                 onChange={(e) => setAuditBias(e.target.value)}
                 placeholder="Named Bias (e.g. Sunk-Cost Trap, Optimism Blindness)..."
-                className="w-full rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-100"
+                className="w-full rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-100"
               />
               <input
                 type="text"
                 value={auditRule}
                 onChange={(e) => setAuditRule(e.target.value)}
                 placeholder="If-Then Countermeasure Rule..."
-                className="w-full rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-100"
+                className="w-full rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-100"
               />
               <button
                 type="submit"
@@ -697,7 +820,7 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
               </button>
             </form>
 
-            <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-4 space-y-2">
+            <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-4 space-y-2">
               <h4 className="text-xs font-semibold text-slate-300">Documented If-Then Shields</h4>
               {blindspotAudits.length === 0 ? (
                 <p className="text-xs text-slate-500 py-2">No weekly bias audits logged yet.</p>
@@ -718,7 +841,7 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
       )}
 
       {subTab === 'knowledge' && (
-        <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-4">
+        <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5 space-y-4">
           <p className="text-xs text-slate-400">
             H3.3 Living Knowledge Maps: Keep node labels 1–3 words long, separate Structures vs. Processes, mark high-leverage principles with ★ and unclear links with ? for your next Feynman Loop.
           </p>
@@ -743,19 +866,19 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
               value={knSubject}
               onChange={(e) => setKnSubject(e.target.value)}
               placeholder="Subject..."
-              className="rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-100"
+              className="rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-100"
             />
             <input
               type="text"
               value={knLabel}
               onChange={(e) => setKnLabel(e.target.value)}
               placeholder="Node (1–3 words)..."
-              className="rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-100"
+              className="rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-100"
             />
             <select
               value={knKind}
               onChange={(e) => setKnKind(e.target.value as 'structure' | 'process')}
-              className="rounded border border-slate-700 bg-[#0B111E] px-2 py-1.5 text-xs text-slate-100"
+              className="rounded border border-slate-700 bg-[var(--bg-canvas)] px-2 py-1.5 text-xs text-slate-100"
             >
               <option value="process">Process</option>
               <option value="structure">Structure</option>
@@ -765,12 +888,12 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
               value={knLinks}
               onChange={(e) => setKnLinks(e.target.value)}
               placeholder="Causes / Requires → Node..."
-              className="sm:col-span-2 rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-100"
+              className="sm:col-span-2 rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-100"
             />
             <select
               value={knPriority}
               onChange={(e) => setKnPriority(e.target.value as 'core' | 'unclear' | 'normal')}
-              className="rounded border border-slate-700 bg-[#0B111E] px-2 py-1.5 text-xs text-slate-100"
+              className="rounded border border-slate-700 bg-[var(--bg-canvas)] px-2 py-1.5 text-xs text-slate-100"
             >
               <option value="core">★ Core Principle</option>
               <option value="unclear">? Needs Feynman</option>
@@ -786,7 +909,7 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
 
           {/* Interactive 2D Node-Link SVG Spatial Map */}
           {knowledgeNodes.length > 0 && (
-            <div className="rounded-md border border-slate-800 bg-[#0B111E] p-3 space-y-2">
+            <div className="rounded-md border border-slate-800 bg-[var(--bg-canvas)] p-3 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold text-sky-300">2D Spatial Map Topology (Click a node to inspect links)</span>
@@ -796,7 +919,7 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
                   ★ Gold = Core · ? Rose = Needs Feynman · Solid = Structure · Rounded = Process
                 </span>
               </div>
-              <svg viewBox="0 0 760 230" className="w-full h-auto rounded border border-slate-800/80 bg-[#080D17]">
+              <svg viewBox="0 0 760 230" className="w-full h-auto rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
                 <defs>
                   <marker id="kn-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                     <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8" />
@@ -850,7 +973,7 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
                               width="140"
                               height="44"
                               rx={n.kind === 'structure' ? 3 : 12}
-                              fill={selected ? 'rgba(56,189,248,0.22)' : '#121A2B'}
+                              fill={selected ? 'rgba(56,189,248,0.22)' : 'var(--bg-surface)'}
                               stroke={stroke}
                               strokeWidth={selected ? '2.4' : '1.4'}
                             />
@@ -879,7 +1002,7 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
                 className={`rounded-md border p-3.5 flex items-start justify-between gap-2 cursor-pointer transition-colors ${
                   selectedKnId === n.id
                     ? 'border-sky-400 bg-sky-500/10'
-                    : 'border-slate-700/60 bg-[#0B111E]'
+                    : 'border-slate-700/60 bg-[var(--bg-canvas)]'
                 }`}
               >
                 <div className="space-y-1">
@@ -912,7 +1035,7 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
       )}
 
       {subTab === 'models' && (
-        <div className="space-y-4 rounded-lg border border-slate-700/60 bg-[#121A2B] p-5">
+        <div className="space-y-4 rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h4 className="text-sm font-semibold text-slate-100">
@@ -939,19 +1062,19 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
               setMmRule('');
               setMmExamples('');
             }}
-            className="grid gap-2.5 sm:grid-cols-2 rounded border border-slate-800 bg-[#0B111E] p-4"
+            className="grid gap-2.5 sm:grid-cols-2 rounded border border-slate-800 bg-[var(--bg-canvas)] p-4"
           >
             <input
               type="text"
               value={mmTitle}
               onChange={(e) => setMmTitle(e.target.value)}
               placeholder="Model Name (e.g., Activation Energy)..."
-              className="rounded border border-slate-700 bg-[#121A2B] px-3 py-1.5 text-xs text-slate-100"
+              className="rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-slate-100"
             />
             <select
               value={mmArch}
               onChange={(e) => setMmArch(e.target.value as MentalModelArchetype)}
-              className="rounded border border-slate-700 bg-[#121A2B] px-3 py-1.5 text-xs text-slate-100"
+              className="rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-slate-100"
             >
               <option value="Process">Archetype 1 · Process</option>
               <option value="Feedback Loop">Archetype 2 · Feedback Loop</option>
@@ -963,21 +1086,21 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
               value={mmRule}
               onChange={(e) => setMmRule(e.target.value)}
               placeholder="One-sentence causal rule..."
-              className="sm:col-span-2 rounded border border-slate-700 bg-[#121A2B] px-3 py-1.5 text-xs text-slate-100"
+              className="sm:col-span-2 rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-slate-100"
             />
             <input
               type="text"
               value={mmExamples}
               onChange={(e) => setMmExamples(e.target.value)}
               placeholder="2–3 cross-domain examples..."
-              className="rounded border border-slate-700 bg-[#121A2B] px-3 py-1.5 text-xs text-slate-100"
+              className="rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-slate-100"
             />
             <input
               type="text"
               value={mmAnchor}
               onChange={(e) => setMmAnchor(e.target.value)}
               placeholder="Palace 3 / Map Anchor..."
-              className="rounded border border-slate-700 bg-[#121A2B] px-3 py-1.5 text-xs text-slate-100"
+              className="rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-slate-100"
             />
             <button
               type="submit"
@@ -991,7 +1114,7 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
             {mentalModels.map((m) => (
               <div
                 key={m.id}
-                className="rounded-md border border-slate-800 bg-[#0B111E] p-4 flex items-start justify-between gap-3 text-xs"
+                className="rounded-md border border-slate-800 bg-[var(--bg-canvas)] p-4 flex items-start justify-between gap-3 text-xs"
               >
                 <div className="space-y-1">
                   <div className="font-semibold text-emerald-300">

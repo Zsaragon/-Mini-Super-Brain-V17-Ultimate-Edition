@@ -24,7 +24,8 @@ import {
   HLAB_PROTOCOLS,
 } from '../data/referenceData';
 import { CHAPTER_VISUALS, WORKSPACE_THEMES } from '../data/visualSemantics';
-import type { ManualChapterId, TrainingModality, ViewLens, WorkspaceTab } from '../types/cos';
+import type { ManualChapterId, ReadingTone, TrainingModality, ViewLens, WorkspaceTab } from '../types/cos';
+import { OrnateCornerHardware } from './OrnateFrame';
 
 interface PaletteItem {
   id: string;
@@ -40,6 +41,7 @@ interface CommandPaletteProps {
   open: boolean;
   onClose: () => void;
   lens: ViewLens;
+  readingTone: ReadingTone;
   modality: TrainingModality;
   soundEnabled: boolean;
   deepDiveMode: boolean;
@@ -48,7 +50,9 @@ interface CommandPaletteProps {
   onJumpChapter: (id: ManualChapterId) => void;
   onNavigateWorkspace: (tab: WorkspaceTab) => void;
   onOpenQuickLog: () => void;
+  onOpenThemeModal: () => void;
   onToggleLens: () => void;
+  onToggleReadingTone: () => void;
   onToggleModality: () => void;
   onToggleDeepDive: () => void;
   onToggleAcademicMode: () => void;
@@ -61,6 +65,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   open,
   onClose,
   lens,
+  readingTone,
   modality,
   soundEnabled,
   deepDiveMode,
@@ -69,7 +74,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onJumpChapter,
   onNavigateWorkspace,
   onOpenQuickLog,
+  onOpenThemeModal,
   onToggleLens,
+  onToggleReadingTone,
   onToggleModality,
   onToggleDeepDive,
   onToggleAcademicMode,
@@ -106,6 +113,18 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         },
       },
       {
+        id: 'act-theme',
+        category: 'Action',
+        title: 'Change Appearance & Theme',
+        subtitle: 'Switch between Classic Cyber Blue, Ninja Black, and Gilded Ronin',
+        emoji: '🎨',
+        keywords: 'theme appearance color palette ninja black gilded ronin cyber blue dark',
+        onSelect: () => {
+          onClose();
+          onOpenThemeModal();
+        },
+      },
+      {
         id: 'act-lens',
         category: 'Action',
         title: `Switch Lens to ${lens === 'crew' ? 'Neuro-Engineer' : 'Brain Crew'}`,
@@ -114,6 +133,21 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         keywords: 'lens brain crew neuro engineer view mode',
         onSelect: () => {
           onToggleLens();
+          onClose();
+        },
+      },
+      {
+        id: 'act-reading-tone',
+        category: 'Action',
+        title: `Switch Reading Tone to ${readingTone === 'fool' ? 'Standard' : 'Fool Mode'}`,
+        subtitle:
+          readingTone === 'fool'
+            ? 'Restore original Standard Manual voice across all screens'
+            : 'Plain English coaching with deep science tucked into collapsible Science Notes',
+        emoji: readingTone === 'fool' ? '📘' : '🪶',
+        keywords: 'fool mode standard plain english thompson reading tone coaching calm easy',
+        onSelect: () => {
+          onToggleReadingTone();
           onClose();
         },
       },
@@ -145,7 +179,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         id: 'act-academic',
         category: 'Action',
         title: `${academicMode ? 'Disable' : 'Enable'} Academic Mode (Appendix A & Schedule)`,
-        subtitle: 'Toggle optional 8-tool academic toolkit & Mon–Fri plug-in schedule',
+        subtitle: 'Toggle optional 9-tool academic toolkit & Mon–Fri plug-in schedule',
         emoji: '🎓',
         keywords: 'academic appendix cornell keyword number pegs binary memory town schedule',
         onSelect: () => {
@@ -348,6 +382,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     onJumpChapter,
     onNavigateWorkspace,
     onOpenQuickLog,
+    onOpenThemeModal,
     onToggleAcademicMode,
     onToggleDeepDive,
     onToggleLens,
@@ -430,11 +465,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       aria-label="Quick Command Palette"
       className="fixed inset-0 z-50 flex items-start justify-center px-3 pt-[8vh] sm:pt-[12vh]"
     >
-      <div className="fixed inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+        onClick={onClose}
+      />
 
-      <div className="relative z-10 w-full max-w-xl overflow-hidden rounded-xl border border-slate-700/80 bg-[#121A2B] shadow-2xl animate-panel-reveal">
-        <div className="flex items-center gap-2.5 border-b border-slate-800 px-3.5 py-2.5">
-          <Search className="h-4 w-4 text-sky-400 shrink-0" />
+      <div className="relative z-10 w-full max-w-xl rounded-xl border border-[var(--border-frame-strong)] bg-[var(--bg-surface)] shadow-2xl animate-panel-reveal theme-corner-bevels">
+        <OrnateCornerHardware variant="card" showDiamonds={false} />
+        <div className="overflow-hidden rounded-[inherit]">
+        <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] px-3.5 py-2.5">
+          <Search className="h-4 w-4 shrink-0" style={{ color: 'var(--accent-primary)' }} />
           <input
             ref={inputRef}
             type="text"
@@ -457,7 +498,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-slate-700 bg-[#0B111E] px-2 py-1 text-[11px] font-mono-tabular text-slate-400 hover:text-slate-200 whitespace-nowrap"
+            className="rounded-md border border-[var(--border-frame)] bg-[var(--bg-canvas)] px-2 py-1 text-[11px] font-mono-tabular text-slate-400 hover:text-slate-200 whitespace-nowrap"
           >
             Esc
           </button>
@@ -479,11 +520,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={item.onSelect}
                   className={`flex w-full min-h-[46px] items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors ${
-                    selected ? 'bg-sky-500/15 text-slate-100' : 'text-slate-300 hover:bg-slate-800/60'
+                    selected
+                      ? 'bg-[var(--accent-active-bg)] text-[var(--accent-active-text)]'
+                      : 'text-slate-300 hover:bg-slate-800/60'
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-700/80 bg-[#0B111E]">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--border-frame)] bg-[var(--bg-canvas)]">
                       {renderCategoryIcon(item.category, item.emoji)}
                     </div>
                     <div className="min-w-0">
@@ -502,18 +545,23 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-800 bg-[#0B111E]/80 px-3.5 py-2 text-[11px] text-slate-500">
+        <div className="flex items-center justify-between border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2 text-[11px] text-slate-500">
           <div className="flex items-center gap-3">
             <span>↑↓ Navigate</span>
             <span>·</span>
             <span>Enter Open</span>
           </div>
           <div className="flex items-center gap-2 font-mono-tabular">
-            {soundEnabled ? <Volume2 className="h-3 w-3 text-sky-400" /> : <VolumeX className="h-3 w-3" />}
+            {soundEnabled ? (
+              <Volume2 className="h-3 w-3" style={{ color: 'var(--accent-primary)' }} />
+            ) : (
+              <VolumeX className="h-3 w-3" />
+            )}
             <span>{lens === 'crew' ? 'Brain Crew' : 'Neuro'}</span>
             <span>·</span>
             <span>{modality === 'embodied' ? 'Embodied' : 'Silent'}</span>
           </div>
+        </div>
         </div>
       </div>
     </div>

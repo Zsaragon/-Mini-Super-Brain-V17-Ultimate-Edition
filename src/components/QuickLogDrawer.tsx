@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { CalendarCheck, CheckCircle2, Flame, Moon, Trash2, X } from 'lucide-react';
 import { PHASES } from '../data/manualData';
 import type { DailyLogEntry, DailySymbol, TrainingModality } from '../types/cos';
+import { OrnateCornerHardware } from './OrnateFrame';
+import { useReadingTone } from './FoolModeKit';
 
 interface QuickLogDrawerProps {
   open: boolean;
@@ -30,6 +32,7 @@ export const QuickLogDrawer: React.FC<QuickLogDrawerProps> = ({
   onAddDailyLog,
   onDeleteDailyLog,
 }) => {
+  const { isFoolMode } = useReadingTone();
   const [symbol, setSymbol] = useState<DailySymbol>('full');
   const [durationMinutes, setDurationMinutes] = useState(30);
   const [sleepHours, setSleepHours] = useState(8.5);
@@ -82,15 +85,20 @@ export const QuickLogDrawer: React.FC<QuickLogDrawerProps> = ({
       aria-label="Daily Quick-Log Drawer"
       className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end"
     >
-      <div className="fixed inset-0 bg-black/65 backdrop-blur-sm" onClick={onClose} />
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 bg-black/65 backdrop-blur-sm"
+        onClick={onClose}
+      />
 
-      <aside className="relative z-10 flex w-full max-h-[88vh] sm:max-h-none sm:max-w-md flex-col rounded-t-3xl sm:rounded-none border-t sm:border-t-0 sm:border-l border-slate-700/80 bg-[#121A2B] shadow-2xl animate-panel-reveal">
+      <aside className="relative z-10 flex w-full max-h-[88vh] sm:max-h-none sm:max-w-md flex-col rounded-t-3xl sm:rounded-none border-t sm:border-t-0 sm:border-l border-[var(--border-frame-strong)] bg-[var(--bg-surface)] shadow-2xl animate-panel-reveal theme-corner-bevels">
+        <OrnateCornerHardware variant="card" showDiamonds={false} />
         {/* Mobile grab handle */}
         <div className="flex justify-center pt-2.5 sm:hidden">
           <div className="h-1.5 w-10 rounded-full bg-slate-700" />
         </div>
 
-        <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-3.5">
           <div>
             <p className="text-xs font-medium text-emerald-400">Daily Training Check-In</p>
             <h2 className="font-editorial text-lg font-semibold text-slate-100">
@@ -109,7 +117,7 @@ export const QuickLogDrawer: React.FC<QuickLogDrawerProps> = ({
 
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
           {/* Streak & Weekly Momentum Strip */}
-          <div className="grid grid-cols-3 gap-2.5 rounded-lg border border-slate-800 bg-[#0B111E] p-3">
+          <div className="grid grid-cols-3 gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
             <div>
               <div className="flex items-center gap-1 text-[11px] text-slate-400">
                 <Flame className="h-3.5 w-3.5 text-amber-400" />
@@ -146,6 +154,11 @@ export const QuickLogDrawer: React.FC<QuickLogDrawerProps> = ({
           </div>
 
           <form id="quick-log-form" onSubmit={handleSubmit} className="space-y-4">
+            {isFoolMode && (
+              <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-[11px] text-emerald-100 leading-relaxed">
+                <strong>Why all three count:</strong> Full builds the path, a 10–15 min Mini keeps it swept clear on busy days, and an honest Rest day gives sleep time to lock practice in—no guilt, no catch-up binge.
+              </div>
+            )}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-slate-300">Session Type</span>
@@ -165,8 +178,8 @@ export const QuickLogDrawer: React.FC<QuickLogDrawerProps> = ({
                     onClick={() => setSymbol(opt.id)}
                     className={`min-h-[48px] rounded-lg border px-2.5 py-2 text-center transition-colors ${
                       symbol === opt.id
-                        ? 'border-sky-400 bg-sky-500/15 text-sky-200'
-                        : 'border-slate-700/80 bg-[#0B111E] text-slate-300 hover:border-slate-500'
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-active-bg)] text-[var(--accent-active-text)]'
+                        : 'border-slate-700/80 bg-[var(--bg-canvas)] text-slate-300 hover:border-slate-500'
                     }`}
                   >
                     <div className="text-xs font-semibold">{opt.label}</div>
@@ -191,7 +204,7 @@ export const QuickLogDrawer: React.FC<QuickLogDrawerProps> = ({
                       className={`min-h-[40px] rounded-md border font-mono-tabular text-xs font-medium transition-colors ${
                         durationMinutes === mins
                           ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-200'
-                          : 'border-slate-700 bg-[#0B111E] text-slate-300 hover:border-slate-500'
+                          : 'border-slate-700 bg-[var(--bg-canvas)] text-slate-300 hover:border-slate-500'
                       }`}
                     >
                       {mins}m
@@ -202,7 +215,7 @@ export const QuickLogDrawer: React.FC<QuickLogDrawerProps> = ({
             )}
 
             {/* Rule 3 Lifestyle Pillars */}
-            <div className="space-y-2.5 rounded-lg border border-slate-800 bg-[#0B111E] p-3.5">
+            <div className="space-y-2.5 rounded-lg border border-slate-800 bg-[var(--bg-canvas)] p-3.5">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300">
                   <Moon className="h-3.5 w-3.5 text-violet-400" />
@@ -212,7 +225,7 @@ export const QuickLogDrawer: React.FC<QuickLogDrawerProps> = ({
                   <button
                     type="button"
                     onClick={() => setSleepHours((h) => Math.max(4, Number((h - 0.5).toFixed(1))))}
-                    className="h-8 w-8 rounded border border-slate-700 bg-[#121A2B] text-xs font-semibold text-slate-200 hover:border-slate-500"
+                    className="h-8 w-8 rounded border border-slate-700 bg-[var(--bg-surface)] text-xs font-semibold text-slate-200 hover:border-slate-500"
                   >
                     −
                   </button>
@@ -222,7 +235,7 @@ export const QuickLogDrawer: React.FC<QuickLogDrawerProps> = ({
                   <button
                     type="button"
                     onClick={() => setSleepHours((h) => Math.min(12, Number((h + 0.5).toFixed(1))))}
-                    className="h-8 w-8 rounded border border-slate-700 bg-[#121A2B] text-xs font-semibold text-slate-200 hover:border-slate-500"
+                    className="h-8 w-8 rounded border border-slate-700 bg-[var(--bg-surface)] text-xs font-semibold text-slate-200 hover:border-slate-500"
                   >
                     +
                   </button>
@@ -236,7 +249,7 @@ export const QuickLogDrawer: React.FC<QuickLogDrawerProps> = ({
                   className={`min-h-[42px] rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                     curfewKept
                       ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200'
-                      : 'border-slate-700 bg-[#121A2B] text-slate-400'
+                      : 'border-slate-700 bg-[var(--bg-surface)] text-slate-400'
                   }`}
                 >
                   {curfewKept ? '✓ 90m Curfew Kept' : '90m Curfew Missed'}
@@ -247,7 +260,7 @@ export const QuickLogDrawer: React.FC<QuickLogDrawerProps> = ({
                   className={`min-h-[42px] rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                     bdnfMovement
                       ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200'
-                      : 'border-slate-700 bg-[#121A2B] text-slate-400'
+                      : 'border-slate-700 bg-[var(--bg-surface)] text-slate-400'
                   }`}
                 >
                   {bdnfMovement ? '✓ 20m Movement' : 'Movement Skipped'}
@@ -265,7 +278,7 @@ export const QuickLogDrawer: React.FC<QuickLogDrawerProps> = ({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="e.g., 1-250 speed PR 39s, Palace 2 smooth..."
-                className="w-full min-h-[42px] rounded-md border border-slate-700 bg-[#0B111E] px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+                className="w-full min-h-[42px] rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
               />
             </div>
           </form>
@@ -278,7 +291,7 @@ export const QuickLogDrawer: React.FC<QuickLogDrawerProps> = ({
               {todayLogs.map((entry) => (
                 <div
                   key={entry.id}
-                  className="flex items-center justify-between gap-2 rounded-md border border-slate-800 bg-[#0B111E] px-3 py-2 text-xs"
+                  className="flex items-center justify-between gap-2 rounded-md border border-slate-800 bg-[var(--bg-canvas)] px-3 py-2 text-xs"
                 >
                   <div className="min-w-0">
                     <div className="font-medium text-slate-200">
@@ -302,7 +315,7 @@ export const QuickLogDrawer: React.FC<QuickLogDrawerProps> = ({
           )}
         </div>
 
-        <div className="border-t border-slate-800 bg-[#0B111E]/90 px-5 py-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))]">
+        <div className="border-t border-slate-800 bg-[var(--bg-canvas)]/90 px-5 py-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))]">
           <button
             type="submit"
             form="quick-log-form"

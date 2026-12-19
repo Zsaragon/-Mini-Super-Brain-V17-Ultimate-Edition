@@ -305,6 +305,28 @@ export const PHASE6_EXTENDED = {
   ],
   subZoneSteps:
     'Strict 4-Step Rule: Wait 24h after base spot locks → Confirm base spot intact → Add ONLY 1 sub-zone item per day → Run displacement check (does base image stay vivid?).',
+  ghostClearingProtocol: {
+    title: 'Palace Reuse & Ghost-Image Clearing Protocol (Palace 1 / Temporary Sub-Zones)',
+    intro:
+      'Use these three rules whenever recycling temporary Memory Palaces or temporary lists so old imagery never bleeds into or "ghosts" over new data:',
+    steps: [
+      {
+        step: '1. Wait-Out Decay (3–7 Days)',
+        detail:
+          'Leave temporary palaces unreviewed for 3–7 days before reusing them so weak traces fade naturally.',
+      },
+      {
+        step: '2. Scrub Walk (30-Second Reset)',
+        detail:
+          'Mentally hose down, sweep, or paint over every locus in a quick 30-second reset walk before loading new data.',
+      },
+      {
+        step: '3. Lighting / Mood Tag',
+        detail:
+          'Keep permanent palaces (Palaces 2–5) in bright, consistent daylight; place temporary lists in a distinct visual filter (e.g., black-and-white or rain) so permanent and temporary images never blur together.',
+      },
+    ],
+  },
   landscapeStages: [
     'Stage 1 · Landmark Lock (Weeks 1–2): Walk an outdoor commute twice eyes-open, naming 10–15 permanent landmarks (gate, oak tree, stop sign, hydrant, bridge—never parked cars).',
     'Stage 2 · Active Weather / Crowds Encoding (Weeks 3–5): Place crisp H4.4 + SASEB project anchors along the route while keeping natural walking stride intact.',

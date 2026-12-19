@@ -1209,7 +1209,7 @@ export const DEEP_DIVE_EXTENSIONS: Record<string, DeepDiveExtension> = {
   },
   'drill-academic': {
     causalChain: {
-      before: 'Loading 8 extra academic tricks on Day 1 bloats & breaks the 42-month Core habit',
+      before: 'Loading 9 extra academic tools on Day 1 bloats & breaks the 42-month Core habit',
       shift: 'System Rule 2 keeps Core lean by default & snaps in Academic Mode cleanly when needed',
       after: 'Cornell, Keyword, Pegs & Binary plug seamlessly into Palaces 2–3 & H3.5 decks',
     },

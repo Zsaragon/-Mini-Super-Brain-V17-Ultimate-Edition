@@ -144,7 +144,7 @@ export const WrapAndNarrativeLab: React.FC<LabProps> = ({ modality, soundEnabled
   };
 
   return (
-    <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-4">
+    <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50 pb-4">
         <div>
           <p className="text-xs font-medium text-sky-400">H1.1–H1.5 · Encoding &amp; Verbatim Recall Lab</p>
@@ -152,7 +152,7 @@ export const WrapAndNarrativeLab: React.FC<LabProps> = ({ modality, soundEnabled
             WRAP Builder · Delayed Free Recall · Aid-Weaning · Narrative Detail Scorer
           </h4>
         </div>
-        <div className="flex flex-wrap gap-1 rounded-md bg-[#0B111E] p-1 border border-slate-700/50">
+        <div className="flex flex-wrap gap-1 rounded-md bg-[var(--bg-canvas)] p-1 border border-slate-700/50">
           {[
             { id: 'wrap', label: 'H1.1 WRAP' },
             { id: 'delayed', label: 'H1.2 12-Word Delay' },
@@ -174,14 +174,14 @@ export const WrapAndNarrativeLab: React.FC<LabProps> = ({ modality, soundEnabled
       </div>
 
       {subMode === 'wrap' && (
-        <div className="space-y-3 rounded-md bg-[#0B111E] p-4 border border-slate-800">
+        <div className="space-y-3 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <input
               type="text"
               value={wrapConcept}
               onChange={(e) => setWrapConcept(e.target.value)}
               placeholder="Fact / concept to encode..."
-              className="flex-1 min-w-[200px] rounded border border-slate-700 bg-[#121A2B] px-3 py-1.5 text-xs text-slate-100"
+              className="flex-1 min-w-[200px] rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-slate-100"
             />
             <div className="flex items-center gap-1.5">
               {[
@@ -224,28 +224,28 @@ export const WrapAndNarrativeLab: React.FC<LabProps> = ({ modality, soundEnabled
               value={wrapWrite}
               onChange={(e) => setWrapWrite(e.target.value)}
               placeholder="W · Write in crisp condensed words..."
-              className="rounded border border-slate-700 bg-[#121A2B] px-3 py-2 text-slate-100"
+              className="rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-2 text-slate-100"
             />
             <input
               type="text"
               value={wrapRepeat}
               onChange={(e) => setWrapRepeat(e.target.value)}
               placeholder="R · Repeat aloud/silent 2–3× from closed eyes..."
-              className="rounded border border-slate-700 bg-[#121A2B] px-3 py-2 text-slate-100"
+              className="rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-2 text-slate-100"
             />
             <input
               type="text"
               value={wrapAssoc}
               onChange={(e) => setWrapAssoc(e.target.value)}
               placeholder="A · Associate with existing Palace / Knowledge hook..."
-              className="rounded border border-slate-700 bg-[#121A2B] px-3 py-2 text-slate-100"
+              className="rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-2 text-slate-100"
             />
             <input
               type="text"
               value={wrapPic}
               onChange={(e) => setWrapPic(e.target.value)}
               placeholder="P · Picture vivid SASEB action..."
-              className="rounded border border-slate-700 bg-[#121A2B] px-3 py-2 text-slate-100"
+              className="rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-2 text-slate-100"
             />
           </div>
 
@@ -273,7 +273,7 @@ export const WrapAndNarrativeLab: React.FC<LabProps> = ({ modality, soundEnabled
       )}
 
       {subMode === 'delayed' && (
-        <div className="space-y-3 rounded-md bg-[#0B111E] p-4 border border-slate-800">
+        <div className="space-y-3 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs text-slate-300">
               Study 12 unrelated words for 30s → survive 25s arithmetic interference → recall ≥9/12 cleanly.
@@ -301,7 +301,7 @@ export const WrapAndNarrativeLab: React.FC<LabProps> = ({ modality, soundEnabled
                 {currentWords.map((w) => (
                   <div
                     key={w}
-                    className="rounded border border-sky-500/30 bg-[#121A2B] px-2.5 py-2 text-center text-xs font-medium text-slate-100"
+                    className="rounded border border-sky-500/30 bg-[var(--bg-surface)] px-2.5 py-2 text-center text-xs font-medium text-slate-100"
                   >
                     {w}
                   </div>
@@ -320,7 +320,7 @@ export const WrapAndNarrativeLab: React.FC<LabProps> = ({ modality, soundEnabled
                 value={fillerGuess}
                 onChange={(e) => setFillerGuess(e.target.value)}
                 placeholder="Type backward-7 subtraction answers to occupy phonological loop..."
-                className="w-full rounded border border-slate-700 bg-[#121A2B] px-3 py-2 text-xs text-slate-100"
+                className="w-full rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-2 text-xs text-slate-100"
               />
             </div>
           )}
@@ -333,7 +333,7 @@ export const WrapAndNarrativeLab: React.FC<LabProps> = ({ modality, soundEnabled
                 onChange={(e) => setRecallInput(e.target.value)}
                 disabled={delayedPhase === 'done'}
                 placeholder="Type every word you remember (spaces or commas)..."
-                className="w-full rounded border border-slate-700 bg-[#121A2B] px-3 py-2 text-xs text-slate-100"
+                className="w-full rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-2 text-xs text-slate-100"
               />
               {delayedPhase === 'recall' ? (
                 <button
@@ -357,7 +357,7 @@ export const WrapAndNarrativeLab: React.FC<LabProps> = ({ modality, soundEnabled
       )}
 
       {subMode === 'ladder' && (
-        <div className="space-y-3 rounded-md bg-[#0B111E] p-4 border border-slate-800 text-xs">
+        <div className="space-y-3 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800 text-xs">
           <div className="flex flex-wrap gap-2">
             {[
               { s: 1 as const, label: 'Stage 1 · Full First-Letter / Keyword Prompts' },
@@ -382,9 +382,9 @@ export const WrapAndNarrativeLab: React.FC<LabProps> = ({ modality, soundEnabled
             rows={3}
             value={weanItems}
             onChange={(e) => setWeanItems(e.target.value)}
-            className="w-full rounded border border-slate-700 bg-[#121A2B] px-3 py-2 text-slate-200"
+            className="w-full rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-2 text-slate-200"
           />
-          <div className="rounded border border-slate-800 bg-[#121A2B] p-3 text-slate-300">
+          <div className="rounded border border-slate-800 bg-[var(--bg-surface)] p-3 text-slate-300">
             <div className="font-semibold text-amber-300 mb-1">Active Stage {weanStage} Cue View:</div>
             {weanItems
               .split('\n')
@@ -400,7 +400,7 @@ export const WrapAndNarrativeLab: React.FC<LabProps> = ({ modality, soundEnabled
             value={weanRecall}
             onChange={(e) => setWeanRecall(e.target.value)}
             placeholder="Write recalled output without peeking above..."
-            className="w-full rounded border border-slate-700 bg-[#121A2B] px-3 py-2 text-slate-100"
+            className="w-full rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-2 text-slate-100"
           />
           <button
             type="button"
@@ -423,7 +423,7 @@ export const WrapAndNarrativeLab: React.FC<LabProps> = ({ modality, soundEnabled
       )}
 
       {subMode === 'narrative' && (
-        <div className="space-y-3 rounded-md bg-[#0B111E] p-4 border border-slate-800 text-xs">
+        <div className="space-y-3 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <select
               value={storyIdx}
@@ -433,7 +433,7 @@ export const WrapAndNarrativeLab: React.FC<LabProps> = ({ modality, soundEnabled
                 setStoryInput('');
                 setStoryScore(null);
               }}
-              className="rounded border border-slate-700 bg-[#121A2B] px-2.5 py-1.5 text-slate-100"
+              className="rounded border border-slate-700 bg-[var(--bg-surface)] px-2.5 py-1.5 text-slate-100"
             >
               {NARRATIVE_STORIES.map((s, idx) => (
                 <option key={s.id} value={idx}>
@@ -451,7 +451,7 @@ export const WrapAndNarrativeLab: React.FC<LabProps> = ({ modality, soundEnabled
           </div>
 
           {storyStage === 'read' ? (
-            <p className="rounded border border-slate-800 bg-[#121A2B] p-3.5 text-sm leading-relaxed text-slate-200">
+            <p className="rounded border border-slate-800 bg-[var(--bg-surface)] p-3.5 text-sm leading-relaxed text-slate-200">
               {currentStory.text}
             </p>
           ) : (
@@ -461,7 +461,7 @@ export const WrapAndNarrativeLab: React.FC<LabProps> = ({ modality, soundEnabled
                 value={storyInput}
                 onChange={(e) => setStoryInput(e.target.value)}
                 placeholder="Reconstruct the dispatch including exact times, names, numbers, and sensory details..."
-                className="w-full rounded border border-slate-700 bg-[#121A2B] px-3 py-2 text-slate-100"
+                className="w-full rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-2 text-slate-100"
               />
               {storyStage === 'recall' && (
                 <button
@@ -594,7 +594,7 @@ export const CardExposureTrainer: React.FC<LabProps> = ({ modality, soundEnabled
   const hits = selectedIds.filter((id) => targetIds.has(id)).length;
 
   return (
-    <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-4">
+    <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50 pb-4">
         <div>
           <p className="text-xs font-medium text-sky-400">H1.6 · Ultra-Fast Visual Encoding</p>
@@ -603,7 +603,7 @@ export const CardExposureTrainer: React.FC<LabProps> = ({ modality, soundEnabled
           </h4>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 rounded-md bg-[#0B111E] p-1 border border-slate-700/50">
+          <div className="flex items-center gap-1 rounded-md bg-[var(--bg-canvas)] p-1 border border-slate-700/50">
             {[
               { id: 'p1', label: 'Phase 1 (5 cards / 5s)' },
               { id: 'p6', label: 'Phase 6 (8 cards / 3s)' },
@@ -635,7 +635,7 @@ export const CardExposureTrainer: React.FC<LabProps> = ({ modality, soundEnabled
       </div>
 
       {phase === 'idle' && (
-        <p className="text-xs text-slate-400 rounded-md bg-[#0B111E] p-4 border border-slate-800">
+        <p className="text-xs text-slate-400 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800">
           {modality === 'embodied'
             ? 'Snap a crisp mental photograph without whispering card names aloud, then identify all target cards from the shuffled spread under 15s.'
             : 'Project the whole card spread simultaneously into glowing Mental Workspaces, freeze the flash, and click back every card inside 15s.'}
@@ -643,7 +643,7 @@ export const CardExposureTrainer: React.FC<LabProps> = ({ modality, soundEnabled
       )}
 
       {phase === 'flash' && (
-        <div className="rounded-md bg-[#0B111E] p-5 border border-sky-500/40 space-y-3 text-center">
+        <div className="rounded-md bg-[var(--bg-canvas)] p-5 border border-sky-500/40 space-y-3 text-center">
           <div className="font-mono-tabular text-sm font-semibold text-amber-300">
             EXPOSURE WINDOW: {flashLeft}s
           </div>
@@ -651,7 +651,7 @@ export const CardExposureTrainer: React.FC<LabProps> = ({ modality, soundEnabled
             {targets.map((c) => (
               <div
                 key={c.id}
-                className={`flex flex-col items-center justify-center w-16 h-24 rounded-md border border-slate-600 bg-[#121A2B] shadow-md ${c.color}`}
+                className={`flex flex-col items-center justify-center w-16 h-24 rounded-md border border-slate-600 bg-[var(--bg-surface)] shadow-md ${c.color}`}
               >
                 <span className="font-mono-tabular text-lg font-bold">{c.rank}</span>
                 <span className="text-xl">{c.sym}</span>
@@ -662,7 +662,7 @@ export const CardExposureTrainer: React.FC<LabProps> = ({ modality, soundEnabled
       )}
 
       {(phase === 'pick' || phase === 'result') && (
-        <div className="space-y-3 rounded-md bg-[#0B111E] p-4 border border-slate-800">
+        <div className="space-y-3 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tabular">
             <span className="text-slate-300">
               Selected: {selectedIds.length}/{targetCount} · Timer: {pickElapsed}s
@@ -681,7 +681,7 @@ export const CardExposureTrainer: React.FC<LabProps> = ({ modality, soundEnabled
             {pool.map((c) => {
               const picked = selectedIds.includes(c.id);
               const isTarget = targetIds.has(c.id);
-              let border = 'border-slate-700 bg-[#121A2B]';
+              let border = 'border-slate-700 bg-[var(--bg-surface)]';
               if (phase === 'pick' && picked) border = 'border-sky-400 bg-sky-500/20';
               if (phase === 'result') {
                 if (isTarget && picked) border = 'border-emerald-400 bg-emerald-500/20';
@@ -822,7 +822,7 @@ export const AuditoryAndListeningLab: React.FC<LabProps> = ({ modality, soundEna
   };
 
   return (
-    <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-4">
+    <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50 pb-4">
         <div>
           <p className="text-xs font-medium text-sky-400">H2.1 &amp; H6.3 · Auditory Vigilance &amp; Unpaused Listening</p>
@@ -830,7 +830,7 @@ export const AuditoryAndListeningLab: React.FC<LabProps> = ({ modality, soundEna
             Auditory Selective Attention &amp; Thesis Note-Taking Lab
           </h4>
         </div>
-        <div className="flex items-center gap-1 rounded-md bg-[#0B111E] p-1 border border-slate-700/50">
+        <div className="flex items-center gap-1 rounded-md bg-[var(--bg-canvas)] p-1 border border-slate-700/50">
           {[
             { id: 'h21', label: 'H2.1 Selective Target' },
             { id: 'h63', label: 'H6.3 Unpaused Audio' },
@@ -850,7 +850,7 @@ export const AuditoryAndListeningLab: React.FC<LabProps> = ({ modality, soundEna
       </div>
 
       {mode === 'h21' ? (
-        <div className="space-y-3 rounded-md bg-[#0B111E] p-4 border border-slate-800 text-xs">
+        <div className="space-y-3 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-slate-300">
               Tap <strong>Mark "SIGNAL"</strong> every time you hear/see the target cue <em>SIGNAL</em> while tracking words.
@@ -877,7 +877,7 @@ export const AuditoryAndListeningLab: React.FC<LabProps> = ({ modality, soundEna
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-slate-800 bg-[#121A2B] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-slate-800 bg-[var(--bg-surface)] p-4">
             <div className="font-mono-tabular text-xl font-bold text-amber-300">
               {h21Idx >= 0 ? AUDITORY_STREAM[h21Idx] : 'READY'}
             </div>
@@ -895,7 +895,7 @@ export const AuditoryAndListeningLab: React.FC<LabProps> = ({ modality, soundEna
             value={h21Transcript}
             onChange={(e) => setH21Transcript(e.target.value)}
             placeholder="Reconstruct key stream words heard alongside SIGNAL..."
-            className="w-full rounded border border-slate-700 bg-[#121A2B] px-3 py-2 text-slate-100"
+            className="w-full rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-2 text-slate-100"
           />
           <button
             type="button"
@@ -906,7 +906,7 @@ export const AuditoryAndListeningLab: React.FC<LabProps> = ({ modality, soundEna
           </button>
         </div>
       ) : (
-        <div className="space-y-3 rounded-md bg-[#0B111E] p-4 border border-slate-800 text-xs">
+        <div className="space-y-3 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <button
@@ -936,7 +936,7 @@ export const AuditoryAndListeningLab: React.FC<LabProps> = ({ modality, soundEna
 
           {h63Stage === 'listen' && (
             <>
-              <div className="rounded border border-slate-800 bg-[#121A2B] p-3 text-slate-300 leading-relaxed">
+              <div className="rounded border border-slate-800 bg-[var(--bg-surface)] p-3 text-slate-300 leading-relaxed">
                 {H63_LECTURE}
               </div>
               <textarea
@@ -944,7 +944,7 @@ export const AuditoryAndListeningLab: React.FC<LabProps> = ({ modality, soundEna
                 value={h63Notes}
                 onChange={(e) => setH63Notes(e.target.value)}
                 placeholder="Live unpaused shorthand notes while listening..."
-                className="w-full rounded border border-slate-700 bg-[#121A2B] px-3 py-2 text-slate-100"
+                className="w-full rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-2 text-slate-100"
               />
             </>
           )}
@@ -959,7 +959,7 @@ export const AuditoryAndListeningLab: React.FC<LabProps> = ({ modality, soundEna
                 value={h63Summary}
                 onChange={(e) => setH63Summary(e.target.value)}
                 placeholder="Write thesis summary from memory..."
-                className="w-full rounded border border-slate-700 bg-[#121A2B] px-3 py-2 text-slate-100"
+                className="w-full rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-2 text-slate-100"
               />
               <button
                 type="button"
@@ -1078,7 +1078,7 @@ export const VisualDiffAndSequenceLab: React.FC<LabProps> = ({ modality, soundEn
   };
 
   return (
-    <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-4">
+    <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50 pb-4">
         <div>
           <p className="text-xs font-medium text-sky-400">H2.3 &amp; H4.3 · Systematic Scanning &amp; Desk Topology</p>
@@ -1086,7 +1086,7 @@ export const VisualDiffAndSequenceLab: React.FC<LabProps> = ({ modality, soundEn
             Spot-the-Difference Desk Scan &amp; 8-Object Spatial Sequence
           </h4>
         </div>
-        <div className="flex items-center gap-1 rounded-md bg-[#0B111E] p-1 border border-slate-700/50">
+        <div className="flex items-center gap-1 rounded-md bg-[var(--bg-canvas)] p-1 border border-slate-700/50">
           {[
             { id: 'h23', label: 'H2.3 Spot-the-Diff (<90s)' },
             { id: 'h43', label: 'H4.3 Desk Sequence (8)' },
@@ -1106,7 +1106,7 @@ export const VisualDiffAndSequenceLab: React.FC<LabProps> = ({ modality, soundEn
       </div>
 
       {mode === 'h23' ? (
-        <div className="space-y-3 rounded-md bg-[#0B111E] p-4 border border-slate-800 text-xs">
+        <div className="space-y-3 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="inline-flex items-center gap-1.5 text-slate-300 cursor-pointer">
               <input
@@ -1133,14 +1133,14 @@ export const VisualDiffAndSequenceLab: React.FC<LabProps> = ({ modality, soundEn
 
           <div className="grid gap-3 md:grid-cols-2">
             {[0, 1].map((variant) => (
-              <div key={variant} className="rounded border border-slate-800 bg-[#121A2B] p-2">
+              <div key={variant} className="rounded border border-slate-800 bg-[var(--bg-surface)] p-2">
                 <div className="text-[11px] text-slate-400 mb-1">
                   {variant === 0 ? 'Scene A · Baseline Workspace' : 'Scene B · Click 6 Differences'}
                 </div>
-                <svg viewBox="0 0 290 150" className="w-full h-auto rounded bg-[#0B111E]">
-                  <rect x="20" y="95" width="250" height="45" rx="4" fill="#1E293B" />
+                <svg viewBox="0 0 290 150" className="w-full h-auto rounded bg-[var(--bg-canvas)]">
+                  <rect x="20" y="95" width="250" height="45" rx="4" fill="var(--bg-elevated)" />
                   {/* Clock */}
-                  <circle cx="52" cy="42" r="18" fill="#0F172A" stroke="#38BDF8" strokeWidth="2" />
+                  <circle cx="52" cy="42" r="18" fill="var(--bg-canvas)" stroke="#38BDF8" strokeWidth="2" />
                   <line
                     x1="52"
                     y1="42"
@@ -1199,7 +1199,7 @@ export const VisualDiffAndSequenceLab: React.FC<LabProps> = ({ modality, soundEn
           </div>
         </div>
       ) : (
-        <div className="space-y-3 rounded-md bg-[#0B111E] p-4 border border-slate-800 text-xs">
+        <div className="space-y-3 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-slate-300">
               Study the 8 desk slots for 20s → cover → click a palette item, then click its remembered slot.
@@ -1222,9 +1222,9 @@ export const VisualDiffAndSequenceLab: React.FC<LabProps> = ({ modality, soundEn
                 {h43Layout.map((item, idx) => (
                   <div
                     key={idx}
-                    className="rounded border border-sky-500/40 bg-[#121A2B] p-3 text-center text-slate-100 font-medium"
+                    className="rounded border border-sky-500/40 bg-[var(--bg-surface)] p-3 text-center text-slate-100 font-medium"
                   >
-                    <div className="text-[10px] text-slate-400 font-mono-tabular mb-1">Slot {idx + 1}</div>
+                    <div className="text-[11px] text-slate-400 font-mono-tabular mb-1">Slot {idx + 1}</div>
                     {item}
                   </div>
                 ))}
@@ -1243,7 +1243,7 @@ export const VisualDiffAndSequenceLab: React.FC<LabProps> = ({ modality, soundEn
                     className={`rounded px-2.5 py-1 border ${
                       activeObj === obj
                         ? 'border-amber-400 bg-amber-500/20 text-amber-200 font-semibold'
-                        : 'border-slate-700 bg-[#121A2B] text-slate-300'
+                        : 'border-slate-700 bg-[var(--bg-surface)] text-slate-300'
                     }`}
                   >
                     {obj}
@@ -1270,13 +1270,13 @@ export const VisualDiffAndSequenceLab: React.FC<LabProps> = ({ modality, soundEn
                           ? correct
                             ? 'border-emerald-400 bg-emerald-500/15 text-emerald-200'
                             : 'border-rose-400 bg-rose-500/15 text-rose-200'
-                          : 'border-slate-700 bg-[#121A2B] text-slate-200 hover:border-sky-400'
+                          : 'border-slate-700 bg-[var(--bg-surface)] text-slate-200 hover:border-sky-400'
                       }`}
                     >
-                      <div className="text-[10px] text-slate-400 font-mono-tabular">Slot {idx + 1}</div>
+                      <div className="text-[11px] text-slate-400 font-mono-tabular">Slot {idx + 1}</div>
                       <div className="font-semibold mt-0.5">{placed || '—'}</div>
                       {h43Stage === 'done' && !correct && (
-                        <div className="text-[10px] text-amber-300 mt-0.5">({h43Layout[idx]})</div>
+                        <div className="text-[11px] text-amber-300 mt-0.5">({h43Layout[idx]})</div>
                       )}
                     </button>
                   );
@@ -1380,7 +1380,7 @@ export const SpatialDrawAndScribeLab: React.FC<LabProps> = ({ modality, soundEna
   };
 
   return (
-    <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-4">
+    <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50 pb-4">
         <div>
           <p className="text-xs font-medium text-sky-400">H4.2 &amp; H4.4 · Architectural Sketchpad &amp; Inner Scribe Slate</p>
@@ -1388,7 +1388,7 @@ export const SpatialDrawAndScribeLab: React.FC<LabProps> = ({ modality, soundEna
             Draw-from-Memory Blueprints &amp; H4.4 White-Chalk Blackboard
           </h4>
         </div>
-        <div className="flex items-center gap-1 rounded-md bg-[#0B111E] p-1 border border-slate-700/50">
+        <div className="flex items-center gap-1 rounded-md bg-[var(--bg-canvas)] p-1 border border-slate-700/50">
           {[
             { id: 'h44', label: 'H4.4 Inner Scribe Chalkboard' },
             { id: 'h42', label: 'H4.2 Draw-from-Memory' },
@@ -1408,7 +1408,7 @@ export const SpatialDrawAndScribeLab: React.FC<LabProps> = ({ modality, soundEna
       </div>
 
       {mode === 'h44' ? (
-        <div className="space-y-3 rounded-md bg-[#0B111E] p-4 border border-slate-800 text-xs">
+        <div className="space-y-3 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-1.5">
               {[
@@ -1455,7 +1455,7 @@ export const SpatialDrawAndScribeLab: React.FC<LabProps> = ({ modality, soundEna
               value={scribePhrase}
               onChange={(e) => setScribePhrase(e.target.value)}
               placeholder="Word or Lock Wall phrase to carve stroke-by-stroke..."
-              className="flex-1 min-w-[200px] rounded border border-slate-700 bg-[#121A2B] px-3 py-1.5 text-slate-100"
+              className="flex-1 min-w-[200px] rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-1.5 text-slate-100"
             />
             <button
               type="button"
@@ -1496,7 +1496,7 @@ export const SpatialDrawAndScribeLab: React.FC<LabProps> = ({ modality, soundEna
                 max={10}
                 value={scribeScore}
                 onChange={(e) => setScribeScore(Number(e.target.value))}
-                className="w-16 rounded border border-slate-700 bg-[#121A2B] px-2 py-1 font-mono-tabular text-slate-100"
+                className="w-16 rounded border border-slate-700 bg-[var(--bg-surface)] px-2 py-1 font-mono-tabular text-slate-100"
               />
             </label>
             <button
@@ -1518,7 +1518,7 @@ export const SpatialDrawAndScribeLab: React.FC<LabProps> = ({ modality, soundEna
           </div>
         </div>
       ) : (
-        <div className="space-y-3 rounded-md bg-[#0B111E] p-4 border border-slate-800 text-xs">
+        <div className="space-y-3 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <button
@@ -1554,11 +1554,11 @@ export const SpatialDrawAndScribeLab: React.FC<LabProps> = ({ modality, soundEna
           </div>
 
           {h42Stage === 'view' && (
-            <div className="space-y-2 rounded border border-sky-500/40 bg-[#121A2B] p-3">
+            <div className="space-y-2 rounded border border-sky-500/40 bg-[var(--bg-surface)] p-3">
               <div className="font-mono-tabular text-amber-300 font-semibold">
                 {h42Timer > 0 ? `Snapshot Window: ${h42Timer}s` : 'Architectural Reference Diagram'}
               </div>
-              <svg viewBox="0 0 420 170" className="w-full max-w-lg h-auto rounded bg-[#0B111E] border border-slate-800">
+              <svg viewBox="0 0 420 170" className="w-full max-w-lg h-auto rounded bg-[var(--bg-canvas)] border border-slate-800">
                 <rect x="20" y="20" width="380" height="130" fill="none" stroke="#38BDF8" strokeWidth="2.5" />
                 <line x1="150" y1="20" x2="150" y2="110" stroke="#38BDF8" strokeWidth="2" />
                 <line x1="270" y1="60" x2="270" y2="150" stroke="#38BDF8" strokeWidth="2" />
@@ -1572,7 +1572,7 @@ export const SpatialDrawAndScribeLab: React.FC<LabProps> = ({ modality, soundEna
 
           {(h42Stage === 'draw' || h42Stage === 'compare') && (
             <div className="space-y-2">
-              <div className="relative rounded border border-slate-700 bg-[#121A2B] overflow-hidden">
+              <div className="relative rounded border border-slate-700 bg-[var(--bg-surface)] overflow-hidden">
                 {h42Stage === 'compare' && (
                   <svg
                     viewBox="0 0 420 170"
@@ -1619,7 +1619,7 @@ export const SpatialDrawAndScribeLab: React.FC<LabProps> = ({ modality, soundEna
                     max={10}
                     value={h42SelfScore}
                     onChange={(e) => setH42SelfScore(Number(e.target.value))}
-                    className="w-14 rounded border border-slate-700 bg-[#121A2B] px-2 py-1 font-mono-tabular text-slate-100"
+                    className="w-14 rounded border border-slate-700 bg-[var(--bg-surface)] px-2 py-1 font-mono-tabular text-slate-100"
                   />
                   <button
                     type="button"
@@ -1723,7 +1723,7 @@ export const AppliedDualTaskLab: React.FC<LabProps> = ({ modality, soundEnabled,
   };
 
   return (
-    <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-4">
+    <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50 pb-4">
         <div>
           <p className="text-xs font-medium text-sky-400">H5.2 · H5.4 · H6.2 Applied Dual-Task Suite</p>
@@ -1731,7 +1731,7 @@ export const AppliedDualTaskLab: React.FC<LabProps> = ({ modality, soundEnabled,
             Chess Decision Log · Cooking Questions · Physical Rhythm Metronome
           </h4>
         </div>
-        <div className="flex flex-wrap gap-1 rounded-md bg-[#0B111E] p-1 border border-slate-700/50">
+        <div className="flex flex-wrap gap-1 rounded-md bg-[var(--bg-canvas)] p-1 border border-slate-700/50">
           {[
             { id: 'h54', label: 'H5.4 Cooking Dual-Task' },
             { id: 'h62', label: 'H6.2 Rhythm Fluency' },
@@ -1752,7 +1752,7 @@ export const AppliedDualTaskLab: React.FC<LabProps> = ({ modality, soundEnabled,
       </div>
 
       {subTab === 'h54' && (
-        <div className="space-y-3 rounded-md bg-[#0B111E] p-4 border border-slate-800 text-xs">
+        <div className="space-y-3 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <button
@@ -1794,7 +1794,7 @@ export const AppliedDualTaskLab: React.FC<LabProps> = ({ modality, soundEnabled,
             </div>
           </div>
 
-          <div className="rounded border border-amber-500/30 bg-[#121A2B] p-3.5 text-sm text-amber-200">
+          <div className="rounded border border-amber-500/30 bg-[var(--bg-surface)] p-3.5 text-sm text-amber-200">
             Prompt #{cookPromptIdx + 1}: {COOKING_PROMPTS[cookPromptIdx]}
           </div>
 
@@ -1807,7 +1807,7 @@ export const AppliedDualTaskLab: React.FC<LabProps> = ({ modality, soundEnabled,
                 max={5}
                 value={cookCorrect}
                 onChange={(e) => setCookCorrect(Number(e.target.value))}
-                className="w-14 rounded border border-slate-700 bg-[#121A2B] px-2 py-1 font-mono-tabular text-slate-100"
+                className="w-14 rounded border border-slate-700 bg-[var(--bg-surface)] px-2 py-1 font-mono-tabular text-slate-100"
               />
             </label>
             <label className="inline-flex items-center gap-1.5 text-slate-300">
@@ -1818,7 +1818,7 @@ export const AppliedDualTaskLab: React.FC<LabProps> = ({ modality, soundEnabled,
                 max={5}
                 value={cookErrors}
                 onChange={(e) => setCookErrors(Number(e.target.value))}
-                className="w-14 rounded border border-slate-700 bg-[#121A2B] px-2 py-1 font-mono-tabular text-slate-100"
+                className="w-14 rounded border border-slate-700 bg-[var(--bg-surface)] px-2 py-1 font-mono-tabular text-slate-100"
               />
             </label>
             <button
@@ -1842,7 +1842,7 @@ export const AppliedDualTaskLab: React.FC<LabProps> = ({ modality, soundEnabled,
       )}
 
       {subTab === 'h62' && (
-        <div className="space-y-3 rounded-md bg-[#0B111E] p-4 border border-slate-800 text-xs">
+        <div className="space-y-3 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div
@@ -1884,7 +1884,7 @@ export const AppliedDualTaskLab: React.FC<LabProps> = ({ modality, soundEnabled,
               value={h62Input}
               onChange={(e) => setH62Input(e.target.value)}
               placeholder="Type or record spoken word per beat..."
-              className="flex-1 rounded border border-slate-700 bg-[#121A2B] px-3 py-1.5 text-slate-100"
+              className="flex-1 rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-1.5 text-slate-100"
             />
             <button
               type="button"
@@ -1908,35 +1908,35 @@ export const AppliedDualTaskLab: React.FC<LabProps> = ({ modality, soundEnabled,
       )}
 
       {subTab === 'h52' && (
-        <div className="space-y-3 rounded-md bg-[#0B111E] p-4 border border-slate-800 text-xs">
+        <div className="space-y-3 rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800 text-xs">
           <div className="grid gap-2 sm:grid-cols-2">
             <input
               type="text"
               value={chessOp}
               onChange={(e) => setChessOp(e.target.value)}
               placeholder="Format / Time Control (e.g., 10+0 Rapid)"
-              className="rounded border border-slate-700 bg-[#121A2B] px-3 py-1.5 text-slate-100"
+              className="rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-1.5 text-slate-100"
             />
             <input
               type="text"
               value={chessTurn1}
               onChange={(e) => setChessTurn1(e.target.value)}
               placeholder="Turning Point 1 · Mistake & Root Cause (Rushed impulse / Tunnel vision)..."
-              className="rounded border border-slate-700 bg-[#121A2B] px-3 py-1.5 text-slate-100"
+              className="rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-1.5 text-slate-100"
             />
             <input
               type="text"
               value={chessTurn2}
               onChange={(e) => setChessTurn2(e.target.value)}
               placeholder="Turning Point 2 · Candidate Move Missed & Countermeasure..."
-              className="rounded border border-slate-700 bg-[#121A2B] px-3 py-1.5 text-slate-100"
+              className="rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-1.5 text-slate-100"
             />
             <input
               type="text"
               value={chessTurn3}
               onChange={(e) => setChessTurn3(e.target.value)}
               placeholder="Turning Point 3 · Time Pressure Drift / Pattern Extracted..."
-              className="rounded border border-slate-700 bg-[#121A2B] px-3 py-1.5 text-slate-100"
+              className="rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-1.5 text-slate-100"
             />
           </div>
           <button

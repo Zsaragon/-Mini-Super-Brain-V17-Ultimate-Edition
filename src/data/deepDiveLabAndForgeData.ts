@@ -1175,27 +1175,27 @@ export const LAB_AND_FORGE_DEEP_DIVE_ENTRIES: Record<string, DeepDiveEntry> = {
   },
   'drill-majorsystem': {
     id: 'drill-majorsystem',
-    title: 'H4.5 The Major System (0–9 Phonetic Converter)',
+    title: 'H4.5 The Major System (0–9 · 00–99 Bank & Optional PAO)',
     emoji: '🔢',
     color: 'violet',
     category: 'H4 Number-Image Lab',
-    tldr: 'Converts digits 0–9 into consonant sounds so slick numbers (1492) become exploding physical objects (TiRe + PeN) stuck to palace spots.',
+    tldr: 'Stage 1 turns digits 0–9 into physical objects (<15s); Stage 2 upgrades to a pre-locked 00–99 bank (<1s per pair) plus optional PAO Turbo Mode (6 digits per 1 palace spot).',
     step1Trigger:
-      'Pair digits (14 · 92), drop filler vowels to form concrete nouns (TiRe · PeN), fuse with SASEB, and reverse-decode in <15s per 6 digits.',
+      'Stage 1: Pair digits (14 · 92) and build SASEB scenes in <15s. Stage 2: Lock 1 permanent noun per 00–99 pair (<1s recognition) or fuse Person (#1) + Action (#2) + Object (#3) onto 1 spot.',
     crewSteps: [
-      'Step 1: Raw numbers have zero shape, smell, or grip—they slide right off Palace 3 walls.',
-      'Step 2: Using 10 simple consonant sounds (0=s/z, 1=t/d, 2=n...) turns every 2 digits into a vivid physical toy.',
-      'Step 3: When you recall the burning TiRe crushing the leaking PeN, reading off the consonants hands back 1-4-9-2 instantly.',
+      'Step 1 (Stage 1): Raw numbers slide off palace walls—consonants turn 14 into TiRe and 92 into PeN.',
+      'Step 2 (Stage 2 Pre-Locked 00–99 Bank): Instead of translating consonants live every time, permanently lock 100 concrete nouns (00=sauce, 01=suit, 42=rain) until each 2-digit flash triggers in <1 second.',
+      'Step 3 (Optional PAO Turbo): For extreme numeric density (timelines, constants, cards), lock a Person, Action, and Object per pair so 19-42-88 fuses into ONE vivid 6-digit scene on a single spot.',
     ],
     neuroSteps: [
-      'Bypasses low-hook numerical symbols by translating digits into phonetic consonants that synthesize concrete SASEB imagery for hippocampal CA3 spatial binding.',
+      'Stage 1 relies on deliberate phonemic conversion; Stage 2 basal ganglia proceduralization shifts 00–99 pairs to sub-second direct visual retrieval, while PAO binds 6 digits into a single episodic CA3 chunk.',
     ],
     intuitiveExample:
-      'Turning pin `3914` into `MaP` (3/9) wrapped tightly around a spinning `TiRe` (1/4) so it stays locked in Kitchen Spot 4 forever.',
+      'Stage 1 spells out phone numbers letter by letter; Stage 2 recognizes every 2-digit pair like a friend’s face—and PAO packs 6 digits ("Person 19 doing Action 42 to Object 88") onto one spot.',
     step3Payoff:
-      '6 random digits converted into 3 linked SASEB scenes in under 15 seconds with 100% reverse check.',
+      'Stage 1: 6 digits <15s · Stage 2: <1s per 2-digit pair · PAO: 6 digits per 1 palace locus.',
     trapAvoided:
-      'Using abstract fuzzy words instead of physical nouns you can throw, smash, or paint.',
+      'Slow live consonant translation under clock pressure or using abstract fuzzy words.',
   },
   'drill-academic': {
     id: 'drill-academic',
@@ -1203,16 +1203,16 @@ export const LAB_AND_FORGE_DEEP_DIVE_ENTRIES: Record<string, DeepDiveEntry> = {
     emoji: '🎓',
     color: 'violet',
     category: 'Optional Plug-In',
-    tldr: '8 optional academic & technical plug-in tools (Cornell notes, Elaborative Interrogation, Keyword, Pegs, Binary) kept outside Core COS unless needed.',
+    tldr: '9 optional academic & technical plug-in tools (Cornell notes, Elaborative Interrogation, Keyword, Pegs, Binary, Formula Symbol Lexicon) kept outside Core COS unless needed.',
     step1Trigger:
-      'Toggle Academic Mode on whenever a degree, language goal, or heavy technical exam benefits from specialized study scaffolding.',
+      'Toggle Academic Mode on whenever a degree, language goal, or heavy STEM/math/physics exam benefits from specialized study scaffolding.',
     crewSteps: [
       'Step 1 (Rule 2 Discipline): The core 42-month COS stays clean and universal without classroom clutter.',
-      'Step 2: When studying a foreign language, engineering exam, or coding spec, snap in just the exact Appendix A tool needed.',
+      'Step 2: When studying a foreign language, engineering/physics exam, or coding spec, snap in just the exact Appendix A tool needed (including the Formula & Equation Symbol Lexicon).',
       'Step 3: Pair with the Monday–Friday Academic Plug-In Schedule so Cornell Notes feed directly into H3.5 cards and H1.7 Wakeful Rest.',
     ],
     neuroSteps: [
-      'Preserves minimal core habit friction (42-month sustainability) while supplying domain-specific encoders (phonetic keywords, peg anchors, binary clusters) anchored to Palaces 2 and 3.',
+      'Preserves minimal core habit friction (42-month sustainability) while supplying domain-specific encoders (phonetic keywords, peg anchors, binary clusters, permanent operator/Greek symbols) anchored to Palaces 2 and 3.',
     ],
     intuitiveExample:
       'Keeping snow tires and a roof rack in the garage until ski season—never hauling extra drag year-round when you don’t need it.',

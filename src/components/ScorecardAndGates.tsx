@@ -28,6 +28,13 @@ import type {
   ViewLens,
 } from '../types/cos';
 import { DeepDiveButton, DeepDiveText } from './DeepDive';
+import { OrnateCornerHardware } from './OrnateFrame';
+import { FOOL_MODE_CORE, FOOL_SCORECARD_TAB_GUIDES } from '../data/foolModeData';
+import {
+  FoolWhyAndReuseStrip,
+  ThompsonReassuranceBanner,
+  useReadingTone,
+} from './FoolModeKit';
 
 interface ScorecardAndGatesProps {
   state: CosUserState;
@@ -293,35 +300,48 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
       ? 'border-amber-500/40 bg-amber-950/30 text-amber-200'
       : pacingDirective.status === 'recalibrate'
       ? 'border-rose-500/40 bg-rose-950/30 text-rose-200'
-      : 'border-slate-700/60 bg-[#121A2B] text-slate-200';
+      : 'border-slate-700/60 bg-[var(--bg-surface)] text-slate-200';
 
   const gatesForFilter = EXIT_GATES.filter((g) => g.phaseId === gatePhaseFilter);
   const gatesDoneCount = gatesForFilter.filter((g) => Boolean(state.verifiedGates[g.id])).length;
   const filterPhaseMeta = PHASES.find((p) => p.id === gatePhaseFilter);
 
+  const { isFoolMode } = useReadingTone();
   const normalizedQuery = logSearch.trim().toLowerCase();
 
   return (
     <div className="space-y-6">
+      {isFoolMode && (
+        <ThompsonReassuranceBanner
+          headline="Just a simple kitchen scale—no scolding, no drama."
+          body={FOOL_MODE_CORE.scorecardIntro}
+          compact
+        />
+      )}
       {/* Header + Sub-Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-sky-400">
+          <p className="text-xs font-medium uppercase tracking-wider" style={{ color: 'var(--accent-primary)' }}>
             Tiny Brain Scorecard · Ch. 2
           </p>
           <h2 className="font-editorial text-2xl font-semibold text-slate-100">
-            Scorecard, Exit Gates & Field Logbook
+            {isFoolMode
+              ? 'Scorecard, Friendly Check-Ins & Field Logbook'
+              : 'Scorecard, Exit Gates & Field Logbook'}
           </h2>
           <p className="mt-1 text-sm text-slate-400">
             Log daily ⭐/🔸/⭕ check-ins, run weekly Sunday Boss Tests, verify all {EXIT_GATES.length}{' '}
-            Exit Gates, and back up your COS history.
+            {isFoolMode ? 'check-ins' : 'Exit Gates'}, and back up your COS history.
           </p>
         </div>
 
-        <div className="flex items-center gap-1 rounded-lg border border-slate-700/60 bg-[#0B111E] p-1">
+        <div className="flex items-center gap-1 rounded-lg border border-[var(--border-frame)] bg-[var(--bg-canvas)] p-1">
           {[
             { id: 'scorecard' as const, label: '📊 Scorecard & Boss Test' },
-            { id: 'gates' as const, label: `⛩️ Exit Gates (${totalGatesVerified}/${EXIT_GATES.length})` },
+            {
+              id: 'gates' as const,
+              label: `${isFoolMode ? '🤝 Check-Ins' : '⛩️ Exit Gates'} (${totalGatesVerified}/${EXIT_GATES.length})`,
+            },
             { id: 'logbook' as const, label: '📓 Logbook & Backup' },
           ].map((tab) => (
             <button
@@ -330,7 +350,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
               onClick={() => setSubTab(tab.id)}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 subTab === tab.id
-                  ? 'bg-rose-500/20 text-rose-200 border border-rose-500/40'
+                  ? 'bg-[var(--accent-active-bg)] text-[var(--accent-active-text)] border border-[var(--border-frame-strong)]'
                   : 'text-slate-400 hover:text-slate-200 border border-transparent'
               }`}
             >
@@ -340,8 +360,17 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
         </div>
       </div>
 
+      {isFoolMode && FOOL_SCORECARD_TAB_GUIDES[subTab] && (
+        <FoolWhyAndReuseStrip
+          whyHeadache={FOOL_SCORECARD_TAB_GUIDES[subTab].whyHeadache}
+          reusesWin={FOOL_SCORECARD_TAB_GUIDES[subTab].reusesWin}
+          compact
+        />
+      )}
+
       {/* Live Automated Pacing Directive Banner */}
-      <div className={`rounded-lg border p-4 ${directiveTone}`}>
+      <div className={`relative theme-corner-bevels rounded-lg border p-4 ${directiveTone}`}>
+        <OrnateCornerHardware variant="card" />
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider">
@@ -364,13 +393,13 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                 onClick={() =>
                   onSetModality(state.profile.modality === 'embodied' ? 'silent' : 'embodied')
                 }
-                className="inline-flex items-center gap-1.5 rounded-md border border-slate-600 bg-[#0B111E] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-sky-400"
+                className="inline-flex items-center gap-1.5 rounded-md border border-slate-600 bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-sky-400"
               >
                 <ArrowRightLeft className="h-3.5 w-3.5 text-sky-400" />
                 Switch to {state.profile.modality === 'embodied' ? 'Silent' : 'Embodied'} Modality
               </button>
             )}
-            <div className="rounded-md border border-slate-700/70 bg-[#0B111E]/70 px-3 py-1.5 text-xs text-slate-300 tabular-nums">
+            <div className="rounded-md border border-slate-700/70 bg-[var(--bg-canvas)]/70 px-3 py-1.5 text-xs text-slate-300 tabular-nums">
               7-Day Adherence: <span className="font-semibold text-slate-100">{weeklyStats.completed}/5</span>{' '}
               target ({weeklyStats.fullCount} ⭐ · {weeklyStats.miniCount} 🔸 · {weeklyStats.restCount} ⭕
               {weeklyStats.avgSleep ? ` · Avg ${weeklyStats.avgSleep}h sleep` : ''})
@@ -384,7 +413,8 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
         <div key="tab-scorecard" className="space-y-6 animate-cockpit-enter">
           {/* 28-Day Daily Consistency Heat-Grid & Sunday Boss Test SVG Trend */}
           <div className="grid gap-5 lg:grid-cols-12">
-            <div className="lg:col-span-7 rounded-lg border border-slate-700/60 bg-[#121A2B] p-4 space-y-3">
+            <div className="lg:col-span-7 theme-framed-card theme-corner-bevels rounded-lg p-4 space-y-3">
+              <OrnateCornerHardware variant="card" />
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div>
                   <span className="font-semibold text-sky-300">28-Day Rule 1 Consistency Heat-Grid</span>
@@ -405,14 +435,14 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                       ? 'border-amber-500/50 bg-amber-500/20 text-amber-200'
                       : sym === 'rest'
                       ? 'border-sky-500/40 bg-sky-500/15 text-sky-200'
-                      : 'border-slate-800 bg-[#0B111E] text-slate-600';
+                      : 'border-slate-800 bg-[var(--bg-canvas)] text-slate-600';
                   return (
                     <div
                       key={iso}
                       title={log ? `${iso}: ${symbolDisplay(log.symbol)} (${log.durationMinutes}m)` : `${iso}: No log`}
                       className={`rounded border px-1.5 py-1.5 text-center font-mono-tabular text-[11px] ${cls}`}
                     >
-                      <div className="text-[10px] opacity-75">{iso.slice(8)}</div>
+                      <div className="text-[11px] opacity-75">{iso.slice(8)}</div>
                       <div className="leading-tight">
                         {sym === 'full' ? '⭐' : sym === 'mini' ? '🔸' : sym === 'rest' ? '⭕' : '·'}
                       </div>
@@ -422,7 +452,8 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
               </div>
             </div>
 
-            <div className="lg:col-span-5 rounded-lg border border-slate-700/60 bg-[#121A2B] p-4 space-y-3">
+            <div className="lg:col-span-5 theme-framed-card theme-corner-bevels rounded-lg p-4 space-y-3">
+              <OrnateCornerHardware variant="card" />
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-amber-300">Sunday Boss Test Trend (Last 8 Weeks)</span>
                 <span className="font-mono-tabular text-[11px] text-slate-400">
@@ -430,11 +461,11 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                 </span>
               </div>
               {state.bossTests.length === 0 ? (
-                <div className="flex h-28 items-center justify-center rounded border border-dashed border-slate-800 bg-[#0B111E] text-xs text-slate-500">
+                <div className="flex h-28 items-center justify-center rounded border border-dashed border-slate-800 bg-[var(--bg-canvas)] text-xs text-slate-500">
                   Log Sunday Boss Tests below to plot traffic-light &amp; recall progression.
                 </div>
               ) : (
-                <svg viewBox="0 0 340 120" className="w-full h-28 rounded border border-slate-800 bg-[#0B111E]">
+                <svg viewBox="0 0 340 120" className="w-full h-28 rounded border border-slate-800 bg-[var(--bg-canvas)]">
                   <line x1="16" y1="30" x2="324" y2="30" stroke="#1E293B" strokeDasharray="3 3" />
                   <line x1="16" y1="62" x2="324" y2="62" stroke="#1E293B" strokeDasharray="3 3" />
                   <line x1="16" y1="94" x2="324" y2="94" stroke="#1E293B" strokeDasharray="3 3" />
@@ -460,7 +491,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                             p.b.band === 'green' ? '#10B981' : p.b.band === 'yellow' ? '#F59E0B' : '#F43F5E';
                           return (
                             <g key={p.b.id || idx}>
-                              <circle cx={p.x} cy={p.y} r="5.5" fill={fill} stroke="#0B111E" strokeWidth="1.5" />
+                              <circle cx={p.x} cy={p.y} r="5.5" fill={fill} stroke="var(--bg-canvas)" strokeWidth="1.5" />
                               <text x={p.x} y={112} textAnchor="middle" fill="#94A3B8" fontSize="8">
                                 {p.b.date.slice(5)}
                               </text>
@@ -479,8 +510,9 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
           {/* Daily Session Check-In */}
           <form
             onSubmit={handleSaveDaily}
-            className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-4"
+            className="theme-framed-card theme-corner-bevels rounded-lg p-5 space-y-4"
           >
+            <OrnateCornerHardware variant="card" />
             <div className="border-b border-slate-700/50 pb-3">
               <p className="text-xs font-medium text-sky-400">Daily Check · Rule 1 Consistency</p>
               <h3 className="text-lg font-semibold text-slate-100">Log Daily Training Symbol</h3>
@@ -508,7 +540,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   className={`rounded-md border p-3 text-left transition-colors ${
                     dailySymbol === opt.id
                       ? 'border-sky-400 bg-sky-500/15 text-slate-100'
-                      : 'border-slate-700/60 bg-[#0B111E] text-slate-400 hover:text-slate-200'
+                      : 'border-slate-700/60 bg-[var(--bg-canvas)] text-slate-400 hover:text-slate-200'
                   }`}
                 >
                   <div className="text-sm font-semibold">{opt.label}</div>
@@ -524,7 +556,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   type="date"
                   value={dailyDate}
                   onChange={(e) => setDailyDate(e.target.value)}
-                  className="w-full rounded-md border border-slate-700 bg-[#0B111E] px-3 py-2 text-sm text-slate-100"
+                  className="w-full rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-3 py-2 text-sm text-slate-100"
                 />
               </div>
               <div>
@@ -532,7 +564,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                 <select
                   value={dailyPhase}
                   onChange={(e) => setDailyPhase(e.target.value)}
-                  className="w-full rounded-md border border-slate-700 bg-[#0B111E] px-3 py-2 text-sm text-slate-100"
+                  className="w-full rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-3 py-2 text-sm text-slate-100"
                 >
                   {PHASES.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -546,7 +578,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                 <select
                   value={dailyModality}
                   onChange={(e) => setDailyModality(e.target.value as TrainingModality)}
-                  className="w-full rounded-md border border-slate-700 bg-[#0B111E] px-3 py-2 text-sm text-slate-100"
+                  className="w-full rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-3 py-2 text-sm text-slate-100"
                 >
                   <option value="embodied">Embodied (Aloud / Movement)</option>
                   <option value="silent">Silent (Internal / Portable)</option>
@@ -563,13 +595,13 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   disabled={dailySymbol === 'rest'}
                   value={dailySymbol === 'rest' ? 0 : dailyMinutes}
                   onChange={(e) => setDailyMinutes(Number(e.target.value))}
-                  className="w-full rounded-md border border-slate-700 bg-[#0B111E] px-3 py-2 text-sm text-slate-100 tabular-nums disabled:opacity-50"
+                  className="w-full rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-3 py-2 text-sm text-slate-100 tabular-nums disabled:opacity-50"
                 />
               </div>
             </div>
 
             {/* Rule 3 Environmental Pillars */}
-            <div className="flex flex-wrap items-center gap-3 rounded-md border border-slate-800 bg-[#0B111E] px-3 py-2.5 text-xs">
+            <div className="flex flex-wrap items-center gap-3 rounded-md border border-slate-800 bg-[var(--bg-canvas)] px-3 py-2.5 text-xs">
               <label className="inline-flex items-center gap-1.5 text-slate-300">
                 <span>Sleep (hrs):</span>
                 <input
@@ -579,7 +611,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   max={12}
                   value={sleepHours}
                   onChange={(e) => setSleepHours(Number(e.target.value))}
-                  className="w-14 rounded border border-slate-700 bg-[#121A2B] px-1.5 py-0.5 text-slate-100 tabular-nums"
+                  className="w-14 rounded border border-slate-700 bg-[var(--bg-surface)] px-1.5 py-0.5 text-slate-100 tabular-nums"
                 />
               </label>
               <label className="inline-flex items-center gap-1.5 text-slate-300 cursor-pointer">
@@ -611,7 +643,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                 value={dailyNotes}
                 onChange={(e) => setDailyNotes(e.target.value)}
                 placeholder="e.g., Passed 100-wall on rep 2; Bathroom palace spot 9 rebuilt; 8.5h sleep..."
-                className="w-full rounded-md border border-slate-700 bg-[#0B111E] px-3 py-2 text-sm text-slate-100 placeholder:text-slate-600"
+                className="w-full rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-3 py-2 text-sm text-slate-100 placeholder:text-slate-600"
               />
             </div>
 
@@ -632,7 +664,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   {state.dailyLogs.slice(0, 8).map((log) => (
                     <div
                       key={log.id}
-                      className="flex items-center justify-between gap-2 rounded-md border border-slate-800 bg-[#0B111E] px-3 py-2 text-xs"
+                      className="flex items-center justify-between gap-2 rounded-md border border-slate-800 bg-[var(--bg-canvas)] px-3 py-2 text-xs"
                     >
                       <div className="min-w-0">
                         <span className="font-mono-tabular text-slate-400">{log.date}</span>
@@ -667,8 +699,9 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
           {/* Weekly Sunday Boss Test */}
           <form
             onSubmit={handleSaveBoss}
-            className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-4"
+            className="theme-framed-card theme-corner-bevels rounded-lg p-5 space-y-4"
           >
+            <OrnateCornerHardware variant="card" />
             <div className="border-b border-slate-700/50 pb-3 flex flex-wrap items-start justify-between gap-2">
               <div>
                 <p className="text-xs font-medium text-amber-400">⚔️ Weekly Audit · Auto-Adjust Trigger</p>
@@ -696,7 +729,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                     className={`rounded-md border p-3 text-left transition-colors ${
                       bossBand === b.id
                         ? bandStyle(b.id)
-                        : 'border-slate-700/60 bg-[#0B111E] text-slate-400 hover:text-slate-200'
+                        : 'border-slate-700/60 bg-[var(--bg-canvas)] text-slate-400 hover:text-slate-200'
                     }`}
                   >
                     <div className="text-xs font-bold tracking-wider">{b.emoji} {b.label}</div>
@@ -721,7 +754,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   type="date"
                   value={bossDate}
                   onChange={(e) => setBossDate(e.target.value)}
-                  className="w-full rounded-md border border-slate-700 bg-[#0B111E] px-3 py-2 text-sm text-slate-100"
+                  className="w-full rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-3 py-2 text-sm text-slate-100"
                 />
               </div>
               <div>
@@ -729,7 +762,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                 <select
                   value={bossPhase}
                   onChange={(e) => setBossPhase(e.target.value)}
-                  className="w-full rounded-md border border-slate-700 bg-[#0B111E] px-3 py-2 text-sm text-slate-100"
+                  className="w-full rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-3 py-2 text-sm text-slate-100"
                 >
                   {PHASES.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -749,7 +782,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   value={speedSec}
                   onChange={(e) => setSpeedSec(e.target.value)}
                   placeholder="40.0"
-                  className="w-full rounded-md border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-sm text-slate-100 tabular-nums"
+                  className="w-full rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-sm text-slate-100 tabular-nums"
                 />
               </div>
               <div>
@@ -759,7 +792,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   value={speedAcc}
                   onChange={(e) => setSpeedAcc(e.target.value)}
                   placeholder="95"
-                  className="w-full rounded-md border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-sm text-slate-100 tabular-nums"
+                  className="w-full rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-sm text-slate-100 tabular-nums"
                 />
               </div>
               <div>
@@ -770,7 +803,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   value={chunkScore}
                   onChange={(e) => setChunkScore(e.target.value)}
                   placeholder="9"
-                  className="w-full rounded-md border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-sm text-slate-100 tabular-nums"
+                  className="w-full rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-sm text-slate-100 tabular-nums"
                 />
               </div>
               <div>
@@ -780,7 +813,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   value={palacePct}
                   onChange={(e) => setPalacePct(e.target.value)}
                   placeholder="98"
-                  className="w-full rounded-md border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-sm text-slate-100 tabular-nums"
+                  className="w-full rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-sm text-slate-100 tabular-nums"
                 />
               </div>
               <div>
@@ -790,7 +823,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   value={recordingPct}
                   onChange={(e) => setRecordingPct(e.target.value)}
                   placeholder="90"
-                  className="w-full rounded-md border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-sm text-slate-100 tabular-nums"
+                  className="w-full rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-sm text-slate-100 tabular-nums"
                 />
               </div>
               <div>
@@ -800,7 +833,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   value={recallPct}
                   onChange={(e) => setRecallPct(e.target.value)}
                   placeholder="75"
-                  className="w-full rounded-md border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-sm text-slate-100 tabular-nums"
+                  className="w-full rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-sm text-slate-100 tabular-nums"
                 />
               </div>
             </div>
@@ -814,7 +847,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                 value={bossNotes}
                 onChange={(e) => setBossNotes(e.target.value)}
                 placeholder="e.g., Chunking hit 9/10; Recording verbatim verbs at 91%."
-                className="w-full rounded-md border border-slate-700 bg-[#0B111E] px-3 py-2 text-sm text-slate-100 placeholder:text-slate-600"
+                className="w-full rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-3 py-2 text-sm text-slate-100 placeholder:text-slate-600"
               />
             </div>
 
@@ -834,7 +867,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   {state.bossTests.map((b) => (
                     <div
                       key={b.id}
-                      className="rounded-md border border-slate-800 bg-[#0B111E] px-3 py-2 text-xs space-y-1"
+                      className="rounded-md border border-slate-800 bg-[var(--bg-canvas)] px-3 py-2 text-xs space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className={`font-semibold ${b.band === 'green' ? 'text-emerald-300' : b.band === 'yellow' ? 'text-amber-300' : 'text-rose-300'}`}>
@@ -866,7 +899,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
       {subTab === 'gates' && (
         <div key="tab-gates" className="space-y-5 animate-cockpit-enter">
           {/* Explorer Mode vs Strict Rule 2 Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-slate-700/60 bg-[#121A2B] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-4">
             <div className="flex items-start gap-3">
               {state.profile.explorerMode ? (
                 <Unlock className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
@@ -876,13 +909,21 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
               <div>
                 <h3 className="text-sm font-semibold text-slate-100">
                   {state.profile.explorerMode
-                    ? 'Explorer Mode Active (Rule 2 Advisory)'
-                    : 'Strict Progression Lock Enforced (Rule 2)'}
+                    ? isFoolMode
+                      ? 'Explorer Mode Active (Gentle Guide · Rule 2)'
+                      : 'Explorer Mode Active (Rule 2 Advisory)'
+                    : isFoolMode
+                      ? 'Steady Step-by-Step Guide (Rule 2)'
+                      : 'Strict Progression Lock Enforced (Rule 2)'}
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
                   {state.profile.explorerMode
-                    ? 'You can inspect and verify gates in any phase freely. Remember Rule 2: never advance your live active training phase while any earlier Exit Gate is still Yellow or Red.'
-                    : 'Phases remain locked until 100% of preceding Exit Gates are verified GREEN.'}
+                    ? isFoolMode
+                      ? 'You can peek ahead and check off any phase freely. As a calm rule of thumb, keep earlier check-ins green before pushing live practice into the next stage.'
+                      : 'You can inspect and verify gates in any phase freely. Remember Rule 2: never advance your live active training phase while any earlier Exit Gate is still Yellow or Red.'
+                    : isFoolMode
+                      ? 'Later stages stay tucked away gently until every earlier check-in turns GREEN—so each step rests on a solid floor.'
+                      : 'Phases remain locked until 100% of preceding Exit Gates are verified GREEN.'}
                 </p>
               </div>
             </div>
@@ -890,9 +931,13 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
             <button
               type="button"
               onClick={onToggleExplorerMode}
-              className="rounded-md border border-slate-600 bg-[#0B111E] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-sky-400"
+              className="rounded-md border border-[var(--border-frame)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-[var(--accent-primary)]"
             >
-              {state.profile.explorerMode ? 'Enable Strict Phase Lock' : 'Enable Explorer Mode'}
+              {state.profile.explorerMode
+                ? isFoolMode
+                  ? 'Turn On Step-by-Step Lock'
+                  : 'Enable Strict Phase Lock'
+                : 'Enable Explorer Mode'}
             </button>
           </div>
 
@@ -915,7 +960,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   className={`rounded-md border px-3 py-2 text-left text-xs transition-colors ${
                     selected
                       ? `${pal.border} ${pal.surface} text-slate-100`
-                      : 'border-slate-800 bg-[#121A2B] text-slate-400 hover:text-slate-200'
+                      : 'border-slate-800 bg-[var(--bg-surface)] text-slate-400 hover:text-slate-200'
                   }`}
                 >
                   <div className="flex items-center gap-1.5 font-semibold">
@@ -933,7 +978,8 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
 
           {/* Active Phase Gate List */}
           {filterPhaseMeta && (
-            <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-4">
+            <div className="theme-framed-card theme-corner-bevels rounded-lg p-5 space-y-4">
+              <OrnateCornerHardware variant="card" />
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
                 <div>
                   <p className={`text-xs font-medium ${DOMAIN_PALETTES[(PHASE_VISUALS[filterPhaseMeta.id] || { color: 'sky' as const }).color].softText}`}>
@@ -950,7 +996,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                     <button
                       type="button"
                       onClick={() => onSetActivePhase(filterPhaseMeta.id)}
-                      className="rounded-md border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 text-xs font-medium text-sky-300 hover:bg-sky-500/25"
+                      className="rounded-md border border-[var(--border-frame-strong)] bg-[var(--accent-active-bg)] px-3 py-1.5 text-xs font-medium text-[var(--accent-active-text)] transition-colors"
                     >
                       Set as Active Phase
                     </button>
@@ -988,7 +1034,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                       className={`flex w-full items-start gap-3 rounded-md border p-3.5 text-left transition-colors ${
                         checkedAt
                           ? 'border-emerald-500/40 bg-emerald-950/20'
-                          : 'border-slate-800 bg-[#0B111E] hover:border-slate-600'
+                          : 'border-slate-800 bg-[var(--bg-canvas)] hover:border-slate-600'
                       } disabled:opacity-50`}
                     >
                       <CheckCircle2
@@ -1021,7 +1067,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
       {subTab === 'logbook' && (
         <div key="tab-logbook" className="space-y-6 animate-cockpit-enter">
           {/* JSON Export & Import Vault */}
-          <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-4">
+          <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
               <div>
                 <p className="text-xs font-medium text-emerald-400">Local Persistence & Portability</p>
@@ -1035,7 +1081,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyBackup}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-slate-700 bg-[#0B111E] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-sky-400"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-sky-400"
                   >
                     <Copy className="h-3.5 w-3.5 text-sky-400" />
                     Copy JSON
@@ -1065,18 +1111,18 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
             )}
 
             <div className="grid gap-4 md:grid-cols-2">
-              <div className="space-y-2 rounded-md border border-slate-800 bg-[#0B111E] p-3.5">
+              <div className="space-y-2 rounded-md border border-slate-800 bg-[var(--bg-canvas)] p-3.5">
                 <label className="block text-xs font-medium text-slate-300">
                   Restore from JSON File
                 </label>
-                <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-slate-700 bg-[#121A2B] px-3 py-2 text-xs font-medium text-slate-200 hover:border-sky-400">
+                <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-slate-700 bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-slate-200 hover:border-sky-400">
                   <Upload className="h-3.5 w-3.5 text-sky-400" />
                   Choose .json Backup File
                   <input type="file" accept=".json,application/json" onChange={handleFileImport} className="hidden" />
                 </label>
               </div>
 
-              <div className="space-y-2 rounded-md border border-slate-800 bg-[#0B111E] p-3.5">
+              <div className="space-y-2 rounded-md border border-slate-800 bg-[var(--bg-canvas)] p-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <label className="block text-xs font-medium text-slate-300">
                     Or Paste Backup JSON
@@ -1095,7 +1141,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   value={importPaste}
                   onChange={(e) => setImportPaste(e.target.value)}
                   placeholder='{"version":1,"profile":...}'
-                  className="w-full rounded-md border border-slate-700 bg-[#121A2B] px-2.5 py-1.5 text-xs font-mono-tabular text-slate-100 placeholder:text-slate-600 focus:border-sky-400 focus:outline-none"
+                  className="w-full rounded-md border border-slate-700 bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-mono-tabular text-slate-100 placeholder:text-slate-600 focus:border-sky-400 focus:outline-none"
                 />
                 <button
                   type="button"
@@ -1153,7 +1199,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
           </div>
 
           {/* Searchable Multi-Stream Logbook */}
-          <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-4">
+          <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="text-base font-semibold text-slate-100">Unified Activity &amp; Field Note Archive</h3>
               <div className="flex flex-wrap items-center gap-2">
@@ -1164,13 +1210,13 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                     value={logSearch}
                     onChange={(e) => setLogSearch(e.target.value)}
                     placeholder="Filter logs & notes..."
-                    className="rounded-md border border-slate-700 bg-[#0B111E] pl-8 pr-3 py-1.5 text-xs text-slate-100"
+                    className="rounded-md border border-slate-700 bg-[var(--bg-canvas)] pl-8 pr-3 py-1.5 text-xs text-slate-100"
                   />
                 </div>
                 <select
                   value={logKind}
                   onChange={(e) => setLogKind(e.target.value as typeof logKind)}
-                  className="rounded-md border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-200"
+                  className="rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-200"
                 >
                   <option value="all">All Streams</option>
                   <option value="daily">Daily Check-Ins ({state.dailyLogs.length})</option>
@@ -1199,7 +1245,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   .map((d) => (
                     <div
                       key={d.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-800 bg-[#0B111E] px-3.5 py-2.5 text-xs"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-800 bg-[var(--bg-canvas)] px-3.5 py-2.5 text-xs"
                     >
                       <div>
                         <span className="font-semibold text-sky-300">Drill · {d.drillName}</span>
@@ -1228,7 +1274,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   .map((n) => (
                     <div
                       key={n.id}
-                      className="flex items-start justify-between gap-3 rounded-md border border-slate-800 bg-[#0B111E] px-3.5 py-2.5 text-xs"
+                      className="flex items-start justify-between gap-3 rounded-md border border-slate-800 bg-[var(--bg-canvas)] px-3.5 py-2.5 text-xs"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2 text-amber-300 font-semibold">
@@ -1265,7 +1311,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   .map((qd) => (
                     <div
                       key={qd.id}
-                      className="rounded-md border border-slate-800 bg-[#0B111E] px-3.5 py-2.5 text-xs space-y-1"
+                      className="rounded-md border border-slate-800 bg-[var(--bg-canvas)] px-3.5 py-2.5 text-xs space-y-1"
                     >
                       <div className="flex items-center justify-between text-slate-300">
                         <span className="font-semibold text-emerald-300">
@@ -1291,7 +1337,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   .map((d) => (
                     <div
                       key={d.id}
-                      className="flex items-center justify-between gap-2 rounded-md border border-slate-800 bg-[#0B111E] px-3.5 py-2 text-xs"
+                      className="flex items-center justify-between gap-2 rounded-md border border-slate-800 bg-[var(--bg-canvas)] px-3.5 py-2 text-xs"
                     >
                       <div>
                         <span className="font-semibold text-slate-200">{symbolDisplay(d.symbol)}</span>
@@ -1324,7 +1370,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   .map((b) => (
                     <div
                       key={b.id}
-                      className="flex items-center justify-between rounded-md border border-slate-800 bg-[#0B111E] px-3.5 py-2 text-xs"
+                      className="flex items-center justify-between rounded-md border border-slate-800 bg-[var(--bg-canvas)] px-3.5 py-2 text-xs"
                     >
                       <span className="font-semibold text-slate-200">
                         Boss Test · {bandLabel(b.band)}
@@ -1345,7 +1391,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   .map((f) => (
                     <div
                       key={f.id}
-                      className="rounded-md border border-slate-800 bg-[#0B111E] px-3.5 py-2.5 text-xs space-y-1"
+                      className="rounded-md border border-slate-800 bg-[var(--bg-canvas)] px-3.5 py-2.5 text-xs space-y-1"
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-semibold text-amber-300">
@@ -1371,7 +1417,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   .map((s) => (
                     <div
                       key={s.id}
-                      className="flex items-center justify-between rounded-md border border-slate-800 bg-[#0B111E] px-3.5 py-2 text-xs"
+                      className="flex items-center justify-between rounded-md border border-slate-800 bg-[var(--bg-canvas)] px-3.5 py-2 text-xs"
                     >
                       <div>
                         <span className="font-semibold text-emerald-300">Study Loop · {s.topic}</span>
@@ -1395,7 +1441,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   .map((a) => (
                     <div
                       key={a.id}
-                      className="rounded-md border border-slate-800 bg-[#0B111E] px-3.5 py-2 text-xs"
+                      className="rounded-md border border-slate-800 bg-[var(--bg-canvas)] px-3.5 py-2 text-xs"
                     >
                       <span className="font-semibold text-rose-300">Blindspot · {a.biasName}</span>
                       <span className="mx-1.5 text-slate-600">·</span>
@@ -1414,7 +1460,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                   .map((p) => (
                     <div
                       key={p.id}
-                      className="rounded-md border border-slate-800 bg-[#0B111E] px-3.5 py-2 text-xs"
+                      className="rounded-md border border-slate-800 bg-[var(--bg-canvas)] px-3.5 py-2 text-xs"
                     >
                       <span className="font-semibold text-sky-300">Pattern ({p.glyph}) · {p.title}</span>
                       <p className="text-slate-400">{p.coreMechanism}</p>

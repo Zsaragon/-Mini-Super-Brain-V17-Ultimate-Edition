@@ -27,6 +27,13 @@ import {
 } from '../data/visualSemantics';
 import type { ForgeTowerRun, RootNeed, ViewLens } from '../types/cos';
 import { DeepDiveButton, DeepDiveText } from './DeepDive';
+import { FOOL_FORGE_STATION_PLAIN, FOOL_MODE_CORE } from '../data/foolModeData';
+import {
+  OneRuleAnchor,
+  ScienceNotesDrawer,
+  ThompsonReassuranceBanner,
+  useReadingTone,
+} from './FoolModeKit';
 
 interface ForgeTowerStudioProps {
   lens: ViewLens;
@@ -263,10 +270,34 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
     inspectedStation !== activeRun.currentStation &&
     inspectedStation <= activeRun.currentStation;
 
+  const { isFoolMode } = useReadingTone();
+  const activeStationPlain = FOOL_FORGE_STATION_PLAIN[inspectedStation];
+
   return (
     <div className="space-y-6">
+      {isFoolMode && (
+        <div className="space-y-2.5">
+          <ThompsonReassuranceBanner
+            headline="No panic—we sort one messy thought at a time."
+            body={FOOL_MODE_CORE.forgeIntro}
+            compact
+          />
+          <OneRuleAnchor compact />
+          {activeStationPlain && (
+            <div className="rounded-md border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2.5 text-xs space-y-0.5">
+              <div className="font-semibold text-emerald-300">
+                Current Stop ({inspectedSpec.crewTitle}) — Why It Helps:
+              </div>
+              <p className="text-slate-200 leading-relaxed">
+                {activeStationPlain.why}{' '}
+                <span className="text-amber-200 font-medium">{activeStationPlain.cue}</span>
+              </p>
+            </div>
+          )}
+        </div>
+      )}
       {/* Header + Tower Motto + Prerequisites Strip */}
-      <div className="rounded-lg border border-amber-500/35 bg-[#121A2B] p-5 space-y-4">
+      <div className="rounded-lg border border-amber-500/35 bg-[var(--bg-surface)] p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-400">
@@ -276,11 +307,28 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
             <h3 className="font-editorial text-xl sm:text-2xl font-semibold text-slate-50">
               "{FORGE_TOWER_MOTTO}"
             </h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              {lens === 'crew'
-                ? 'Three distinct vertical floors keep emotional cleaning, true-north anchoring, and deep strategic analysis in separate locked rooms so logic cannot talk you out of gut truth.'
-                : 'Enforces strict vertical modularity: Layer 1 affect clearance (Gate ≤5/10 + Incinerator), Layer 2 phonological ROOT anchoring (Mirror Gate + Compass), and Layer 3 high-load architecture (Three-Wall Flood → Temporal Corridor → Hexagonal Table → ~200ms Lock Wall).'}
-            </p>
+            {isFoolMode ? (
+              <div className="space-y-2">
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  Three quiet floors keep cooling off, finding what really matters, and planning your next real step in separate rooms—so hurried logic never talks over your honest gut.
+                </p>
+                <ScienceNotesDrawer
+                  title="For the Curious (Science Notes)"
+                  leadIn="Optional — why separating these 3 floors works in the brain."
+                  defaultOpen={false}
+                >
+                  <p className="text-slate-300 leading-relaxed">
+                    Enforces strict vertical modularity: Layer 1 affect clearance (Gate ≤5/10 + Incinerator), Layer 2 phonological ROOT anchoring (Mirror Gate + Compass), and Layer 3 high-load architecture (Three-Wall Flood → Temporal Corridor → Hexagonal Table → ~200ms Lock Wall).
+                  </p>
+                </ScienceNotesDrawer>
+              </div>
+            ) : (
+              <p className="text-xs text-slate-400 leading-relaxed">
+                {lens === 'crew'
+                  ? 'Three distinct vertical floors keep emotional cleaning, true-north anchoring, and deep strategic analysis in separate locked rooms so logic cannot talk you out of gut truth.'
+                  : 'Enforces strict vertical modularity: Layer 1 affect clearance (Gate ≤5/10 + Incinerator), Layer 2 phonological ROOT anchoring (Mirror Gate + Compass), and Layer 3 high-load architecture (Three-Wall Flood → Temporal Corridor → Hexagonal Table → ~200ms Lock Wall).'}
+              </p>
+            )}
           </div>
 
           <form onSubmit={startNewRun} className="flex gap-2 w-full lg:w-auto">
@@ -289,7 +337,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="Enter tough decision to climb..."
-              className="flex-1 lg:w-64 rounded-md border border-slate-700 bg-[#0B111E] px-3 py-2 text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
+              className="flex-1 lg:w-64 rounded-md border border-slate-700 bg-[var(--bg-canvas)] px-3 py-2 text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
             />
             <button
               type="submit"
@@ -319,7 +367,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
       </div>
 
       {/* Mobile-Only View Switcher (Eliminates vertical scroll between Cutaway & Active Room) */}
-      <div className="lg:hidden grid grid-cols-2 gap-2 rounded-lg border border-slate-700/60 bg-[#121A2B] p-1.5">
+      <div className="lg:hidden grid grid-cols-2 gap-2 rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-1.5">
         <button
           type="button"
           onClick={() => setMobilePane('controls')}
@@ -348,7 +396,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         {/* LEFT ZONE: Interactive Cutaway Map / Vector Schematic + Room Inspector */}
         <div className={`${mobilePane === 'map' ? 'block' : 'hidden'} lg:block lg:col-span-5 space-y-4`}>
-          <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-4 space-y-3">
+          <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <button
@@ -357,7 +405,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                   className={`rounded px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                     mapView === 'poster'
                       ? 'bg-sky-500 text-slate-950 font-semibold'
-                      : 'bg-[#0B111E] text-slate-300 border border-slate-700 hover:border-slate-500'
+                      : 'bg-[var(--bg-canvas)] text-slate-300 border border-slate-700 hover:border-slate-500'
                   }`}
                 >
                   Poster Cutaway
@@ -368,7 +416,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                   className={`rounded px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                     mapView === 'schematic'
                       ? 'bg-sky-500 text-slate-950 font-semibold'
-                      : 'bg-[#0B111E] text-slate-300 border border-slate-700 hover:border-slate-500'
+                      : 'bg-[var(--bg-canvas)] text-slate-300 border border-slate-700 hover:border-slate-500'
                   }`}
                 >
                   Vector Schematic
@@ -383,7 +431,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                   className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap shrink-0 ${
                     showCorrectiveLabels
                       ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                      : 'border-slate-700 bg-[#0B111E] text-slate-400'
+                      : 'border-slate-700 bg-[var(--bg-canvas)] text-slate-400'
                   }`}
                 >
                   {showCorrectiveLabels ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
@@ -393,7 +441,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
             </div>
 
             {mapView === 'poster' ? (
-              <div className="relative overflow-hidden rounded-lg border border-slate-700/70 bg-[#080D17]">
+              <div className="relative overflow-hidden rounded-lg border border-[var(--border-frame)] bg-[var(--bg-canvas)]">
                 {!posterError ? (
                   <>
                     <img
@@ -436,14 +484,14 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                           } ${isInspected && !isCurrent ? 'ring-2 ring-amber-400/80' : ''}`}
                         >
                           <span
-                            className={`absolute top-1 left-1 rounded px-1.5 py-0.5 text-[10px] font-semibold tracking-tight backdrop-blur-sm ${
+                            className={`absolute top-1 left-1 rounded px-1.5 py-0.5 text-[11px] font-semibold tracking-tight backdrop-blur-sm ${
                               isCurrent
                                 ? 'bg-sky-500 text-slate-950'
                                 : isCleared
                                 ? 'bg-emerald-950/90 text-emerald-300 border border-emerald-500/50'
                                 : isInspected
                                 ? 'bg-amber-400 text-slate-950'
-                                : 'bg-[#0B111E]/80 text-slate-200 border border-slate-600/60 opacity-85 group-hover:opacity-100'
+                                : 'bg-[var(--bg-canvas)]/80 text-slate-200 border border-slate-600/60 opacity-85 group-hover:opacity-100'
                             }`}
                           >
                             {st.shortTag}
@@ -459,7 +507,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                         <div
                           style={{ top: '21.8%', left: '22.3%' }}
                           title="Corrective label: Room 4 left wall is ACT (Start / Move Toward)"
-                          className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded border border-emerald-400/80 bg-[#0B111E]/95 px-2 py-0.5 text-[11px] font-bold tracking-wider text-emerald-300 shadow-lg"
+                          className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded border border-emerald-400/80 bg-[var(--bg-canvas)]/95 px-2 py-0.5 text-[11px] font-bold tracking-wider text-emerald-300 shadow-lg"
                         >
                           ACT
                         </div>
@@ -467,7 +515,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                         <div
                           style={{ top: '61.5%', left: '67.7%' }}
                           title="Clarifies duplicate Growth ray: 5 ROOT veins are Safety, Connection, Growth, Freedom, and Meaning"
-                          className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded border border-sky-400/80 bg-[#0B111E]/95 px-1.5 py-0.5 text-[9px] font-semibold text-sky-200 shadow-lg whitespace-nowrap"
+                          className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded border border-sky-400/80 bg-[var(--bg-canvas)]/95 px-1.5 py-0.5 text-[11px] font-semibold text-sky-200 shadow-lg whitespace-nowrap"
                         >
                           5-Need Axis
                         </div>
@@ -489,7 +537,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
               </div>
             ) : (
               /* Vector Schematic Fallback / Alternative View */
-              <svg viewBox="0 0 780 235" className="w-full h-auto rounded-md border border-slate-800 bg-[#0B111E]">
+              <svg viewBox="0 0 780 235" className="w-full h-auto rounded-md border border-slate-800 bg-[var(--bg-canvas)]">
                 {/* Bypass Shaft Chute */}
                 <rect
                   x="20"
@@ -543,7 +591,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                     ? 'rgba(56,189,248,0.22)'
                     : isCleared
                     ? 'rgba(16,185,129,0.16)'
-                    : '#121A2B';
+                    : 'var(--bg-surface)';
                   const stroke = isCurrent
                     ? '#38BDF8'
                     : isInspected
@@ -584,11 +632,11 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                 })}
 
                 {/* Heat Indicator Bar bottom-right */}
-                <rect x="480" y="182" width="262" height="28" rx="4" fill="#121A2B" stroke="#334155" />
+                <rect x="480" y="182" width="262" height="28" rx="4" fill="var(--bg-surface)" stroke="#334155" />
                 <text x="492" y="200" fill="#94A3B8" fontSize="10">
                   ENTRY HEAT:
                 </text>
-                <rect x="572" y="190" width="120" height="10" rx="2" fill="#0B111E" stroke="#334155" />
+                <rect x="572" y="190" width="120" height="10" rx="2" fill="var(--bg-canvas)" stroke="#334155" />
                 <rect
                   x="572"
                   y="190"
@@ -617,7 +665,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
           {/* Interactive Station Inspector Card */}
           <div
             key={inspectedStation}
-            className={`rounded-lg border ${DOMAIN_PALETTES[FORGE_LAYER_VISUALS[inspectedSpec.layerNumber].color].border} bg-[#121A2B] p-4 space-y-2.5 text-xs animate-panel-reveal`}
+            className={`rounded-lg border ${DOMAIN_PALETTES[FORGE_LAYER_VISUALS[inspectedSpec.layerNumber].color].border} bg-[var(--bg-surface)] p-4 space-y-2.5 text-xs animate-panel-reveal`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
               <div>
@@ -659,7 +707,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
         {/* RIGHT ZONE: Layer-Grouped Climb Controls & Active Station Deck */}
         <div className={`${mobilePane === 'controls' ? 'block' : 'hidden'} lg:block lg:col-span-7 space-y-5`}>
           {!activeRun ? (
-            <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-6 space-y-5">
+            <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="space-y-1">
                   <span className="text-xs font-semibold uppercase tracking-wider text-sky-400">
@@ -685,7 +733,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                 {LAYER_GROUPS.map((grp) => (
                   <div
                     key={grp.layer}
-                    className="rounded-md border border-slate-800 bg-[#0B111E] p-4 space-y-2"
+                    className="rounded-md border border-slate-800 bg-[var(--bg-canvas)] p-4 space-y-2"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className={`text-xs font-semibold ${grp.accent}`}>{grp.title}</span>
@@ -703,7 +751,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                           className={`rounded border px-2.5 py-1 text-xs transition-colors ${
                             inspectedStation === st.idx
                               ? 'border-amber-400 bg-amber-500/15 text-amber-200 font-semibold'
-                              : 'border-slate-700 bg-[#121A2B] text-slate-300 hover:border-slate-500'
+                              : 'border-slate-700 bg-[var(--bg-surface)] text-slate-300 hover:border-slate-500'
                           }`}
                         >
                           {st.label}
@@ -715,7 +763,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
               </div>
             </div>
           ) : (
-            <div className="rounded-lg border border-slate-700/60 bg-[#121A2B] p-5 space-y-5">
+            <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5 space-y-5">
               {/* Climb Header & Compass Status */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50 pb-4">
                 <div>
@@ -756,9 +804,9 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                   return (
                   <div
                     key={grp.layer}
-                    className={`rounded-md border ${lPal.border} bg-[#0B111E] p-2.5 space-y-1.5`}
+                    className={`rounded-md border ${lPal.border} bg-[var(--bg-canvas)] p-2.5 space-y-1.5`}
                   >
-                    <div className="flex items-center justify-between gap-1 text-[10px]">
+                    <div className="flex items-center justify-between gap-1 text-[11px]">
                       <span className={`font-semibold uppercase tracking-wider ${grp.accent}`}>
                         {grp.title}
                       </span>
@@ -786,7 +834,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                                 ? 'border-sky-400 bg-sky-500/20 text-sky-200 font-semibold'
                                 : isCleared
                                 ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
-                                : 'border-slate-800 bg-[#121A2B] text-slate-500 hover:text-slate-300'
+                                : 'border-slate-800 bg-[var(--bg-surface)] text-slate-500 hover:text-slate-300'
                             }`}
                           >
                             {st.label}
@@ -800,7 +848,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
               </div>
 
               {bypassOpen && activeRun.status === 'in_progress' && (
-                <div className="rounded-md border border-rose-500/40 bg-[#0B111E] p-4 space-y-2.5">
+                <div className="rounded-md border border-rose-500/40 bg-[var(--bg-canvas)] p-4 space-y-2.5">
                   <p className="text-xs font-semibold text-rose-300">
                     Emergency Bypass Shaft — Realized you are solving the wrong underlying question?
                   </p>
@@ -813,7 +861,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                       value={bypassRealQuestion}
                       onChange={(e) => setBypassRealQuestion(e.target.value)}
                       placeholder="Real decision is [X]..."
-                      className="flex-1 min-w-[200px] rounded border border-slate-700 bg-[#121A2B] px-3 py-1.5 text-xs text-slate-100"
+                      className="flex-1 min-w-[200px] rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-slate-100"
                     />
                     <button
                       type="button"
@@ -834,7 +882,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
 
               {/* STATION 0: BINARY ENTRY GATE */}
               {activeRun.status === 'in_progress' && activeRun.currentStation === 0 && (
-                <div key="st-0" className="rounded-md bg-[#0B111E] p-5 border border-amber-500/35 space-y-4 animate-cockpit-enter">
+                <div key="st-0" className="rounded-md bg-[var(--bg-canvas)] p-5 border border-amber-500/35 space-y-4 animate-cockpit-enter">
                   <div className="flex items-center justify-between">
                     <div>
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-400">
@@ -872,7 +920,15 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                     <div className="rounded border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200 flex items-start gap-2">
                       <AlertOctagon className="w-4 h-4 shrink-0 mt-0.5" />
                       <div>
-                        <strong>Hard Stop (&gt;7/10):</strong> Do not enter any palace. Above 5/10 threat circuits block Double Fear excavation. Run the Mental Incineration Closet until heat drops below 7/10, then re-evaluate.
+                        {isFoolMode ? (
+                          <>
+                            <strong>Pause &amp; Cool Down (&gt;7/10):</strong> Hold off before stepping into the tower. When feelings run this loud, it is hard to see options clearly—cool down first in the Mental Incineration Closet until heat drops below 7/10, then check again.
+                          </>
+                        ) : (
+                          <>
+                            <strong>Hard Stop (&gt;7/10):</strong> Do not enter any palace. Above 5/10 threat circuits block Double Fear excavation. Run the Mental Incineration Closet until heat drops below 7/10, then re-evaluate.
+                          </>
+                        )}
                       </div>
                     </div>
                   )}
@@ -904,7 +960,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
 
               {/* STATION 1: THE INCINERATOR */}
               {activeRun.status === 'in_progress' && activeRun.currentStation === 1 && (
-                <div key="st-1" className="rounded-md bg-[#0B111E] p-5 border border-slate-800 space-y-4 animate-cockpit-enter">
+                <div key="st-1" className="rounded-md bg-[var(--bg-canvas)] p-5 border border-slate-800 space-y-4 animate-cockpit-enter">
                   <div>
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-400">
                       Layer 1 · Substrate
@@ -922,7 +978,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                     value={activeRun.incineratedEmotion}
                     onChange={(e) => updateActive({ incineratedEmotion: e.target.value })}
                     placeholder="Exact 1-word emotion burned to ash (e.g., Ashamed, Dread)..."
-                    className="w-full rounded border border-slate-700 bg-[#121A2B] px-3 py-2 text-sm text-slate-100"
+                    className="w-full rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-2 text-sm text-slate-100"
                   />
                   <button
                     type="button"
@@ -938,7 +994,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
 
               {/* STATION 2: MIRROR GATE (ONE LOOK ONLY) & STAIRCASE 2 */}
               {activeRun.status === 'in_progress' && activeRun.currentStation === 2 && (
-                <div key="st-2" className="rounded-md bg-[#0B111E] p-5 border border-slate-800 space-y-4 animate-cockpit-enter">
+                <div key="st-2" className="rounded-md bg-[var(--bg-canvas)] p-5 border border-slate-800 space-y-4 animate-cockpit-enter">
                   <div>
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-400">
                       Layer 2 · Anchor
@@ -966,7 +1022,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                       className={`rounded-md border p-3 text-left text-xs transition-colors ${
                         activeRun.mirrorState === 'clear'
                           ? 'border-emerald-400 bg-emerald-500/15 text-emerald-100'
-                          : 'border-slate-700 bg-[#121A2B] text-slate-300 hover:border-emerald-500/60'
+                          : 'border-slate-700 bg-[var(--bg-surface)] text-slate-300 hover:border-emerald-500/60'
                       }`}
                     >
                       <div className="font-semibold text-emerald-300 flex items-center gap-1.5">
@@ -990,7 +1046,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                       className={`rounded-md border p-3 text-left text-xs transition-colors ${
                         mirrorFork !== 'none' || activeRun.mirrorState === 'clouded_nameable'
                           ? 'border-amber-400 bg-amber-500/15 text-amber-100'
-                          : 'border-slate-700 bg-[#121A2B] text-slate-300 hover:border-amber-500/60'
+                          : 'border-slate-700 bg-[var(--bg-surface)] text-slate-300 hover:border-amber-500/60'
                       }`}
                     >
                       <div className="font-semibold text-amber-300">🌫️ Clouded → Nameable?</div>
@@ -1004,7 +1060,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                   {(mirrorFork === 'clouded_prompt' ||
                     mirrorFork === 'clouded_yes' ||
                     activeRun.mirrorState === 'clouded_nameable') && (
-                    <div className="rounded-md border border-amber-500/40 bg-[#121A2B] p-4 space-y-3 text-xs">
+                    <div className="rounded-md border border-amber-500/40 bg-[var(--bg-surface)] p-4 space-y-3 text-xs">
                       <div className="font-semibold text-amber-200">
                         Clouded Diagnostic: Can you name this fog in one crisp word right now?
                       </div>
@@ -1015,7 +1071,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                           className={`rounded border px-3 py-1.5 font-semibold ${
                             mirrorFork === 'clouded_yes' || activeRun.mirrorCheckDone
                               ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
-                              : 'border-slate-700 bg-[#0B111E] text-slate-200 hover:border-emerald-500/50'
+                              : 'border-slate-700 bg-[var(--bg-canvas)] text-slate-200 hover:border-emerald-500/50'
                           }`}
                         >
                           Yes — Nameable Emotion
@@ -1045,7 +1101,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                               value={activeRun.cloudedEmotionNote || ''}
                               onChange={(e) => updateActive({ cloudedEmotionNote: e.target.value })}
                               placeholder="1-word emotion (e.g., Resentful, Guilty)..."
-                              className="flex-1 min-w-[200px] rounded border border-slate-700 bg-[#0B111E] px-3 py-1.5 text-xs text-slate-100"
+                              className="flex-1 min-w-[200px] rounded border border-slate-700 bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-slate-100"
                             />
                             <button
                               type="button"
@@ -1086,7 +1142,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
 
               {/* STATION 3: THE ROOT STONE & THE COMPASS */}
               {activeRun.status === 'in_progress' && activeRun.currentStation === 3 && (
-                <div key="st-3" className="rounded-md bg-[#0B111E] p-5 border border-slate-800 space-y-4 animate-cockpit-enter">
+                <div key="st-3" className="rounded-md bg-[var(--bg-canvas)] p-5 border border-slate-800 space-y-4 animate-cockpit-enter">
                   <div>
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-400">
                       Layer 2 · Anchor
@@ -1106,7 +1162,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                         <div
                           key={n.key}
                           className={`rounded p-3 border space-y-1.5 transition-colors ${
-                            chosen ? nv.activeSurface : 'bg-[#121A2B] border-slate-800'
+                            chosen ? nv.activeSurface : 'bg-[var(--bg-surface)] border-slate-800'
                           }`}
                         >
                           <div className={`text-xs font-semibold flex items-center gap-1 ${nv.veinText}`}>
@@ -1127,7 +1183,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                                 },
                               })
                             }
-                            className="w-full rounded border border-slate-700 bg-[#0B111E] px-2 py-1 font-mono-tabular text-xs text-slate-100"
+                            className="w-full rounded border border-slate-700 bg-[var(--bg-canvas)] px-2 py-1 font-mono-tabular text-xs text-slate-100"
                           />
                         </div>
                       );
@@ -1144,7 +1200,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                     <select
                       value={activeRun.rootNeed}
                       onChange={(e) => updateActive({ rootNeed: e.target.value as RootNeed })}
-                      className="rounded border border-slate-700 bg-[#121A2B] px-3 py-2 text-xs text-slate-100"
+                      className="rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-2 text-xs text-slate-100"
                     >
                       <option value="">🧭 Select Locked ROOT Need...</option>
                       {NEEDS.map((n) => (
@@ -1158,7 +1214,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                       value={activeRun.rootReason}
                       onChange={(e) => updateActive({ rootReason: e.target.value })}
                       placeholder="Because [specific honest reason]..."
-                      className="rounded border border-slate-700 bg-[#121A2B] px-3 py-2 text-xs text-slate-100"
+                      className="rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-2 text-xs text-slate-100"
                     />
                   </div>
 
@@ -1193,7 +1249,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                 const waitFilled = activeRun.waitWall.filter((x) => x.trim()).length;
                 const allWallsHaveEntry = actFilled >= 1 && stopFilled >= 1 && waitFilled >= 1;
                 return (
-                  <div key="st-4" className="rounded-md bg-[#0B111E] p-5 border border-slate-800 space-y-4 animate-cockpit-enter">
+                  <div key="st-4" className="rounded-md bg-[var(--bg-canvas)] p-5 border border-slate-800 space-y-4 animate-cockpit-enter">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
@@ -1218,7 +1274,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                         { key: 'stopWall' as const, label: '🔴 Wall 2 · STOP (Quit / End)', count: stopFilled, color: 'text-rose-300', boxBorder: 'border-rose-500/30' },
                         { key: 'waitWall' as const, label: '🟡 Wall 3 · WAIT (Delay / Watch)', count: waitFilled, color: 'text-amber-300', boxBorder: 'border-amber-500/30' },
                       ].map((wall) => (
-                        <div key={wall.key} className={`rounded bg-[#121A2B] p-3 border ${wall.boxBorder} space-y-2`}>
+                        <div key={wall.key} className={`rounded bg-[var(--bg-surface)] p-3 border ${wall.boxBorder} space-y-2`}>
                           <div className="flex items-center justify-between gap-1">
                             <span className={`text-xs font-semibold ${wall.color}`}>{wall.label}</span>
                             <span className="font-mono-tabular text-[11px] text-slate-400">{wall.count}/3</span>
@@ -1234,7 +1290,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                                 updateActive({ [wall.key]: next });
                               }}
                               placeholder={`Option ${idx + 1}...`}
-                              className="w-full rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-100"
+                              className="w-full rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-100"
                             />
                           ))}
                         </div>
@@ -1246,10 +1302,10 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                       value={activeRun.convergenceInsight}
                       onChange={(e) => updateActive({ convergenceInsight: e.target.value })}
                       placeholder="Wall Convergence Scan (v2.1): Do options across ACT/STOP/WAIT share one underlying move?"
-                      className="w-full rounded border border-slate-700 bg-[#121A2B] px-3 py-2 text-xs text-slate-100"
+                      className="w-full rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-2 text-xs text-slate-100"
                     />
 
-                    <div className="rounded border border-amber-500/30 bg-[#121A2B] p-4 space-y-3">
+                    <div className="rounded border border-amber-500/30 bg-[var(--bg-surface)] p-4 space-y-3">
                       <div className="text-xs font-semibold text-amber-300">
                         Double Fear Excavation (The Most Important Moment in the Tower)
                       </div>
@@ -1262,7 +1318,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                           value={activeRun.doubleFear1}
                           onChange={(e) => updateActive({ doubleFear1: e.target.value })}
                           placeholder="Surface uncomfortable option..."
-                          className="w-full rounded border border-slate-700 bg-[#0B111E] px-3 py-2 text-xs text-slate-100"
+                          className="w-full rounded border border-slate-700 bg-[var(--bg-canvas)] px-3 py-2 text-xs text-slate-100"
                         />
                       </div>
 
@@ -1292,7 +1348,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                               ? 'Write the identity-shift option...'
                               : 'Complete the mandatory 3-second silent pause to unlock Pass 2...'
                           }
-                          className="w-full rounded border border-slate-700 bg-[#0B111E] px-3 py-2 text-xs text-slate-100 disabled:opacity-50"
+                          className="w-full rounded border border-slate-700 bg-[var(--bg-canvas)] px-3 py-2 text-xs text-slate-100 disabled:opacity-50"
                         />
                       </div>
                     </div>
@@ -1318,7 +1374,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
 
               {/* STATION 5: THE TEMPORAL CORRIDOR */}
               {activeRun.status === 'in_progress' && activeRun.currentStation === 5 && (
-                <div key="st-5" className="rounded-md bg-[#0B111E] p-5 border border-slate-800 space-y-4 animate-cockpit-enter">
+                <div key="st-5" className="rounded-md bg-[var(--bg-canvas)] p-5 border border-slate-800 space-y-4 animate-cockpit-enter">
                   <div>
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
                       Layer 3 · Architecture
@@ -1336,7 +1392,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                       { key: 'holdWord' as const, label: 'HOLD · cost of delay', color: 'text-amber-300' },
                       { key: 'exitWord' as const, label: 'EXIT · opposite decision', color: 'text-sky-300' },
                     ].map((r) => (
-                      <div key={r.key} className="rounded bg-[#121A2B] p-3 border border-slate-800">
+                      <div key={r.key} className="rounded bg-[var(--bg-surface)] p-3 border border-slate-800">
                         <label className={`block text-xs font-semibold mb-1.5 ${r.color}`}>{r.label}</label>
                         <input
                           type="text"
@@ -1347,7 +1403,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                             })
                           }
                           placeholder="1-word somatic signal..."
-                          className="w-full rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-100"
+                          className="w-full rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-100"
                         />
                       </div>
                     ))}
@@ -1370,7 +1426,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
 
               {/* STATION 6: THE HEXAGONAL TABLE */}
               {activeRun.status === 'in_progress' && activeRun.currentStation === 6 && (
-                <div key="st-6" className="rounded-md bg-[#0B111E] p-5 border border-slate-800 space-y-4 animate-cockpit-enter">
+                <div key="st-6" className="rounded-md bg-[var(--bg-canvas)] p-5 border border-slate-800 space-y-4 animate-cockpit-enter">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
@@ -1398,7 +1454,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                       { key: 'green' as const, label: '🟢 Green Chair · TRANSFORMATION (Not Softening)' },
                       { key: 'blue' as const, label: '🔵 Blue Chair · Timing & Missing Data' },
                     ].map((c) => (
-                      <div key={c.key} className="rounded bg-[#121A2B] p-3 border border-slate-800">
+                      <div key={c.key} className="rounded bg-[var(--bg-surface)] p-3 border border-slate-800">
                         <label className="block text-xs font-semibold text-slate-200 mb-1.5">{c.label}</label>
                         <input
                           type="text"
@@ -1409,7 +1465,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                             })
                           }
                           placeholder="Audit note..."
-                          className="w-full rounded border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-slate-100"
+                          className="w-full rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-100"
                         />
                       </div>
                     ))}
@@ -1428,7 +1484,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
 
               {/* STATION 7: THE LOCK WALL */}
               {activeRun.status === 'in_progress' && activeRun.currentStation === 7 && (
-                <div key="st-7" className="rounded-md bg-[#0B111E] p-5 border border-slate-800 space-y-4 animate-cockpit-enter">
+                <div key="st-7" className="rounded-md bg-[var(--bg-canvas)] p-5 border border-slate-800 space-y-4 animate-cockpit-enter">
                   <div>
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
                       Layer 3 · Architecture
@@ -1448,27 +1504,27 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                       value={activeRun.lockWallOption}
                       onChange={(e) => updateActive({ lockWallOption: e.target.value })}
                       placeholder="I choose [specific option]..."
-                      className="rounded border border-slate-700 bg-[#121A2B] px-3 py-2 text-xs text-slate-100"
+                      className="rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-2 text-xs text-slate-100"
                     />
                     <input
                       type="text"
                       value={activeRun.lockWallClockTime}
                       onChange={(e) => updateActive({ lockWallClockTime: e.target.value })}
                       placeholder="Lock Time (e.g. 5:30 PM)..."
-                      className="rounded border border-slate-700 bg-[#121A2B] px-3 py-2 text-xs text-slate-100"
+                      className="rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-2 text-xs text-slate-100"
                     />
                     <input
                       type="text"
                       value={activeRun.lockWallFirstAction}
                       onChange={(e) => updateActive({ lockWallFirstAction: e.target.value })}
                       placeholder="<5m external trace (send text/email)..."
-                      className="rounded border border-slate-700 bg-[#121A2B] px-3 py-2 text-xs text-slate-100"
+                      className="rounded border border-slate-700 bg-[var(--bg-surface)] px-3 py-2 text-xs text-slate-100"
                     />
                   </div>
 
                   {lockValidationError && <p className="text-xs text-rose-400">{lockValidationError}</p>}
 
-                  <div className="rounded border border-sky-500/30 bg-[#121A2B] p-3 text-xs">
+                  <div className="rounded border border-sky-500/30 bg-[var(--bg-surface)] p-3 text-xs">
                     <span className="text-[11px] uppercase tracking-wider text-sky-400 font-semibold">
                       Live Stone Inscription Preview
                     </span>
@@ -1554,7 +1610,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                         max={10}
                         value={activeRun.satisfaction30Day ?? ''}
                         onChange={(e) => updateActive({ satisfaction30Day: Number(e.target.value) })}
-                        className="w-14 rounded border border-slate-700 bg-[#0B111E] px-2 py-0.5 font-mono-tabular text-xs"
+                        className="w-14 rounded border border-slate-700 bg-[var(--bg-canvas)] px-2 py-0.5 font-mono-tabular text-xs"
                       />
                     </label>
                   </div>
@@ -1571,7 +1627,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
           )}
 
           {/* Post-Tower Archive & 30/90-Day Audit Log */}
-          <div className="rounded-lg border border-slate-700/50 bg-[#121A2B] p-5">
+          <div className="rounded-lg border border-slate-700/50 bg-[var(--bg-surface)] p-5">
             <div className="flex items-center justify-between border-b border-slate-700/50 pb-3">
               <h4 className="text-sm font-semibold text-slate-100">
                 Post-Tower Diagnostic Log &amp; 30/90-Day Audits

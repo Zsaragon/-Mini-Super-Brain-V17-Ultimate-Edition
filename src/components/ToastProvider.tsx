@@ -133,7 +133,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 pausedRef.current.delete(toast.id);
                 scheduleAutoDismiss(toast.id, 2400);
               }}
-              className={`pointer-events-auto flex items-center justify-between gap-3 rounded-lg border ${style.border} bg-[#121A2B]/95 px-3.5 py-2.5 shadow-2xl backdrop-blur-md animate-panel-reveal`}
+              className={`pointer-events-auto flex items-center justify-between gap-3 rounded-lg border ${style.border} bg-[var(--bg-surface)] px-3.5 py-2.5 shadow-2xl backdrop-blur-md animate-panel-reveal`}
             >
               <div className="flex min-w-0 items-start gap-2.5">
                 <div className="mt-0.5">{style.icon}</div>
@@ -153,7 +153,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                       toast.onAction?.();
                       dismissToast(toast.id);
                     }}
-                    className="inline-flex min-h-[34px] items-center gap-1 rounded-md border border-sky-400/50 bg-sky-500/15 px-2.5 py-1 text-xs font-semibold text-sky-200 hover:bg-sky-500/25 transition-colors whitespace-nowrap"
+                    className="inline-flex min-h-[34px] items-center gap-1 rounded-md border border-[var(--border-frame-strong)] bg-[var(--accent-active-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-active-text)] transition-colors whitespace-nowrap"
                   >
                     <RotateCcw className="h-3 w-3" />
                     <span>{toast.actionLabel || 'Undo'}</span>

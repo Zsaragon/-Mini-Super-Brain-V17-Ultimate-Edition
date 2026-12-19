@@ -449,9 +449,11 @@ export const HLAB_PROTOCOLS: HLabProtocol[] = [
       '2. Pair the Digits: Split any number into 2-digit chunks (e.g., 1492 → 14 + 92 → T/R + P/N).',
       '3. Add Vowels for Concrete Nouns: Turn consonants into physical objects you can see and break (T/R = TiRe · P/N = PeN).',
       '4. Fuse with SASEB & Reverse Check: Smash objects vividly onto your Palace 3 spot, then decode consonants back into exact digits.',
+      '5. Stage 2 Speed Upgrade · Pre-Locked 00–99 Bank (<1s Gate): Convert every 2-digit number (00–99) into ONE permanent, unchangeable concrete noun (e.g., 00=sauce, 01=suit, 42=rain) for <1-second instant recognition with zero live consonant translation.',
+      '6. Optional PAO Turbo Mode (6 Digits / 1 Palace Spot): Assign each 00–99 number a fixed Person, Action, and Object, then fuse Person (#1) + Action (#2) + Object (#3) into one SASEB scene at a single palace spot (e.g., 19-42-88 = Person #19 performing Action #42 on/with Object #88).',
     ],
-    targetsAndGate: 'Convert any random 6-digit number into 3 linked SASEB images in under 15 seconds with 100% reverse-decoding accuracy.',
-    realWorldTransfer: 'Phase 6 upgrade inside Palace 3 (Kitchen/Dining) for formulas, dates, pin codes, constants, and stats.',
+    targetsAndGate: 'Stage 1: Convert any random 6-digit number into 3 linked SASEB images in <15s (100% reverse check). Stage 2 Speed Upgrade: <1s instant recognition per 2-digit pair on your pre-locked 00–99 bank (+ optional PAO 6 digits / 1 palace spot).',
+    realWorldTransfer: 'Phase 6 upgrade inside Palace 3 (Kitchen/Dining) for formulas, dates, pin codes, constants, and high-density timelines.',
     interactiveDrillId: 'majorsystem',
   },
 
@@ -932,6 +934,71 @@ export const MAJOR_SYSTEM_TABLE: MajorSystemDigit[] = [
   { digit: '9', consonants: 'p, b', memoryHook: 'Mirror image of P', sampleWords: '91=BaT · 92=PeN · 94=PeaR' },
 ];
 
+export const MAJOR_SYSTEM_00_99_BANK: Record<string, string> = {
+  '00': 'Sauce', '01': 'Suit', '02': 'Sun', '03': 'Sumo', '04': 'Sewer',
+  '05': 'Seal', '06': 'Sushi', '07': 'Sock', '08': 'Sofa', '09': 'Soap',
+  '10': 'Toes', '11': 'Toad', '12': 'Tin', '13': 'Tomb', '14': 'Tire',
+  '15': 'Tail', '16': 'Dish', '17': 'Duck', '18': 'Dove', '19': 'Tub',
+  '20': 'Nose', '21': 'Net', '22': 'Nun', '23': 'Gnome', '24': 'Nero',
+  '25': 'Nail', '26': 'Notch', '27': 'Neck', '28': 'Knife', '29': 'Knob',
+  '30': 'Moose', '31': 'Mat', '32': 'Moon', '33': 'Mummy', '34': 'Mower',
+  '35': 'Mule', '36': 'Match', '37': 'Mic', '38': 'Movie', '39': 'Map',
+  '40': 'Rose', '41': 'Rat', '42': 'Rain', '43': 'Ram', '44': 'Rower',
+  '45': 'Rail', '46': 'Roach', '47': 'Rock', '48': 'Roof', '49': 'Rope',
+  '50': 'Lace', '51': 'Lid', '52': 'Lion', '53': 'Loom', '54': 'Lure',
+  '55': 'Lily', '56': 'Leech', '57': 'Lock', '58': 'Leaf', '59': 'Lip',
+  '60': 'Cheese', '61': 'Jet', '62': 'Chain', '63': 'Jam', '64': 'Jar',
+  '65': 'Jail', '66': 'Judge', '67': 'Chalk', '68': 'Chef', '69': 'Ship',
+  '70': 'Case', '71': 'Cat', '72': 'Can', '73': 'Comb', '74': 'Car',
+  '75': 'Coal', '76': 'Cage', '77': 'Cake', '78': 'Cave', '79': 'Cap',
+  '80': 'Vase', '81': 'Foot', '82': 'Fan', '83': 'Foam', '84': 'Fire',
+  '85': 'File', '86': 'Fish', '87': 'Vac', '88': 'Fife', '89': 'Fob',
+  '90': 'Bus', '91': 'Bat', '92': 'Pen', '93': 'Bomb', '94': 'Bear',
+  '95': 'Bell', '96': 'Peach', '97': 'Puck', '98': 'Beef', '99': 'Baby',
+};
+
+export interface MajorPaoEntry {
+  person: string;
+  action: string;
+  object: string;
+}
+
+export const MAJOR_SYSTEM_PAO_STARTER: Record<string, MajorPaoEntry> = {
+  '00': { person: 'Sausage Chef', action: 'Squirting', object: 'Hot Sauce Bottle' },
+  '01': { person: 'Secret Agent', action: 'Tailoring', object: 'Tuxedo Suit' },
+  '14': { person: 'Thor', action: 'Spinning', object: 'Burning Tire' },
+  '19': { person: 'Tubby Viking', action: 'Splashing inside', object: 'Copper Bathtub' },
+  '42': { person: 'Rainmaker', action: 'Drenching', object: 'Storm Cloud' },
+  '88': { person: 'Firefighter', action: 'Blowing', object: 'Silver Fife Flute' },
+  '92': { person: 'Penguin', action: 'Signing with', object: 'Fountain Pen' },
+};
+
+export interface FormulaSymbolEntry {
+  symbol: string;
+  name: string;
+  group: 'operator' | 'constant';
+  defaultImage: string;
+}
+
+export const FORMULA_SYMBOL_LEXICON: FormulaSymbolEntry[] = [
+  { symbol: '+', name: 'Plus / Addition', group: 'operator', defaultImage: 'Glowing Swiss Red Cross medic box' },
+  { symbol: '−', name: 'Minus / Subtraction', group: 'operator', defaultImage: 'Laser beam slicing horizontally through the spot' },
+  { symbol: '×', name: 'Multiply', group: 'operator', defaultImage: 'Twin crossed samurai swords clashing' },
+  { symbol: '÷', name: 'Divide', group: 'operator', defaultImage: 'Cleaver chopping between two floating orbs' },
+  { symbol: '=', name: 'Equals', group: 'operator', defaultImage: 'Heavy twin railroad steel tracks locking together' },
+  { symbol: '≠', name: 'Not Equal', group: 'operator', defaultImage: 'Sparks flying off slashed steel tracks' },
+  { symbol: '√', name: 'Square Root', group: 'operator', defaultImage: 'Giant glowing green tree root bursting up' },
+  { symbol: '∫', name: 'Integral', group: 'operator', defaultImage: 'Tall golden violin S-scroll (sea-serpent)' },
+  { symbol: '∑', name: 'Summation (Sigma)', group: 'operator', defaultImage: 'Zigzag lightning jaw crushing items together' },
+  { symbol: 'π', name: 'Pi', group: 'constant', defaultImage: 'Steaming cherry pie splattering the wall' },
+  { symbol: 'e', name: "Euler's Number (e)", group: 'constant', defaultImage: 'Electric eel sparking blue lightning' },
+  { symbol: 'α', name: 'Alpha', group: 'constant', defaultImage: 'Silver alpha wolf howling' },
+  { symbol: 'β', name: 'Beta', group: 'constant', defaultImage: 'Flashing neon Betta fighting fish' },
+  { symbol: 'θ', name: 'Theta', group: 'constant', defaultImage: 'Split cinnamon bagel with a belt around its waist' },
+  { symbol: 'λ', name: 'Lambda', group: 'constant', defaultImage: 'Slanted wooden wishing-bone / tripod catapult' },
+  { symbol: 'Δ', name: 'Delta (Change)', group: 'constant', defaultImage: 'Glowing crystal pyramid prism' },
+];
+
 export const NUMBER_PEGS_1_TO_10 = [
   { num: 1, peg: 'Gun', cue: 'Shoots confetti onto item #1' },
   { num: 2, peg: 'Shoe', cue: 'Stomps or traps item #2 inside a giant sneaker' },
@@ -1005,6 +1072,15 @@ export const APPENDIX_A_TOOLS: AppendixATool[] = [
     bestFor: 'Auditory learners, verbatim quotes, stubborn formulas',
     cosIntegration: 'Pairs rhythmic meter or familiar melodies (Twinkle Twinkle) with your Inner Symphony phonological channel to lock verbatim sequences that resist visual imagery.',
   },
+  {
+    id: 'symbol-lexicon',
+    number: 9,
+    title: 'Formula & Equation Symbol Lexicon',
+    subtitle: 'Math, Physics & Engineering',
+    bestFor: 'Heavy math, physics, or engineering courses',
+    cosIntegration: 'Creates a fixed, permanent visual dictionary for recurring operators (+, −, ×, ÷, =, ≠, √, ∫, ∑), constants & Greek letters (π, e, α, β, θ, λ, Δ), and vertical ceiling/floor positioning to separate fraction numerators from denominators inside Palace 3.',
+    palaceLink: 'Palace 3 · Kitchen & Dining',
+  },
 ];
 
 export const ACADEMIC_PLUGIN_SCHEDULE: AcademicPluginRow[] = [
@@ -1046,7 +1122,7 @@ export const FAQ_ITEMS: FaqEntry[] = [
     answer: 'The 42-month timeline is dictated by the biological rate of oligodendrocyte myelination, dendritic spine stabilization, and multi-palace systems consolidation. Subjective gains appear within weeks, but compressing multi-year structural growth produces fragile performance that collapses under real-world stress.',
   },
   {
-    question: 'Q2: I feel overwhelmed looking at all 35 H-Lab protocols and 8 phases. Where do I focus?',
+    question: 'Q2: I feel overwhelmed looking at all 39 H-Lab protocols and 8 phases. Where do I focus?',
     answer: 'Ignore every phase ahead of your current phase. If you are in Month 1, only Phase 1 exists: Speed Thinking, Chunking, your 15-spot Bathroom Palace, Recording, and your sleep/lifestyle pillars. Complexity scales automatically as earlier circuits become effortless reflexes.',
   },
   {
