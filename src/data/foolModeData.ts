@@ -16,11 +16,11 @@ export const FOOL_MODE_CORE = {
     'Separate the job into small pieces, shrink each piece until it is easy, and repeat it until your brain stops noticing the effort.',
   welcomeHeadline: 'Take a slow breath—this is far friendlier than it looks.',
   welcomeBody:
-    'Those big phase numbers and brain words are only names for very ordinary habits. Every single drill here is just the same small trick practiced calmly at a slightly higher speed. You do not need to be a genius to begin, and you do not have to rush a single week. Keep the exact targets, go one step at a time, and let curiosity live inside the optional Science Notes whenever you want to peek under the hood.',
+    'Those big phase numbers and brain words are only names for very ordinary habits. Every single drill here is just the same small trick practiced calmly at a slightly higher speed. You do not need to be a genius to begin, and you do not have to rush a single week. Keep the exact targets, go one step at a time, and tap any Science note button whenever you want to peek under the hood.',
   appendixIntro:
     'Nothing in this section is required to run your daily session. Think of it as the workshop manual in the back drawer: open it when you are curious about the wiring, or when something feels stuck and you want to see which gear needs a drop of oil.',
-  scienceNotesLabel: 'For the Curious (Science Notes)',
-  scienceNotesHint: 'Optional — peek inside anytime you want the brain wiring behind this card.',
+  scienceNotesLabel: 'Science note',
+  scienceNotesHint: 'The brain wiring behind this card.',
   gatesWhy:
     'A checkpoint is not a scolding exam. It is simply a friendly look in the mirror before adding heavier weight, so you never build next month’s habit on top of a wobbly floor.',
   forgeIntro:
@@ -42,7 +42,6 @@ export const CALM_LABEL_MAP: Record<string, string> = {
   'NON-NEGOTIABLE': 'STEADY GROUND RULE',
   'Non-Negotiable Rule: Absolute system constraints':
     'Steady Ground Rule: Practical habits that keep the whole plan standing',
-  'Mandatory Checkpoint · Rule 2': 'Friendly Check-In (Before Moving On)',
   'Phase Exit Gates': 'Checkpoint List',
   'Hard Rules & Gates': 'Ground Rules & Check-Ins',
   'Four Non-Negotiable Directives': 'Four Steady Ground Rules',
@@ -51,7 +50,7 @@ export const CALM_LABEL_MAP: Record<string, string> = {
   'Ch. 1–2 · Neurobiology, 3 Unbreakable Rules, Brain Crew & Auto-Adjust':
     'Ch. 1–2 · How It Works, 3 Steady Ground Rules, Brain Crew & Auto-Adjust',
   'Ch. 11 Microcircuits, Diagnostic Matrix, Glossary, FAQ & Manifesto':
-    'Ch. 11 Optional Science Notes, Fixes, Glossary, FAQ & Oath',
+    'Ch. 11 Science Notes, Fixes, Glossary, FAQ & Oath',
   'Neuro-Appendix': 'For the Curious (Brain Wiring Notes)',
 };
 
@@ -582,8 +581,8 @@ export const FOOL_FORGE_STATION_PLAIN: Record<number, { why: string; cue: string
     cue: 'Pick one plain, exact emotion word and let it settle out in the open.',
   },
   2: {
-    why: 'Separates what actually happened on camera from the scary story running in your head.',
-    cue: 'Write just the cold, neutral facts—no guessing motives yet.',
+    why: 'One quick check catches leftover emotional fog before you pick what matters most.',
+    cue: 'Take one look. Clear? Climb on. Foggy? Name it and reset to Room 1 once—if foggy twice, pause and return later.',
   },
   3: {
     why: 'Most tough dilemmas hide one simple need that feels threatened.',
@@ -760,8 +759,8 @@ export const FOOL_SCORECARD_TAB_GUIDES: Record<string, FoolSimpleWhyGuide> = {
     reusesWin: 'Uses three tiny ticks (Full, Mini, Rest) and one honest Sunday check-in to guide your pace calmly.',
   },
   gates: {
-    whyHeadache: 'Moving ahead on shaky basics causes avoidable stalls a few months down the road.',
-    reusesWin: 'Reuses the same friendly check-in habit at every phase boundary so each new step feels sturdy.',
+    whyHeadache: 'Check readiness inside each skill track so you build stacked habits calmly—without blocking useful Day-1 tools you can practice right away.',
+    reusesWin: 'Reuses the same friendly check-in habit inside each track so every next step feels sturdy.',
   },
   logbook: {
     whyHeadache: 'It is easy to forget how far you have come or lose months of notes on a single browser reset.',

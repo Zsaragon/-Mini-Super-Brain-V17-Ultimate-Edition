@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertOctagon,
   ArrowRight,
-  CheckCircle2,
   Compass,
   DoorOpen,
   Eye,
@@ -19,6 +18,8 @@ import {
   FORGE_TOWER_PREREQUISITES,
   FORGE_TOWER_STATIONS,
 } from '../data/referenceData';
+import { FORGE_6_REGIONS } from '../data/extendedManualData';
+import { makeId } from '../store/useCosStore';
 import {
   DOMAIN_PALETTES,
   FORGE_LAYER_VISUALS,
@@ -43,11 +44,11 @@ interface ForgeTowerStudioProps {
 }
 
 const NEEDS: { key: RootNeed; veinColor: string; desc: string }[] = [
-  { key: 'Safety', veinColor: 'text-slate-300', desc: 'Security, stability, not losing what you already have' },
-  { key: 'Connection', veinColor: 'text-emerald-300', desc: 'Belonging, closeness, trust with people you value' },
-  { key: 'Growth', veinColor: 'text-amber-300', desc: 'Learning, skill mastery, expansion, not staying stuck' },
-  { key: 'Freedom', veinColor: 'text-sky-300', desc: 'Autonomy, self-respect, control over time & choices' },
-  { key: 'Meaning', veinColor: 'text-rose-300', desc: 'Purpose, contribution, alignment with deeper values' },
+  { key: 'Safety', veinColor: 'text-slate-300', desc: 'Tight chest, braced to protect stability & avoid loss' },
+  { key: 'Connection', veinColor: 'text-emerald-300', desc: 'Warm pull toward belonging, or ache of distance' },
+  { key: 'Growth', veinColor: 'text-amber-300', desc: 'Restless spark to learn, stretch, and not stay stuck' },
+  { key: 'Freedom', veinColor: 'text-sky-300', desc: 'Urge to breathe easy, keep agency & self-respect' },
+  { key: 'Meaning', veinColor: 'text-rose-300', desc: 'Quiet weight of what actually matters long-term' },
 ];
 
 const LAYER_GROUPS: {
@@ -93,7 +94,7 @@ const LAYER_GROUPS: {
 
 function createEmptyRun(title: string): ForgeTowerRun {
   return {
-    id: `forge-${Date.now()}`,
+    id: makeId('forge'),
     title,
     createdAt: new Date().toISOString(),
     status: 'in_progress',
@@ -313,12 +314,11 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                   Three quiet floors keep cooling off, finding what really matters, and planning your next real step in separate rooms—so hurried logic never talks over your honest gut.
                 </p>
                 <ScienceNotesDrawer
-                  title="For the Curious (Science Notes)"
-                  leadIn="Optional — why separating these 3 floors works in the brain."
+                  leadIn="Why separating these 3 floors works in the brain."
                   defaultOpen={false}
                 >
                   <p className="text-slate-300 leading-relaxed">
-                    Enforces strict vertical modularity: Layer 1 affect clearance (Gate ≤5/10 + Incinerator), Layer 2 phonological ROOT anchoring (Mirror Gate + Compass), and Layer 3 high-load architecture (Three-Wall Flood → Temporal Corridor → Hexagonal Table → ~200ms Lock Wall).
+                    Enforces strict vertical modularity: Layer 1 affect clearance (Gate ≤5/10 + Incinerator), Layer 2 phonological ROOT anchoring (Mirror Gate + Compass), and Layer 3 high-load architecture (Three-Wall Flood → Temporal Corridor → Hexagonal Table → integrated multi-channel Lock Wall).
                   </p>
                 </ScienceNotesDrawer>
               </div>
@@ -326,7 +326,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
               <p className="text-xs text-slate-400 leading-relaxed">
                 {lens === 'crew'
                   ? 'Three distinct vertical floors keep emotional cleaning, true-north anchoring, and deep strategic analysis in separate locked rooms so logic cannot talk you out of gut truth.'
-                  : 'Enforces strict vertical modularity: Layer 1 affect clearance (Gate ≤5/10 + Incinerator), Layer 2 phonological ROOT anchoring (Mirror Gate + Compass), and Layer 3 high-load architecture (Three-Wall Flood → Temporal Corridor → Hexagonal Table → ~200ms Lock Wall).'}
+                  : 'Enforces strict vertical modularity: Layer 1 affect clearance (Gate ≤5/10 + Incinerator), Layer 2 phonological ROOT anchoring (Mirror Gate + Compass), and Layer 3 high-load architecture (Three-Wall Flood → Temporal Corridor → Hexagonal Table → integrated multi-channel Lock Wall).'}
               </p>
             )}
           </div>
@@ -348,15 +348,33 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
           </form>
         </div>
 
-        {/* Clean Unboxed Prerequisites Metadata Strip */}
-        <div className="border-t border-slate-800 pt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-slate-400">
-          <span className="font-semibold uppercase tracking-wider text-amber-300">Prerequisites:</span>
-          {FORGE_TOWER_PREREQUISITES.map((item, idx) => (
-            <React.Fragment key={item}>
-              {idx > 0 && <span className="text-slate-600">·</span>}
-              <span className="text-slate-300">{item}</span>
-            </React.Fragment>
-          ))}
+        {/* Split Prerequisites Strip: Day-1 Guided vs Optional Mastery Boosters */}
+        <div className="border-t border-slate-800 pt-3 space-y-1.5 text-[11px] text-slate-400">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="font-semibold uppercase tracking-wider text-emerald-300">
+              Needed on Day 1:
+            </span>
+            {FORGE_TOWER_PREREQUISITES.dayOne.map((item, idx) => (
+              <React.Fragment key={item}>
+                {idx > 0 && <span className="text-slate-600">·</span>}
+                <span className="text-slate-200">{item}</span>
+              </React.Fragment>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="font-semibold uppercase tracking-wider text-amber-300">
+              Optional Eyes-Closed Mastery Boosters:
+            </span>
+            {FORGE_TOWER_PREREQUISITES.boosters.map((item, idx) => (
+              <React.Fragment key={item}>
+                {idx > 0 && <span className="text-slate-600">·</span>}
+                <span className="text-slate-300">{item}</span>
+              </React.Fragment>
+            ))}
+          </div>
+          <p className="text-slate-400 pt-0.5">
+            <span className="font-semibold text-sky-300">Pass Rule:</span> One direction per pass; reset cleanly to Station 1 or 3 if a gate trips.
+          </p>
         </div>
 
         {safetyBiasAlert && (
@@ -445,7 +463,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                 {!posterError ? (
                   <>
                     <img
-                      src="/assets/aistudio/The_Forge_Tower_v2.1_4d761f3b.png"
+                      src="/assets/forge-tower-v2.1.webp"
                       alt="The Forge Tower v2.1 Architectural Cutaway"
                       referrerPolicy="no-referrer"
                       onError={() => setPosterError(true)}
@@ -970,6 +988,11 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                       Room 1 — The Incinerator (1. Name It · 2. See It Burn · 3. White Breath)
                     </div>
                   </div>
+                  {(activeRun.mirrorRetryCount ?? 0) > 0 && activeRun.cloudedEmotionNote && (
+                    <div className="rounded border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+                      <strong>Mirror Retry 1/1:</strong> "{activeRun.cloudedEmotionNote}" surfaced at Station 2. Burn it clean here, exhale, and take one fresh look at the Mirror Gate. (A second clouded look ends this session.)
+                    </div>
+                  )}
                   <p className="text-xs text-slate-400">
                     Name your #1 surface emotion in one exact word ("Ashamed", "Terrified", "Angry"—never vague "kinda stressed"), picture tossing it into the fire, watch it burn to ash, and exhale a clean white breath.
                   </p>
@@ -992,153 +1015,188 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                 </div>
               )}
 
-              {/* STATION 2: MIRROR GATE (ONE LOOK ONLY) & STAIRCASE 2 */}
-              {activeRun.status === 'in_progress' && activeRun.currentStation === 2 && (
-                <div key="st-2" className="rounded-md bg-[var(--bg-canvas)] p-5 border border-slate-800 space-y-4 animate-cockpit-enter">
-                  <div>
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-400">
-                      Layer 2 · Anchor
-                    </span>
-                    <h5 className="text-sm font-semibold text-slate-100 mt-0.5">
-                      Room 2 — The Mirror Gate &amp; Staircase Anchor (ONE LOOK ONLY)
-                    </h5>
-                  </div>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    Cast <strong>one look only</strong> into the Mirror Gate. No self-interrogation. Is the glass completely clear, or is emotional haze still clouding it?
-                  </p>
-
-                  {/* Diagnostic Fork Buttons */}
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMirrorFork('none');
-                        updateActive({
-                          mirrorState: 'clear',
-                          mirrorCheckDone: true,
-                          cloudedEmotionNote: undefined,
-                        });
-                      }}
-                      className={`rounded-md border p-3 text-left text-xs transition-colors ${
-                        activeRun.mirrorState === 'clear'
-                          ? 'border-emerald-400 bg-emerald-500/15 text-emerald-100'
-                          : 'border-slate-700 bg-[var(--bg-surface)] text-slate-300 hover:border-emerald-500/60'
-                      }`}
-                    >
-                      <div className="font-semibold text-emerald-300 flex items-center gap-1.5">
-                        <span aria-hidden="true">✨</span>
-                        <span>Clear → Proceed</span>
+              {/* STATION 2: MIRROR GATE (ONE LOOK ONLY · 1 RETRY MAX) & STAIRCASE 2 */}
+              {activeRun.status === 'in_progress' && activeRun.currentStation === 2 && (() => {
+                const retryCount = activeRun.mirrorRetryCount ?? 0;
+                const retryExhausted = retryCount >= 1;
+                return (
+                  <div key="st-2" className="rounded-md bg-[var(--bg-canvas)] p-5 border border-slate-800 space-y-4 animate-cockpit-enter">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-400">
+                          Layer 2 · Anchor
+                        </span>
+                        <h5 className="text-sm font-semibold text-slate-100 mt-0.5">
+                          Room 2 — The Mirror Gate &amp; Staircase Anchor (ONE LOOK ONLY)
+                        </h5>
                       </div>
-                      <p className="mt-1 text-[11px] text-slate-400">
-                        Glass is clear. Step directly onto Staircase 2 and anchor your ROOT whisper every 2 seconds.
-                      </p>
-                    </button>
+                      {retryExhausted && (
+                        <span className="rounded border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 whitespace-nowrap shrink-0">
+                          Retry 1/1 used
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-400 leading-relaxed">
+                      Cast <strong>one look only</strong> into the Mirror Gate. Clear? Climb on. Clouded and nameable? Reset to Station 1 once (max 1 same-session retry). Two clouded looks — or unnameable fog — end this session.
+                    </p>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMirrorFork('clouded_prompt');
-                        updateActive({
-                          mirrorState: 'clouded_nameable',
-                          mirrorCheckDone: false,
-                        });
-                      }}
-                      className={`rounded-md border p-3 text-left text-xs transition-colors ${
-                        mirrorFork !== 'none' || activeRun.mirrorState === 'clouded_nameable'
-                          ? 'border-amber-400 bg-amber-500/15 text-amber-100'
-                          : 'border-slate-700 bg-[var(--bg-surface)] text-slate-300 hover:border-amber-500/60'
-                      }`}
-                    >
-                      <div className="font-semibold text-amber-300">🌫️ Clouded → Nameable?</div>
-                      <p className="mt-1 text-[11px] text-slate-400">
-                        Haze detected on first look. Test immediately whether the residual fog has an exact 1-word name.
-                      </p>
-                    </button>
-                  </div>
+                    {/* Diagnostic Fork Buttons */}
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMirrorFork('none');
+                          updateActive({
+                            mirrorState: 'clear',
+                            mirrorCheckDone: true,
+                            cloudedEmotionNote: retryExhausted ? activeRun.cloudedEmotionNote : undefined,
+                          });
+                        }}
+                        className={`rounded-md border p-3 text-left text-xs transition-colors ${
+                          activeRun.mirrorState === 'clear'
+                            ? 'border-emerald-400 bg-emerald-500/15 text-emerald-100'
+                            : 'border-slate-700 bg-[var(--bg-surface)] text-slate-300 hover:border-emerald-500/60'
+                        }`}
+                      >
+                        <div className="font-semibold text-emerald-300 flex items-center gap-1.5">
+                          <span aria-hidden="true">✨</span>
+                          <span>Clear → Proceed</span>
+                        </div>
+                        <p className="mt-1 text-[11px] text-slate-400">
+                          Glass is clear. Step directly onto Staircase 2 and anchor your ROOT whisper every 2 seconds.
+                        </p>
+                      </button>
 
-                  {/* Clouded Fork: Nameable vs Unnameable Fog */}
-                  {(mirrorFork === 'clouded_prompt' ||
-                    mirrorFork === 'clouded_yes' ||
-                    activeRun.mirrorState === 'clouded_nameable') && (
-                    <div className="rounded-md border border-amber-500/40 bg-[var(--bg-surface)] p-4 space-y-3 text-xs">
-                      <div className="font-semibold text-amber-200">
-                        Clouded Diagnostic: Can you name this fog in one crisp word right now?
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setMirrorFork('clouded_yes')}
-                          className={`rounded border px-3 py-1.5 font-semibold ${
-                            mirrorFork === 'clouded_yes' || activeRun.mirrorCheckDone
-                              ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
-                              : 'border-slate-700 bg-[var(--bg-canvas)] text-slate-200 hover:border-emerald-500/50'
-                          }`}
-                        >
-                          Yes — Nameable Emotion
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (retryExhausted) {
+                            setMirrorFork('none');
                             updateActive({
                               mirrorState: 'clouded_halt',
                               mirrorCheckDone: false,
                               status: 'halted',
-                            })
+                            });
+                          } else {
+                            setMirrorFork('clouded_prompt');
+                            updateActive({
+                              mirrorState: 'clouded_nameable',
+                              mirrorCheckDone: false,
+                            });
                           }
-                          className="rounded border border-rose-500/50 bg-rose-500/15 px-3 py-1.5 font-semibold text-rose-200 hover:bg-rose-500/25"
-                        >
-                          No — Unnameable Fog (Mandatory Halt Rule)
-                        </button>
-                      </div>
+                        }}
+                        className={`rounded-md border p-3 text-left text-xs transition-colors ${
+                          retryExhausted
+                            ? 'border-rose-500/50 bg-rose-500/10 text-rose-100 hover:bg-rose-500/20'
+                            : mirrorFork !== 'none' || activeRun.mirrorState === 'clouded_nameable'
+                              ? 'border-amber-400 bg-amber-500/15 text-amber-100'
+                              : 'border-slate-700 bg-[var(--bg-surface)] text-slate-300 hover:border-amber-500/60'
+                        }`}
+                      >
+                        <div className={`font-semibold ${retryExhausted ? 'text-rose-300' : 'text-amber-300'}`}>
+                          {retryExhausted ? '🛑 Still Clouded → End Session' : '🌫️ Clouded → Nameable?'}
+                        </div>
+                        <p className="mt-1 text-[11px] text-slate-400">
+                          {retryExhausted
+                            ? 'Retry already used. A second clouded look ends this session so you can return fresh later.'
+                            : 'Haze detected on first look. If nameable, burn it at Station 1 once (max 1 retry).'}
+                        </p>
+                      </button>
+                    </div>
 
-                      {(mirrorFork === 'clouded_yes' ||
-                        (activeRun.mirrorState === 'clouded_nameable' &&
-                          (activeRun.cloudedEmotionNote || activeRun.mirrorCheckDone))) && (
-                        <div className="space-y-2 pt-1">
+                    {/* Clouded Fork (only before retry is exhausted): Nameable vs Unnameable Fog */}
+                    {!retryExhausted &&
+                      (mirrorFork === 'clouded_prompt' ||
+                        mirrorFork === 'clouded_yes' ||
+                        activeRun.mirrorState === 'clouded_nameable') && (
+                        <div className="rounded-md border border-amber-500/40 bg-[var(--bg-surface)] p-4 space-y-3 text-xs">
+                          <div className="font-semibold text-amber-200">
+                            Clouded Diagnostic: Can you name this fog in one crisp word right now?
+                          </div>
                           <div className="flex flex-wrap gap-2">
-                            <input
-                              type="text"
-                              value={activeRun.cloudedEmotionNote || ''}
-                              onChange={(e) => updateActive({ cloudedEmotionNote: e.target.value })}
-                              placeholder="1-word emotion (e.g., Resentful, Guilty)..."
-                              className="flex-1 min-w-[200px] rounded border border-slate-700 bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-slate-100"
-                            />
                             <button
                               type="button"
-                              disabled={!(activeRun.cloudedEmotionNote || '').trim()}
+                              onClick={() => setMirrorFork('clouded_yes')}
+                              className={`rounded border px-3 py-1.5 font-semibold ${
+                                mirrorFork === 'clouded_yes'
+                                  ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
+                                  : 'border-slate-700 bg-[var(--bg-canvas)] text-slate-200 hover:border-emerald-500/50'
+                              }`}
+                            >
+                              Yes — Nameable Emotion (Reset to S1)
+                            </button>
+                            <button
+                              type="button"
                               onClick={() =>
                                 updateActive({
-                                  mirrorState: 'clouded_nameable',
-                                  mirrorCheckDone: true,
+                                  mirrorState: 'clouded_halt',
+                                  mirrorCheckDone: false,
+                                  status: 'halted',
                                 })
                               }
-                              className="rounded bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 disabled:opacity-40"
+                              className="rounded border border-rose-500/50 bg-rose-500/15 px-3 py-1.5 font-semibold text-rose-200 hover:bg-rose-500/25"
                             >
-                              White Breath &amp; Clear Mirror
+                              No — Unnameable Fog (End Session)
                             </button>
                           </div>
+
+                          {(mirrorFork === 'clouded_yes' ||
+                            (activeRun.mirrorState === 'clouded_nameable' && Boolean(activeRun.cloudedEmotionNote))) && (
+                            <div className="space-y-2 pt-1">
+                              <div className="flex flex-wrap gap-2">
+                                <input
+                                  type="text"
+                                  value={activeRun.cloudedEmotionNote || ''}
+                                  onChange={(e) => updateActive({ cloudedEmotionNote: e.target.value })}
+                                  placeholder="1-word emotion (e.g., Resentful, Guilty)..."
+                                  className="flex-1 min-w-[200px] rounded border border-slate-700 bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-slate-100"
+                                />
+                                <button
+                                  type="button"
+                                  disabled={!(activeRun.cloudedEmotionNote || '').trim()}
+                                  onClick={() => {
+                                    const named = (activeRun.cloudedEmotionNote || '').trim();
+                                    setMirrorFork('none');
+                                    updateActive({
+                                      mirrorState: 'clouded_nameable',
+                                      cloudedEmotionNote: named,
+                                      incineratedEmotion: named,
+                                      mirrorRetryCount: 1,
+                                      mirrorCheckDone: false,
+                                      currentStation: 1,
+                                    });
+                                  }}
+                                  className="rounded bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 disabled:opacity-40"
+                                >
+                                  Reset to Station 1 (Retry 1/1)
+                                </button>
+                              </div>
+                              <p className="text-[11px] text-slate-400">
+                                One direction per pass: returning to Station 1 gives you one clean burn before your final Mirror Gate check.
+                              </p>
+                            </div>
+                          )}
                         </div>
                       )}
-                    </div>
-                  )}
 
-                  {activeRun.mirrorCheckDone && (
-                    <div className="rounded border border-sky-500/30 bg-sky-500/10 p-3 text-xs text-sky-200">
-                      <strong>Staircase 2 Anchor:</strong> Phonological loop decays in ~2 seconds under load. Whisper your need aloud on every step up to Room 3 so focus never slips.
-                    </div>
-                  )}
+                    {activeRun.mirrorCheckDone && (
+                      <div className="rounded border border-sky-500/30 bg-sky-500/10 p-3 text-xs text-sky-200">
+                        <strong>Staircase 2 Anchor:</strong> Phonological loop decays in ~2 seconds under load. Whisper your need aloud on every step up to Room 3 so focus never slips.
+                      </div>
+                    )}
 
-                  <button
-                    type="button"
-                    disabled={!activeRun.mirrorCheckDone}
-                    onClick={() => updateActive({ currentStation: 3 })}
-                    className="inline-flex items-center gap-1.5 rounded bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 disabled:opacity-40"
-                  >
-                    Climb Staircase 2 → Reach ROOT Stone (Room 3)
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              )}
+                    <button
+                      type="button"
+                      disabled={!activeRun.mirrorCheckDone}
+                      onClick={() => updateActive({ currentStation: 3 })}
+                      className="inline-flex items-center gap-1.5 rounded bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 disabled:opacity-40"
+                    >
+                      Climb Staircase 2 → Reach ROOT Stone (Room 3)
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                );
+              })()}
 
               {/* STATION 3: THE ROOT STONE & THE COMPASS */}
               {activeRun.status === 'in_progress' && activeRun.currentStation === 3 && (
@@ -1384,7 +1442,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                     </h5>
                   </div>
                   <p className="text-xs text-slate-400">
-                    Inhabit 1-year and 3-year futures across each doorway first. Tag each with ONE somatic word (e.g., "Alive", "Heavy", "Numb"). Absolute Rule: Body vs. analysis — body wins.
+                    Inhabit 1-year and 3-year futures across each doorway first. Tag each with ONE somatic word (e.g., "Alive", "Heavy", "Numb"). Body testimony beats neat rationalization—check White Hat facts first, and pause if new evidence or healthy fear conflicts.
                   </p>
                   <div className="grid gap-3 sm:grid-cols-3">
                     {[
@@ -1408,6 +1466,19 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                       </div>
                     ))}
                   </div>
+                  <label className="flex items-start gap-2 rounded border border-sky-500/30 bg-sky-500/10 p-3 text-xs text-sky-200 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(activeRun.midCommitCompassOk)}
+                      onChange={(e) => updateActive({ midCommitCompassOk: e.target.checked })}
+                      className="mt-0.5 accent-sky-400"
+                    />
+                    <span>
+                      <strong>Mid-COMMIT Compass check:</strong> Halfway down COMMIT, the needle still points toward{' '}
+                      <span className="font-semibold text-sky-100">{activeRun.rootNeed || 'my locked ROOT'}</span>{' '}
+                      (not people-pleasing or avoidance).
+                    </span>
+                  </label>
                   <button
                     type="button"
                     disabled={
@@ -1447,15 +1518,46 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
                     {[
-                      { key: 'white' as const, label: '⚪ White Chair · Hard Facts' },
-                      { key: 'red' as const, label: '❤️ Red Chair · Gut Signal' },
-                      { key: 'black' as const, label: '⚫ Black Chair · Worst Outcome' },
-                      { key: 'yellow' as const, label: '🟡 Yellow Chair · Best Upside' },
-                      { key: 'green' as const, label: '🟢 Green Chair · TRANSFORMATION (Not Softening)' },
-                      { key: 'blue' as const, label: '🔵 Blue Chair · Timing & Missing Data' },
+                      {
+                        key: 'white' as const,
+                        label: '⚪ White Chair · Hard Facts',
+                        hint: 'Only verifiable numbers, dates, and what actually happened.',
+                        placeholder: 'Cold facts only...',
+                      },
+                      {
+                        key: 'red' as const,
+                        label: '❤️ Red Chair · Gut Signal',
+                        hint: 'Raw felt reaction right now without explaining it away.',
+                        placeholder: 'Tight throat, relieved, wary...',
+                      },
+                      {
+                        key: 'black' as const,
+                        label: '⚫ Black Chair · Worst Outcome',
+                        hint: 'Is it survivable? Name the real downside plainly.',
+                        placeholder: 'Worst case — and is it survivable?',
+                      },
+                      {
+                        key: 'yellow' as const,
+                        label: '🟡 Yellow Chair · Best Upside',
+                        hint: 'Realistic payoff if this goes well.',
+                        placeholder: 'Best realistic outcome...',
+                      },
+                      {
+                        key: 'green' as const,
+                        label: '🟢 Green Chair · Transformation (Not Softening)',
+                        hint: 'Softening: "Drop it to keep peace." Transformation: "Propose a clear split-payment schedule."',
+                        placeholder: 'Upgrade delivery while keeping truth intact...',
+                      },
+                      {
+                        key: 'blue' as const,
+                        label: '🔵 Blue Chair · Timing & Missing Data',
+                        hint: 'If load-bearing data is missing, pause & gather it before committing.',
+                        placeholder: 'First timing step — or missing data to gather...',
+                      },
                     ].map((c) => (
-                      <div key={c.key} className="rounded bg-[var(--bg-surface)] p-3 border border-slate-800">
-                        <label className="block text-xs font-semibold text-slate-200 mb-1.5">{c.label}</label>
+                      <div key={c.key} className="rounded bg-[var(--bg-surface)] p-3 border border-slate-800 space-y-1.5">
+                        <label className="block text-xs font-semibold text-slate-200">{c.label}</label>
+                        <p className="text-[11px] text-slate-400 leading-snug">{c.hint}</p>
                         <input
                           type="text"
                           value={activeRun.sixChairs[c.key]}
@@ -1464,7 +1566,7 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                               sixChairs: { ...activeRun.sixChairs, [c.key]: e.target.value },
                             })
                           }
-                          placeholder="Audit note..."
+                          placeholder={c.placeholder}
                           className="w-full rounded border border-slate-700 bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-slate-100"
                         />
                       </div>
@@ -1491,11 +1593,13 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                     </span>
                     <div className="flex items-center gap-2 text-sky-300 text-sm font-semibold mt-0.5">
                       <Lock className="w-4 h-4" />
-                      Room 7 — The Lock Wall (6 Co-Firing Regions · ~200ms Window)
+                      Room 7 — The Lock Wall (6 Regions · Integrated Multi-Channel Encoding)
                     </div>
                   </div>
                   <p className="text-xs text-slate-400">
-                    H4.4 inscription co-firing Motor Cortex, Fusiform Gyrus, vmPFC, Hippocampus, Visual Cortex, and Basal Ganglia (v2.1): "I choose [option] because [ROOT]. Lock Time: exact clock time for first action."
+                    H4.4 inscription engaging{' '}
+                    {FORGE_6_REGIONS.map((r) => r.region.replace(/^\d+\.\s*/, '').replace(/\s*\(.*?\)/, '')).join(', ')}{' '}
+                    together via integrated multi-channel encoding: "I choose [option] because [ROOT]. Lock Time: exact clock time for first action."
                   </p>
 
                   <div className="grid gap-3 sm:grid-cols-3">
@@ -1552,6 +1656,9 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                       Body Check = NO (Exit to Room 3 ROOT Stone)
                     </button>
                   </div>
+                  <p className="text-[11px] text-slate-400">
+                    If the Post-Inscription Body Check says <strong>No</strong>, do not merely reword the Lock Wall sentence—check ROOT upstream at Station 3.
+                  </p>
                 </div>
               )}
 
@@ -1560,10 +1667,14 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                 <div key="st-halted" className="rounded-md border border-rose-500/40 bg-rose-500/10 p-5 space-y-3 text-xs animate-result-lock">
                   <div className="flex items-center gap-2 font-semibold text-rose-300 text-sm">
                     <PauseOctagon className="w-4 h-4" />
-                    🛑 Mandatory Halt Rule Triggered at Room 2 (Unnameable Pre-Conscious Fog)
+                    {(activeRun.mirrorRetryCount ?? 0) >= 1
+                      ? '🛑 Session Ended at Room 2 (Two Clouded Looks)'
+                      : '🛑 Session Ended at Room 2 (Unnameable Fog)'}
                   </div>
                   <p className="text-slate-200 leading-relaxed">
-                    Continuing through the Tower while carrying unnameable pre-conscious emotional fog risks hardwiring a blind bias into the Lock Wall. Stop the climb cleanly, let sleep consolidate and settle the emotional tone overnight, and resume fresh tomorrow.
+                    {(activeRun.mirrorRetryCount ?? 0) >= 1
+                      ? 'The Mirror Gate stayed clouded after your one allowed retry to Station 1. Continuing now risks locking blind bias into the decision—step away cleanly and return later.'
+                      : 'Continuing through the Tower while carrying unnameable emotional fog risks locking blind bias into the Lock Wall. Stop cleanly, let rest settle the emotional tone, and return later.'}
                   </p>
                   <button
                     type="button"
@@ -1575,11 +1686,12 @@ export const ForgeTowerStudio: React.FC<ForgeTowerStudioProps> = ({
                         mirrorCheckDone: false,
                         mirrorState: undefined,
                         cloudedEmotionNote: undefined,
+                        mirrorRetryCount: 0,
                       })
                     }
                     className="rounded bg-sky-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400"
                   >
-                    Resume Fresh Tomorrow (Reset at Gate ≤5/10)
+                    Resume Fresh Later (Reset at Gate ≤5/10)
                   </button>
                 </div>
               )}

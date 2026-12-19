@@ -870,7 +870,7 @@ export const LAB_AND_FORGE_DEEP_DIVE_ENTRIES: Record<string, DeepDiveEntry> = {
       'Step 4: Your final calm body check confirms conviction without tension.',
     ],
     neuroSteps: [
-      'Synchronizes Hippocampus, vmPFC, Motor Cortex, Broca’s Area, Basal Ganglia, and Insula inside a ~200ms binding window.',
+      'Engages Hippocampus, vmPFC, Motor Cortex, Broca’s Area, Basal Ganglia, and Insula together via integrated multi-channel encoding.',
       'Encoding a concrete `when + where + tiny motor action` implementation intention triples real follow-through rates.',
     ],
     intuitiveExample:

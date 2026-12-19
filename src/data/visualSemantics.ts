@@ -140,7 +140,7 @@ export const CHAPTER_VISUALS: Record<ManualChapterId, ChapterVisual> = {
     emoji: '🧠',
     color: 'sky',
     focusTag: 'Hardware & Rules',
-    tldr: 'Meet your 8 Brain Crew teammates and learn the 3 unbreakable rules: show up 4–5×/week, clear every Exit Gate, and protect sleep & movement.',
+    tldr: 'Meet your 8 Brain Crew teammates and learn the 3 core habits: show up 4–5×/week, start any Day-1 track using readiness checks, and protect sleep & movement.',
   },
   'part-1b-phase-1': {
     emoji: '⚡',

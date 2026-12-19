@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { getLocalIsoDate, makeId } from '../store/useCosStore';
 import {
   CalendarClock,
   Grid3X3,
@@ -306,20 +307,24 @@ export const WorkingMemoryArithmeticSuite: React.FC<DrillBaseProps> = ({
   const [spanTyped, setSpanTyped] = useState('');
   const [spanPassed, setSpanPassed] = useState(false);
 
+  const h31SoundRef = useRef(soundEnabled);
+  useEffect(() => {
+    h31SoundRef.current = soundEnabled;
+  }, [soundEnabled]);
+
   useEffect(() => {
     if (!h31Running) return;
     const id = window.setInterval(() => {
-      setH31TimeLeft((t) => {
-        if (t <= 1) {
-          setH31Running(false);
-          if (soundEnabled) playTone(660, 120, 0.06);
-          return 0;
-        }
-        return t - 1;
-      });
+      setH31TimeLeft((t) => (t <= 1 ? 0 : t - 1));
     }, 1000);
     return () => window.clearInterval(id);
-  }, [h31Running, soundEnabled]);
+  }, [h31Running]);
+
+  useEffect(() => {
+    if (!h31Running || h31TimeLeft !== 0) return;
+    setH31Running(false);
+    if (h31SoundRef.current) playTone(660, 120, 0.06);
+  }, [h31Running, h31TimeLeft]);
 
   const h31Computed = useMemo(() => {
     let val = h31Start;
@@ -900,18 +905,25 @@ export const StudyLoopRunner: React.FC<
   const [cycles, setCycles] = useState(1);
   const [notes, setNotes] = useState('');
   const [savedMsg, setSavedMsg] = useState(false);
+  const feynmanSoundRef = useRef(soundEnabled);
+  useEffect(() => {
+    feynmanSoundRef.current = soundEnabled;
+  }, [soundEnabled]);
   useWakeLock(feynmanRunning);
 
   useEffect(() => {
     if (!feynmanRunning) return;
     const id = window.setInterval(() => {
-      setFeynmanSec((s) => {
-        if (s + 1 === 180 && soundEnabled) playTone(520, 150, 0.06);
-        return s + 1;
-      });
+      setFeynmanSec((s) => s + 1);
     }, 1000);
     return () => window.clearInterval(id);
-  }, [feynmanRunning, soundEnabled]);
+  }, [feynmanRunning]);
+
+  useEffect(() => {
+    if (feynmanRunning && feynmanSec === 180 && feynmanSoundRef.current) {
+      playTone(520, 150, 0.06);
+    }
+  }, [feynmanRunning, feynmanSec]);
 
   const nailedCount = cards.filter((c) => c.grade === 'nailed').length;
   const pct = cards.length > 0 ? Math.round((nailedCount / cards.length) * 100) : 0;
@@ -944,7 +956,7 @@ export const StudyLoopRunner: React.FC<
           type="button"
           onClick={() => {
             if (!newQ.trim()) return;
-            setCards((c) => [...c, { id: `q-${Date.now()}`, question: newQ.trim(), grade: 'pending', wrapDone: false }]);
+            setCards((c) => [...c, { id: makeId('q'), question: newQ.trim(), grade: 'pending', wrapDone: false }]);
             setNewQ('');
           }}
           className="inline-flex items-center justify-center gap-1 rounded bg-sky-500/15 border border-sky-500/40 px-3 py-1.5 text-xs font-semibold text-sky-300"
@@ -1065,7 +1077,7 @@ export const StudyLoopRunner: React.FC<
             });
             if (onSaveStudySession) {
               onSaveStudySession({
-                date: new Date().toISOString().slice(0, 10),
+                date: getLocalIsoDate(),
                 topic,
                 recallTotal: cards.length,
                 recallCorrect: nailedCount,
@@ -1542,36 +1554,39 @@ export const PhaseRitualAndSupportRunner: React.FC<DrillBaseProps> = ({
   const [anchorChecked, setAnchorChecked] = useState<boolean[]>([false, false, false, false]);
   const [anchorDay, setAnchorDay] = useState<'Mon · P1' | 'Tue · P2' | 'Wed · P3' | 'Thu · P4' | 'Fri · P5'>('Mon · P1');
 
+  const labSoundRef = useRef(soundEnabled);
+  useEffect(() => {
+    labSoundRef.current = soundEnabled;
+  }, [soundEnabled]);
+
   useEffect(() => {
     if (!biRunning) return;
     const id = window.setInterval(() => {
-      setBiSec((s) => {
-        if (s <= 1) {
-          setBiRunning(false);
-          if (soundEnabled) playTone(700, 120, 0.05);
-          return 0;
-        }
-        return s - 1;
-      });
+      setBiSec((s) => (s <= 1 ? 0 : s - 1));
       setBiPairIdx((i) => (i + 1) % 20);
     }, 1000);
     return () => window.clearInterval(id);
-  }, [biRunning, soundEnabled]);
+  }, [biRunning]);
+
+  useEffect(() => {
+    if (!biRunning || biSec !== 0) return;
+    setBiRunning(false);
+    if (labSoundRef.current) playTone(700, 120, 0.05);
+  }, [biRunning, biSec]);
 
   useEffect(() => {
     if (!walkRunning) return;
     const id = window.setInterval(() => {
-      setWalkSec((s) => {
-        if (s <= 1) {
-          setWalkRunning(false);
-          if (soundEnabled) playTone(740, 140, 0.06);
-          return 0;
-        }
-        return s - 1;
-      });
+      setWalkSec((s) => (s <= 1 ? 0 : s - 1));
     }, 1000);
     return () => window.clearInterval(id);
-  }, [walkRunning, soundEnabled]);
+  }, [walkRunning]);
+
+  useEffect(() => {
+    if (!walkRunning || walkSec !== 0) return;
+    setWalkRunning(false);
+    if (labSoundRef.current) playTone(740, 140, 0.06);
+  }, [walkRunning, walkSec]);
 
   return (
     <div className="rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-5 space-y-4">

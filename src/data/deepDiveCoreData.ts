@@ -60,31 +60,31 @@ export const CORE_DEEP_DIVE_ENTRIES: Record<string, DeepDiveEntry> = {
   },
   'rule-gates': {
     id: 'rule-gates',
-    title: 'Exit Gate Sovereignty (Mastery Before Speed)',
+    title: 'Exit Gate Readiness (Track-Based Self-Checks)',
     emoji: '⛩️',
     color: 'rose',
-    category: 'Unbreakable Rule',
-    tldr: 'Never advance until every Exit Gate in your current phase is solid Green—later skills depend on earlier ones running on autopilot.',
+    category: 'Readiness Rule',
+    tldr: 'Exit Gates measure fluency inside each skill track—never locking unrelated Day-1 tools like Learning Loops, Guided Forge Tower, or your starter Palace.',
     step1Trigger:
-      'At the end of every phase—or anytime you feel tempted to peek ahead—test yourself honestly against every Exit Gate metric.',
+      'Use each Exit Gate as a calm self-check before stacking a harder skill directly on top of it (e.g., 1 steady Palace before 5 Palaces, written 8-Step Chain before 20–30s Glyphs).',
     crewSteps: [
-      'Each phase builds the floor underneath the next floor (Speed + Chunking support Study; Study + Decisions support Glyphs).',
-      'If Phase 1 still takes heavy effort, The Boss has to babysit basic counting instead of helping you learn or decide.',
-      'Waiting until an Exit Gate is solidly Green means The Habit Engine has moved that skill into automatic autopilot.',
-      'Now when you step into the next phase, your full attention is 100% free for the new upgrade.',
+      'Start Learning Loops, Guided Forge Tower, and your first 15-spot Palace immediately on Day 1.',
+      'Only stack true dependencies once the simpler habit beneath them feels steady (written 8-Step before fast Glyphs; 1 Palace before 5).',
+      'Optional fluency tracks (Speed Thinking, Dual N-Back, Bilateral Writing, 100-word Recording) boost sharpness without blocking practical tools.',
+      'Treat each Green gate as a personal readiness badge for that specific skill track.',
     ],
     neuroSteps: [
-      'Higher-order tasks (Phase 4 Glyphs, Phase 5 Dual-Tasking, Phase 7 Pattern Matching) share limited dorsolateral PFC working-memory capacity (~4 slots).',
-      'Earlier circuits must achieve basal ganglia subcortical proceduralization so they consume near-zero prefrontal bandwidth.',
-      'Advancing while earlier pathways remain noisy creates cascading dual-task interference and chronic working-memory overflow.',
-      'Strict Exit Gate verification enforces biological readiness before stacking cognitive complexity.',
+      'True stacked tasks (compressed Phase 4 Glyphs, multi-palace Phase 6 archives) draw on the exact underlying circuit installed by their prerequisite skill.',
+      'Independent workflows (Phase 3 retrieval practice, written Forge Tower decisions, starter single Palace) use external scaffolds and low working-memory load from Day 1.',
+      'Optional speed and updating drills expand fluency without acting as biological prerequisites for structured learning or calm decision-making.',
+      'Track-scoped Exit Gates preserve objective standards while eliminating unnecessary waiting.',
     ],
     intuitiveExample:
-      'You don’t try juggling flaming torches while still wobbling on a unicycle—you make riding the unicycle boringly automatic first, then add juggling.',
+      'You do not need to jog a fast mile before learning to read a map—just steady your balance on one bike before riding no-handed.',
     step3Payoff:
-      'Skills stay rock-solid even when real life adds deadlines, noise, or stress.',
+      'Immediate real-world results from Day 1 while building deep mastery inside every track at an honest pace.',
     trapAvoided:
-      'The classic Month 9 crash where rushing past shaky Phase 1–2 fundamentals causes everything in Year 2 to stall.',
+      'Delaying useful Learning Loops or Guided Decisions for months while waiting on unrelated speed or N-Back drills.',
   },
   'rule-sleep': {
     id: 'rule-sleep',
@@ -858,7 +858,7 @@ export const CORE_DEEP_DIVE_ENTRIES: Record<string, DeepDiveEntry> = {
     category: 'Training Phase',
     tldr: 'Upgrades raw brain speed, 7-digit RAM chunking, your first 15-spot Palace, and verbatim listening before fancy tactics.',
     step1Trigger:
-      'Months 1–6: Focus 100% on Phase 1 hardware + sleep/movement until every Exit Gate is Green.',
+      'Start your 15-spot starter Palace right on Day 1. Treat Speed Thinking (1–250) and 100-word Recording as optional fluency boosters alongside Learning Loops and Guided Decisions.',
     crewSteps: [
       'Step 1 (Turbo Speed): Pave bumpy mental dirt roads into fast highways so thoughts click fast.',
       'Step 2 (Chunking): Snap loose digits into solid Lego blocks so Mental Workspaces carries double the data.',
@@ -886,7 +886,7 @@ export const CORE_DEEP_DIVE_ENTRIES: Record<string, DeepDiveEntry> = {
     category: 'Training Phase',
     tldr: 'Installs the calm 8-step Decision Machine and emotion-cooling labs on top of your fast Phase 1 engine.',
     step1Trigger:
-      'Months 7–11 (after all Phase 1 gates pass): Practice deliberate P-H-I-S-L-C-S-B decision chains.',
+      'Start guided written Forge Tower & 8-Step Chain decisions anytime once your calm ≤5/10 check passes; treat Dual N-Back and Bilateral Writing as optional focus boosters.',
     crewSteps: [
       'Fast cars without steering wheels crash fast—Phase 2 installs brakes and steering.',
       'First, Flame Seed and Mental Incineration Closet teach you how to cool emotional storms below 5/10.',
@@ -911,14 +911,14 @@ export const CORE_DEEP_DIVE_ENTRIES: Record<string, DeepDiveEntry> = {
     emoji: '🛡️',
     color: 'slate',
     category: 'Training Phase',
-    tldr: 'A planned 4-week consolidation pause hardening Year 1 circuits with zero new stress before Year 2.',
+    tldr: 'An optional 4-week consolidation check-in to polish your speed, decision, and palace habits at your own pace.',
     step1Trigger:
-      'Month 12 (or anytime Exit Gates reveal shaky speed, sleep debt, or palace drift).',
+      'Month 12 (or anytime you want a calm tune-up—never a hard lock on Phase 3 Learning Loops).',
     crewSteps: [
-      'Zero brand-new drills get added this month—your only job is polishing Year 1 habits to sparkle.',
+      'Zero brand-new drills get added during this check-in—your only job is polishing habits you already use.',
       'Weak spots (like a flickering palace item or 100-wall stumble) get calm extra care.',
-      'Your brain builders catch up on finishing all half-built myelin roads.',
-      'You enter Phase 3 energized instead of burned out.',
+      'Your brain builders catch up on finishing half-built myelin roads.',
+      'Use Phase 3 Learning Loops whenever you like alongside this optional tune-up.',
     ],
     neuroSteps: [
       'Eliminates novel-task interference while slow oligodendrocyte maturation and neocortical replay finish Year 1 stabilization.',

@@ -895,7 +895,7 @@ export const GLOSSARY_TERMS: GlossaryEntry[] = [
   { term: 'Cognitive Operating System (COS)', definition: 'The unified 42-month, 8-phase neuro-engineered framework of Mini Super Brain V17.', crewNote: 'Installing upgraded firmware and software onto your brain.' },
   { term: 'Corpus Callosum', definition: 'Dense white-matter commissure bridging left and right hemispheres, strengthened via Bilateral Sequence Writing and NeuroMotor drills.', crewNote: 'The Left-Right Bridge connecting both sides of your brain.' },
   { term: 'Dual-Modality Training', definition: 'Executing core protocols either outwardly (Embodied: voice, tapping, breath) or inwardly (Silent: inner voice, color flashes, internal beat).', crewNote: 'Out-loud training at home vs. invisible ninja mode anywhere.' },
-  { term: 'Exit Gate', definition: 'Mandatory, objective mastery checkpoint at the end of every phase; all gates must be GREEN before advancing.', crewNote: 'The locked door that only opens when your brain proves it is ready.' },
+  { term: 'Exit Gate', definition: 'Objective readiness self-check badge for a specific skill track—helps confirm fluency without locking unrelated Day-1 tools.', crewNote: 'A readiness badge for that skill track, never a locked door on your other tools.' },
   { term: 'Feynman Learning Loop (H3.2)', definition: 'Teaching a mechanism aloud in plain, jargon-free language in under 3 minutes to expose and repair causal gaps.', crewNote: 'Explaining an idea so cleanly a curious 10-year-old gets it immediately.' },
   { term: 'Flame Seed', definition: 'Pure visual imagery control drill holding 1 to 3 steady mental candle flames for 60 seconds without drift.', crewNote: 'Training your mind’s eye to hold steady pictures without flickering.' },
   { term: 'Forge Tower v2.1', definition: 'A 7-room spatial Memory Palace building that isolates each cognitive decision operation sequentially with a Binary Entry Gate (≤5/10), ROOT Compass, and Bypass Shaft.', crewNote: 'A 7-room mental building where panic, brainstorming, gut feel, and action each get their own room.' },
@@ -929,7 +929,7 @@ export const MAJOR_SYSTEM_TABLE: MajorSystemDigit[] = [
   { digit: '4', consonants: 'r', memoryHook: 'FouR ends in R', sampleWords: '41=RaT · 45=RaiL · 49=RoPe' },
   { digit: '5', consonants: 'l', memoryHook: 'Roman numeral L = 50', sampleWords: '51=LiD · 54=LuRe · 59=LiP' },
   { digit: '6', consonants: 'sh, ch, j, soft g', memoryHook: 'Turned 6 looks like J', sampleWords: '61=JeT · 64=JaR · 67=Chalk' },
-  { digit: '7', consonants: 'k, hard c, q', memoryHook: 'Two 7s form a K', sampleWords: '71=CaT · 74=CaR · 79=CaP' },
+  { digit: '7', consonants: 'k, hard c, hard g, q', memoryHook: 'Two 7s form a K', sampleWords: '71=CaT · 74=CaR · 79=CaP' },
   { digit: '8', consonants: 'f, v', memoryHook: 'Cursive f has two loops like 8', sampleWords: '81=FooT · 84=FiRe · 85=FiLe' },
   { digit: '9', consonants: 'p, b', memoryHook: 'Mirror image of P', sampleWords: '91=BaT · 92=PeN · 94=PeaR' },
 ];
@@ -1123,11 +1123,11 @@ export const FAQ_ITEMS: FaqEntry[] = [
   },
   {
     question: 'Q2: I feel overwhelmed looking at all 39 H-Lab protocols and 8 phases. Where do I focus?',
-    answer: 'Ignore every phase ahead of your current phase. If you are in Month 1, only Phase 1 exists: Speed Thinking, Chunking, your 15-spot Bathroom Palace, Recording, and your sleep/lifestyle pillars. Complexity scales automatically as earlier circuits become effortless reflexes.',
+    answer: 'Pick ONE Day-1 track and ignore the rest for now: Learning Loops (H1.7, H3.1–H3.3, H3.5–H3.6), Guided Decisions (written Forge Tower after a ≤5/10 calm check), or Practical Memory (1 starter 15-spot Palace, H1.8 Names & Faces, H4.5 Major System). Speed Thinking, Dual N-Back, Bilateral Writing, and 100-word Recording are optional focus/fluency tracks.',
   },
   {
     question: 'Q3: Can I customize the content inside my Chunking, Palaces, and Learning Loops?',
-    answer: 'Yes—once baseline mechanics are locked. Keep the structural rules intact (3–4 chunking splits, SASEB imagery, WRAP encoding, P-H-I-S-L-C-S-B sequence), while filling Palaces 2–5 and Phase 3 Knowledge Maps with your actual languages, academic subjects, code, or professional projects.',
+    answer: 'Yes—right from Day 1. Keep the core structure intact (3–4 chunking splits, SASEB imagery, WRAP encoding, P-H-I-S-L-C-S-B sequence), while filling your Palaces and Phase 3 Knowledge Maps with your actual languages, school subjects, code, or real-world projects—no need to wait for unrelated baseline drills.',
   },
   {
     question: 'Q4: What if I miss a training day due to illness or emergency?',
@@ -1138,14 +1138,16 @@ export const FAQ_ITEMS: FaqEntry[] = [
 export const FORGE_TOWER_MOTTO =
   'Your brain is conditionally reliable. The Forge Tower cleans it, anchors it, then lets it work.';
 
-export const FORGE_TOWER_PREREQUISITES = [
-  '150 Forge Full Reps',
-  'Phase 6 Palace',
-  'H4.4 Inner Scribe Stage 3',
-  'Mental Incineration Closet: 10 completions',
-  'Dice Oracle calibration',
-  'Entry Gate ≤5/10',
-];
+export const FORGE_TOWER_PREREQUISITES = {
+  dayOne: ['Entry Gate ≤5/10 calm check'],
+  boosters: [
+    '150 Forge Full Reps',
+    'Phase 6 Palace',
+    'H4.4 Inner Scribe Stage 3',
+    'Mental Incineration Closet: 10 completions',
+    'Dice Oracle calibration',
+  ],
+} as const;
 
 export interface ForgeStationDefinition {
   station: number;
@@ -1215,18 +1217,19 @@ export const FORGE_TOWER_STATIONS: ForgeStationDefinition[] = [
     layerTitle: 'Layer 2 — Anchor',
     layerSubtitle: 'Find True North',
     name: 'Station 2 — Mirror Gate & Staircase 2',
-    subtitle: 'Clear → Proceed · Clouded → Nameable? (One Look Only)',
+    subtitle: 'One Look · 1 Retry Max → Station 1',
     crewTitle: 'Room 2 & The Steep Stone Stairs',
     spatialEnv:
       'A tall silver Mirror Gate standing at the foot of Staircase 2 leading up toward Station 3.',
     protocol: [
       'ONE LOOK ONLY into the Mirror Gate — do not ruminate or self-interrogate.',
       'Clear → Proceed immediately onto Staircase 2.',
-      'Clouded → Nameable? If YES, name the emotion in 1 word, burn it with a quick white-breath ash reset, then climb. If NO (unnameable pre-conscious fog), execute Mandatory Halt Rule and return fresh tomorrow.',
+      'Clouded → Nameable? On the FIRST clouded look, name the emotion in 1 crisp word and reset to Station 1 to burn it (max 1 same-session retry).',
+      'Two clouded looks in one session — or unnameable fog — end the session cleanly. Rest and return later. One direction per pass; reset cleanly to Station 1 or 3 if a gate trips.',
       'Staircase Anchor: As you climb the steep stairs without stopping, whisper your ROOT need aloud every 2 seconds to reset the phonological loop.',
     ],
     whyItWorks:
-      'Catching pre-conscious emotional fog at a single glance stops hidden bias from hijacking Station 3; whispering while climbing refreshes the ~2-second phonological loop.',
+      'Catching emotional fog at a single glance stops hidden bias from hijacking Station 3; limiting resets to one retry prevents rumination loops while whispering refreshes the ~2-second phonological loop.',
     hotspot: { top: 51, left: 13, width: 38, height: 18 },
   },
   {
@@ -1241,7 +1244,7 @@ export const FORGE_TOWER_STATIONS: ForgeStationDefinition[] = [
     spatialEnv:
       'A stone chamber housing a central floor compass inlaid with five colored veins: Safety, Connection, Growth, Freedom, and Meaning.',
     protocol: [
-      'Rate all 5 needs (Safety, Connection, Growth, Freedom, Meaning) from 1 to 5 for THIS decision—prevents stress from defaulting to Safety.',
+      'Rate all 5 needs (1–5) for THIS decision using each felt cue so stress does not default to Safety: Safety (tight chest, braced to avoid loss) · Connection (warm pull toward belonging or ache of distance) · Growth (restless spark to learn or stretch) · Freedom (urge to breathe easy, keep agency & self-respect) · Meaning (quiet weight of what actually matters long-term).',
       'Tie-Breaker (Sequential Necessity Test): "If A were satisfied, would I still need B?" The upstream prerequisite is your true ROOT.',
       'Phonological Lock (v2.1): Speak aloud: "The main need driving this decision is [ROOT] because [reason]."',
       'Compass spawns only after the full sentence is spoken and stays in hand until Lock Wall.',
@@ -1279,17 +1282,18 @@ export const FORGE_TOWER_STATIONS: ForgeStationDefinition[] = [
     layerTitle: 'Layer 3 — Architecture',
     layerSubtitle: 'Generate → Feel → Analyze → Commit',
     name: 'Station 5 — The Temporal Corridor',
-    subtitle: 'COMMIT / HOLD / EXIT · Body Wins',
+    subtitle: 'COMMIT / HOLD / EXIT · Somatic-First',
     crewTitle: 'Room 5: Three Sunlit Future Roads',
     spatialEnv:
       'A sunlit corridor splitting into three doorways: COMMIT (green — inhabit 1yr/3yr future), HOLD (yellow — cost of delay), and EXIT (blue — opposite decision).',
     protocol: [
       'Walk each doorway honestly to its 1-year and 3-year compound end—including the quiet numbness and cost of HOLD.',
       'Register the pre-linguistic somatic signal first (chest expansion/aliveness vs. contraction/heaviness) and tag each road in one word ("Alive", "Heavy", "Numb").',
-      'Absolute Rule: Body vs. analysis — body wins. Somatic-first.',
+      'Mid-COMMIT Compass Check: Halfway down the COMMIT hallway, glance at your needle—does this future still serve your locked ROOT?',
+      'Body testimony beats neat rationalization—check White Hat facts first, and pause if new evidence or healthy fear conflicts.',
     ],
     whyItWorks:
-      'Locks in the insula’s bodily testimony before articulate inner-lawyer rationalizations at the Hexagonal Table can overwrite it.',
+      'Captures the insula’s bodily testimony before articulate inner-lawyer rationalizations at the Hexagonal Table can overwrite it, while staying open to real new facts.',
     hotspot: { top: 34, left: 13, width: 39, height: 17 },
   },
   {
@@ -1304,9 +1308,10 @@ export const FORGE_TOWER_STATIONS: ForgeStationDefinition[] = [
     spatialEnv:
       'A six-sided table surrounded by six colored chairs (White, Red, Black, Yellow, Green, Blue); an empty chair cannot be overlooked.',
     protocol: [
-      'Analysis AFTER body speaks. White (hard facts), Red (gut signal), Black (worst outcome), Yellow (best upside), Blue (timing & missing data).',
-      'Green Chair = TRANSFORMATION, not softening: transform delivery of Double Fear 2 so the identity shift stays 100% intact without needless drama.',
-      'Post-Table Compass Check: If needle still drifts after a whisper, walk back to Room 3 to re-identify ROOT.',
+      'Analysis AFTER body speaks. White (hard facts), Red (gut signal), Black (worst outcome — "Is it survivable?"), Yellow (best upside).',
+      'Blue Chair (timing & missing data): if load-bearing data is missing, pause and gather it before committing.',
+      'Green Chair = transformation vs. softening: upgrade how you deliver Double Fear 2 without diluting the truth (e.g., Softening: "Forget the money so it isn’t awkward" vs. Transformation: "Propose a simple split-payment schedule by 5:30 PM").',
+      'Post-Table Compass Check: If needle still drifts after a whisper, reset cleanly to Station 3 to re-check ROOT.',
     ],
     whyItWorks:
       'Forces balanced six-lens stress testing while ensuring Green Chair upgrades execution rather than watering down truth.',
@@ -1319,18 +1324,18 @@ export const FORGE_TOWER_STATIONS: ForgeStationDefinition[] = [
     layerTitle: 'Layer 3 — Architecture',
     layerSubtitle: 'Generate → Feel → Analyze → Commit',
     name: 'Station 7 — The Lock Wall',
-    subtitle: '6 Co-Firing Regions (~200ms Binding)',
+    subtitle: '6 Regions · Integrated Multi-Channel Encoding',
     crewTitle: 'Room 7: Carving Action Into Stone',
     spatialEnv:
       'The sunlit summit chamber with an H4.4 inscription wall: "I choose [option] because [ROOT]. Lock Time: exact clock time for first action."',
     protocol: [
       'Pre-Inscription Compass Gate: Verify clean alignment (if refused twice, exit and rest until tomorrow).',
-      'Carve in stone (H4.4 Stage 3): Motor Cortex, Fusiform Gyrus, vmPFC, Hippocampus, Visual Cortex, Basal Ganglia (v2.1) co-firing within ~200ms.',
+      'Carve in stone (H4.4 Stage 3): Hippocampus, vmPFC, Motor Cortex, Broca’s Area, Basal Ganglia, and Insula engaged together in integrated multi-channel encoding (think of ~200ms as a shorthand analogy, not a rigid stopwatch).',
       'Require exact clock time + <5-min external, unretrievable real-world trace (never passive "think about" or "make a list").',
-      'Post-Inscription Body Check (v2.1): Step back, inhale, verify body truth. If "No", do NOT edit words—exit to Station 3.',
+      'Post-Inscription Body Check (v2.1): Step back, inhale, verify body truth. If "No", do NOT merely reword the Lock Wall sentence—check ROOT upstream at Station 3.',
     ],
     whyItWorks:
-      'Co-fires all six neural regions within ~200ms so late-night doubt cannot unravel the decision.',
+      'Engages spatial memory, values, speech, motor planning, habit initiation, and felt sense together via integrated multi-channel encoding so follow-through outlasts late-night doubt.',
     hotspot: { top: 7, left: 51, width: 43, height: 22 },
   },
 ];

@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { Brain } from 'lucide-react';
-import dragonSealImg from '../assets/images/ninja_dragon_seal_1797592575059.jpg';
-import dragonWatermarkImg from '../assets/images/ninja_dragon_watermark_1797592575089.jpg';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Brain, X } from 'lucide-react';
+import dragonSealImg from '../assets/images/ninja_dragon_seal_1797592575059.webp';
+import dragonWatermarkImg from '../assets/images/ninja_dragon_watermark_1797592575089.webp';
 import type { AppThemeId } from '../types/cos';
 
 interface OrnateCornerHardwareProps {
@@ -13,6 +14,7 @@ const CornerBracketSvg: React.FC<{
   position: 'tl' | 'tr' | 'bl' | 'br';
   sizeClass: string;
 }> = ({ position, sizeClass }) => {
+  const gradId = `brass-corner-${position}-${useId().replace(/:/g, '')}`;
   const transformMap = {
     tl: '',
     tr: 'scale(-1, 1)',
@@ -34,7 +36,7 @@ const CornerBracketSvg: React.FC<{
       style={{ transform: transformMap[position] }}
     >
       <defs>
-        <linearGradient id={`brass-corner-${position}`} x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#D4B475" />
           <stop offset="48%" stopColor="#A68446" />
           <stop offset="100%" stopColor="#4D3A1A" />
@@ -43,7 +45,7 @@ const CornerBracketSvg: React.FC<{
       {/* Stepped beveled corner L-plate */}
       <path
         d="M1 24 V6 L6 1 H24 V4.5 H7.5 L4.5 7.5 V24 Z"
-        fill={`url(#brass-corner-${position})`}
+        fill={`url(#${gradId})`}
         stroke="#2E210C"
         strokeWidth="0.7"
       />
@@ -64,35 +66,38 @@ const CornerBracketSvg: React.FC<{
 export const CenterDiamondFinial: React.FC<{
   position: 'top' | 'bottom';
   compact?: boolean;
-}> = ({ position, compact = false }) => (
-  <svg
-    viewBox="0 0 64 16"
-    aria-hidden="true"
-    className={`ornate-hardware pointer-events-none absolute left-1/2 -translate-x-1/2 z-20 ${
-      compact ? 'w-11 h-3' : 'w-14 h-3.5'
-    } ${position === 'top' ? '-top-[7px]' : '-bottom-[7px]'}`}
-  >
-    <defs>
-      <linearGradient id={`diamond-plate-${position}`} x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stopColor="#4D3A1A" />
-        <stop offset="50%" stopColor="#D4B475" />
-        <stop offset="100%" stopColor="#4D3A1A" />
-      </linearGradient>
-    </defs>
-    {/* Horizontal tapered brass wings */}
-    <path
-      d="M2 8 L22 5.2 L32 1.2 L42 5.2 L62 8 L42 10.8 L32 14.8 L22 10.8 Z"
-      fill={`url(#diamond-plate-${position})`}
-      stroke="#2E210C"
-      strokeWidth="0.9"
-    />
-    {/* Faceted center jewel */}
-    <polygon points="32,3.2 37.5,8 32,12.8 26.5,8" fill="#E6D3B3" stroke="#4D3A1A" strokeWidth="0.8" />
-    <polygon points="32,3.2 37.5,8 32,8" fill="#F6EBCE" fillOpacity="0.8" />
-    <circle cx="17" cy="8" r="1.2" fill="#D4B475" />
-    <circle cx="47" cy="8" r="1.2" fill="#D4B475" />
-  </svg>
-);
+}> = ({ position, compact = false }) => {
+  const gradId = `diamond-plate-${position}-${useId().replace(/:/g, '')}`;
+  return (
+    <svg
+      viewBox="0 0 64 16"
+      aria-hidden="true"
+      className={`ornate-hardware pointer-events-none absolute left-1/2 -translate-x-1/2 z-20 ${
+        compact ? 'w-11 h-3' : 'w-14 h-3.5'
+      } ${position === 'top' ? '-top-[7px]' : '-bottom-[7px]'}`}
+    >
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#4D3A1A" />
+          <stop offset="50%" stopColor="#D4B475" />
+          <stop offset="100%" stopColor="#4D3A1A" />
+        </linearGradient>
+      </defs>
+      {/* Horizontal tapered brass wings */}
+      <path
+        d="M2 8 L22 5.2 L32 1.2 L42 5.2 L62 8 L42 10.8 L32 14.8 L22 10.8 Z"
+        fill={`url(#${gradId})`}
+        stroke="#2E210C"
+        strokeWidth="0.9"
+      />
+      {/* Faceted center jewel */}
+      <polygon points="32,3.2 37.5,8 32,12.8 26.5,8" fill="#E6D3B3" stroke="#4D3A1A" strokeWidth="0.8" />
+      <polygon points="32,3.2 37.5,8 32,8" fill="#F6EBCE" fillOpacity="0.8" />
+      <circle cx="17" cy="8" r="1.2" fill="#D4B475" />
+      <circle cx="47" cy="8" r="1.2" fill="#D4B475" />
+    </svg>
+  );
+};
 
 export const OrnateCornerHardware: React.FC<OrnateCornerHardwareProps> = ({
   variant = 'card',
@@ -129,6 +134,7 @@ export const HeaderCenterDiamond: React.FC<{ activeTheme: AppThemeId }> = ({ act
 };
 
 export const HeaderCrestLogo: React.FC<{ activeTheme: AppThemeId }> = ({ activeTheme }) => {
+  const gradId = `crest-gold-${useId().replace(/:/g, '')}`;
   if (activeTheme === 'cyber-blue') {
     return <Brain className="h-5 w-5 shrink-0" style={{ color: 'var(--accent-primary)' }} />;
   }
@@ -140,7 +146,7 @@ export const HeaderCrestLogo: React.FC<{ activeTheme: AppThemeId }> = ({ activeT
       className="h-7 w-7 sm:h-8 sm:w-8 shrink-0 drop-shadow-[0_0_6px_rgba(212,175,106,0.35)]"
     >
       <defs>
-        <linearGradient id="crest-gold" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#F4DC9F" />
           <stop offset="55%" stopColor="#C59F54" />
           <stop offset="100%" stopColor="#7C5C23" />
@@ -150,19 +156,19 @@ export const HeaderCrestLogo: React.FC<{ activeTheme: AppThemeId }> = ({ activeT
       <path
         d="M18 3.5 C10 3.5 4.2 9.8 4.2 18 C4.2 26 10.4 32.5 18 32.5 C25.6 32.5 31.5 26.8 31.8 19.2"
         fill="none"
-        stroke="url(#crest-gold)"
+        stroke={`url(#${gradId})`}
         strokeWidth="2"
         strokeLinecap="round"
       />
       {/* Dragon crest head & horns at upper right */}
       <path
         d="M20.5 2.5 L26 4.8 L30.2 3.2 L28.5 7.5 L31.2 10.5 L26.5 10.2 L24 7.5 Z"
-        fill="url(#crest-gold)"
+        fill={`url(#${gradId})`}
       />
       <path
         d="M6.8 12.5 L3.8 10.2 L5.8 15.2 M7.2 24.5 L4.5 27.2 L9 27.5"
         fill="none"
-        stroke="url(#crest-gold)"
+        stroke={`url(#${gradId})`}
         strokeWidth="1.2"
         strokeLinecap="round"
       />
@@ -212,6 +218,64 @@ interface NinjaDragonBackdropProps {
   variant?: 'hero' | 'subtle' | 'modal';
 }
 
+const DRAGON_SEAL_STORAGE_KEY = 'msb_dragon_seal_scroll_v1';
+
+const DRAGON_SECRET_SCROLLS = [
+  {
+    title: 'First Scroll · The Quiet Gate',
+    maxim: 'A calm mind cuts sharper than a hurried blade.',
+    note: 'You found the hidden seal. Like the seven stations of Forge Tower, mastery comes from cooling first—then acting with zero noise.',
+  },
+  {
+    title: 'Second Scroll · Unseen Roots',
+    maxim: 'Name the fear once, and it loses its throne.',
+    note: 'What stays vague steals your focus. One honest word brings clarity back into your hands.',
+  },
+  {
+    title: 'Third Scroll · Small Stone, Lasting Mark',
+    maxim: 'One real step before nightfall outweighs ten grand vows.',
+    note: 'Even the dragon starts from a single spark. Lock one tiny move, do it cleanly, and let momentum carry the rest.',
+  },
+];
+
+function playDragonChime(): void {
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const notes = [392.0, 493.88, 587.33, 783.99]; // Warm G major pentatonic-ish chord
+    const now = ctx.currentTime;
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.08 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 1.1);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.08);
+      osc.stop(now + idx * 0.08 + 1.2);
+    });
+    window.setTimeout(() => {
+      ctx.close().catch(() => undefined);
+    }, 1700);
+  } catch {
+    // Audio optional — fail silently when blocked or unavailable
+  }
+}
+
+function readStoredScrollIndex(): number {
+  try {
+    const raw = window.localStorage.getItem(DRAGON_SEAL_STORAGE_KEY);
+    const parsed = raw ? Number(raw) : 0;
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+  } catch {
+    return 0;
+  }
+}
+
 export const NinjaDragonBackdrop: React.FC<NinjaDragonBackdropProps> = ({
   activeTheme,
   showSeal = false,
@@ -219,6 +283,26 @@ export const NinjaDragonBackdrop: React.FC<NinjaDragonBackdropProps> = ({
 }) => {
   const [dragonImgError, setDragonImgError] = useState(false);
   const [sealImgError, setSealImgError] = useState(false);
+  const [tapCount, setTapCount] = useState(0);
+  const [secretOpen, setSecretOpen] = useState(false);
+  const [scrollIndex, setScrollIndex] = useState<number>(0);
+  const [unlocks, setUnlocks] = useState<number>(() => readStoredScrollIndex());
+  const resetTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) window.clearTimeout(resetTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!secretOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSecretOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [secretOpen]);
 
   // Strictly only rendered in Ninja Black (Red & Gold); never in Cyber Blue or Gilded Ronin
   if (activeTheme !== 'ninja-black') return null;
@@ -226,53 +310,84 @@ export const NinjaDragonBackdrop: React.FC<NinjaDragonBackdropProps> = ({
   const isHero = variant === 'hero';
   const isModal = variant === 'modal';
 
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] z-0"
-    >
-      {/* Rising Gold Dragon Watermark along right edge */}
-      {!dragonImgError ? (
-        <img
-          src={dragonWatermarkImg}
-          alt=""
-          referrerPolicy="no-referrer"
-          onError={() => setDragonImgError(true)}
-          className={`absolute select-none object-contain mix-blend-screen ${
-            isHero
-              ? 'right-[-18px] sm:right-[-6px] bottom-[-18px] h-[94%] w-48 sm:w-64 opacity-[0.34]'
-              : isModal
-              ? 'right-[-20px] top-12 h-52 w-44 opacity-[0.26]'
-              : 'right-[-14px] bottom-[-18px] h-40 w-40 opacity-[0.14]'
-          }`}
-          style={{
-            WebkitMaskImage:
-              'radial-gradient(ellipse at 65% 52%, rgba(0,0,0,1) 35%, rgba(0,0,0,0.65) 68%, rgba(0,0,0,0) 96%)',
-            maskImage:
-              'radial-gradient(ellipse at 65% 52%, rgba(0,0,0,1) 35%, rgba(0,0,0,0.65) 68%, rgba(0,0,0,0) 96%)',
-          }}
-        />
-      ) : (
-        <svg
-          viewBox="0 0 180 220"
-          className={`absolute right-0 bottom-0 opacity-20 ${
-            isHero ? 'h-56 w-44' : 'h-36 w-32'
-          }`}
-        >
-          <path
-            d="M145 205 C95 180 150 140 108 108 C72 80 135 55 112 22 C132 28 148 45 142 64 C168 92 122 122 152 155"
-            fill="none"
-            stroke="#D4AF6A"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-        </svg>
-      )}
+  const handleSealTap = () => {
+    if (resetTimerRef.current !== null) window.clearTimeout(resetTimerRef.current);
 
-      {/* Upper-Right Circular Calligraphic Gold Dragon Medallion Seal (Hero only) */}
+    const next = tapCount + 1;
+    if (next >= 7) {
+      setTapCount(0);
+      const nextUnlock = unlocks + 1;
+      const idx = unlocks % DRAGON_SECRET_SCROLLS.length;
+      setScrollIndex(idx);
+      setUnlocks(nextUnlock);
+      try {
+        window.localStorage.setItem(DRAGON_SEAL_STORAGE_KEY, String(nextUnlock));
+      } catch {
+        // Ignore storage errors in private browsing
+      }
+      playDragonChime();
+      setSecretOpen(true);
+      return;
+    }
+
+    setTapCount(next);
+    resetTimerRef.current = window.setTimeout(() => setTapCount(0), 3500);
+  };
+
+  const activeScroll = DRAGON_SECRET_SCROLLS[scrollIndex % DRAGON_SECRET_SCROLLS.length];
+
+  return (
+    <>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] z-0"
+      >
+        {/* Rising Gold Dragon Watermark along right edge */}
+        {!dragonImgError ? (
+          <img
+            src={dragonWatermarkImg}
+            alt=""
+            referrerPolicy="no-referrer"
+            onError={() => setDragonImgError(true)}
+            className={`absolute select-none object-contain mix-blend-screen ${
+              isHero
+                ? 'right-[-18px] sm:right-[-6px] bottom-[-18px] h-[94%] w-48 sm:w-64 opacity-[0.34]'
+                : isModal
+                ? 'right-[-20px] top-12 h-52 w-44 opacity-[0.26]'
+                : 'right-[-14px] bottom-[-18px] h-40 w-40 opacity-[0.14]'
+            }`}
+            style={{
+              WebkitMaskImage:
+                'radial-gradient(ellipse at 65% 52%, rgba(0,0,0,1) 35%, rgba(0,0,0,0.65) 68%, rgba(0,0,0,0) 96%)',
+              maskImage:
+                'radial-gradient(ellipse at 65% 52%, rgba(0,0,0,1) 35%, rgba(0,0,0,0.65) 68%, rgba(0,0,0,0) 96%)',
+            }}
+          />
+        ) : (
+          <svg
+            viewBox="0 0 180 220"
+            className={`absolute right-0 bottom-0 opacity-20 ${
+              isHero ? 'h-56 w-44' : 'h-36 w-32'
+            }`}
+          >
+            <path
+              d="M145 205 C95 180 150 140 108 108 C72 80 135 55 112 22 C132 28 148 45 142 64 C168 92 122 122 152 155"
+              fill="none"
+              stroke="#D4AF6A"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+          </svg>
+        )}
+      </div>
+
+      {/* Upper-Right Interactive Circular Calligraphic Gold Dragon Medallion Seal (Hero only, silent until 7th tap) */}
       {showSeal && (
-        <div
-          className="absolute right-3.5 top-3 sm:right-5 sm:top-4 h-16 w-16 sm:h-20 sm:w-20 rounded-full flex items-center justify-center"
+        <button
+          type="button"
+          onClick={handleSealTap}
+          aria-label="Auspicious dragon medallion seal"
+          className="absolute right-3.5 top-3 sm:right-5 sm:top-4 z-20 h-16 w-16 sm:h-20 sm:w-20 rounded-full flex items-center justify-center cursor-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4AF6A]/70"
           style={{
             background:
               'radial-gradient(circle, rgba(212,175,106,0.16) 0%, rgba(74,18,21,0.08) 65%, transparent 78%)',
@@ -282,9 +397,10 @@ export const NinjaDragonBackdrop: React.FC<NinjaDragonBackdropProps> = ({
             <img
               src={dragonSealImg}
               alt=""
+              draggable={false}
               referrerPolicy="no-referrer"
               onError={() => setSealImgError(true)}
-              className="h-full w-full rounded-full object-contain mix-blend-screen opacity-90"
+              className="h-full w-full rounded-full object-contain mix-blend-screen opacity-90 select-none"
               style={{
                 WebkitMaskImage:
                   'radial-gradient(circle, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 96%)',
@@ -305,8 +421,103 @@ export const NinjaDragonBackdrop: React.FC<NinjaDragonBackdropProps> = ({
               <circle cx="40" cy="40" r="24" fill="none" stroke="#B8924A" strokeWidth="1" />
             </svg>
           )}
-        </div>
+        </button>
       )}
-    </div>
+
+      {/* Secret Modal unlocked after 7 taps */}
+      {secretOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dragon-seal-secret-title"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+            onClick={() => setSecretOpen(false)}
+          >
+            <div
+              className="relative w-full max-w-md rounded-xl border border-[#B8924A]/60 bg-[#120B0B] p-6 sm:p-7 text-center shadow-2xl space-y-5 overflow-hidden"
+              style={{
+                boxShadow:
+                  '0 0 0 1px rgba(212,175,106,0.18) inset, 0 24px 80px rgba(0,0,0,0.78), 0 0 60px rgba(122,26,31,0.35)',
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <OrnateCornerHardware variant="card" />
+              <button
+                type="button"
+                onClick={() => setSecretOpen(false)}
+                aria-label="Close secret scroll"
+                className="absolute right-3.5 top-3.5 z-10 rounded-full border border-[#6E5630]/60 bg-[#1B1210] p-1.5 text-[#D8C5A0] hover:border-[#D4AF6A] hover:text-[#F5E7C6] transition-colors"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              <div className="relative z-10 flex flex-col items-center space-y-4">
+                <div
+                  className="h-28 w-28 sm:h-32 sm:w-32 rounded-full flex items-center justify-center p-1"
+                  style={{
+                    background:
+                      'radial-gradient(circle, rgba(212,175,106,0.28) 0%, rgba(122,26,31,0.22) 55%, transparent 78%)',
+                  }}
+                >
+                  {!sealImgError && (
+                    <img
+                      src={dragonSealImg}
+                      alt="Auspicious dragon medallion seal"
+                      className="h-full w-full rounded-full object-contain mix-blend-screen select-none"
+                    />
+                  )}
+                </div>
+
+                <div className="space-y-1">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#D4AF6A]">
+                    Seventh Seal Awakened · 龍祥
+                  </div>
+                  <h3
+                    id="dragon-seal-secret-title"
+                    className="font-editorial text-2xl font-semibold text-[#F6ECDC]"
+                  >
+                    {activeScroll.title}
+                  </h3>
+                </div>
+
+                <div className="w-full rounded-lg border border-[#6E5630]/60 bg-[#1A1110]/90 px-4 py-3.5 space-y-1.5">
+                  <p className="font-editorial text-lg italic text-[#EED59F]">
+                    "{activeScroll.maxim}"
+                  </p>
+                  <p className="text-xs leading-relaxed text-[#C9B9A4]">
+                    {activeScroll.note}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-3 text-[11px] text-[#B8A58C]">
+                  <span>
+                    <strong className="text-[#E6C987]">龍</strong> dragon
+                  </span>
+                  <span className="text-[#6E5630]">·</span>
+                  <span>
+                    <strong className="text-[#E6C987]">祥</strong> good fortune
+                  </span>
+                  <span className="text-[#6E5630]">·</span>
+                  <span>
+                    Scroll {(scrollIndex % DRAGON_SECRET_SCROLLS.length) + 1} of{' '}
+                    {DRAGON_SECRET_SCROLLS.length}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSecretOpen(false)}
+                  className="rounded-md border border-[#B8924A] bg-[#7A1A1F]/40 px-5 py-2 text-xs font-semibold text-[#F5E7C6] hover:bg-[#7A1A1F]/65 transition-colors"
+                >
+                  Seal It Back Away
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+    </>
   );
 };

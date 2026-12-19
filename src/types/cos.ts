@@ -208,11 +208,13 @@ export interface ForgeTowerRun {
   mirrorCheckDone: boolean;
   mirrorState?: 'clear' | 'clouded_nameable' | 'clouded_halt';
   cloudedEmotionNote?: string;
+  mirrorRetryCount?: number;
   needRatings: Record<RootNeed, number>;
   rootNeed: RootNeed | '';
   rootReason: string;
   phonologicalLockSpoken: boolean;
   compassStatus: 'locked' | 'wobbling' | 'reanchored';
+  midCommitCompassOk?: boolean;
   actWall: string[];
   stopWall: string[];
   waitWall: string[];

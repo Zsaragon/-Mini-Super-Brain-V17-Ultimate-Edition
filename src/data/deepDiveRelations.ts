@@ -28,12 +28,12 @@ export const DEEP_DIVE_EXTENSIONS: Record<string, DeepDiveExtension> = {
   },
   'rule-gates': {
     causalChain: {
-      before: 'Pushing forward with slow P1/P2 basics eats up all 4 PFC working slots',
-      shift: 'Strict Green Exit Gate verification enforces basal ganglia automation first',
-      after: 'Prefrontal bandwidth stays clear so advanced Glyphs & Palaces stack effortlessly',
+      before: 'Stacking compressed or multi-palace drills on shaky habits feels noisy',
+      shift: 'Track-based Exit Gates verify true dependencies while unlocking Day-1 tools immediately',
+      after: 'Useful learning and decision habits start on Day 1 and scale cleanly when ready',
     },
     whyNaiveFails:
-      'Moving forward at "75% good enough" looks faster on a calendar, yet forces your front desk to babysit counting and palace navigation while trying to run complex multi-step frameworks—crashing around Month 9.',
+      'Either extreme fails: forcing months of unrelated speed drills delays real-world ROI, while jumping straight to 5 Palaces or 20–30s Glyphs before 1 steady Palace or written 8-Step Chain creates avoidable friction.',
     crewMembers: ['The Boss (PFC)', 'The Habit Engine (Basal Ganglia)'],
     phases: ['All Phases (1–8)'],
     relatedIds: ['basal-ganglia', 'boss-test', 'buffer-12'],
@@ -393,7 +393,7 @@ export const DEEP_DIVE_EXTENSIONS: Record<string, DeepDiveExtension> = {
       after: 'Fast, low-noise CPU/RAM/Disk hardware ready to carry Years 2–4 complexity',
     },
     whyNaiveFails:
-      'Attempting advanced 5-Palace storage or 26-second Glyphs on untrained hardware causes constant distraction collapses around Month 9.',
+      'Multi-palace expansion works much better after 1 solid 15-spot Palace feels effortless—whereas Phase 3 Learning Loops and Guided Forge Tower can start on Day 1 without waiting for speed drills.',
     crewMembers: ['All Phase 1 Core Circuits'],
     phases: ['P1 (Months 1–6)'],
     relatedIds: ['myelination', 'chunking', 'hippocampus', 'drill-wakefulrest'],
@@ -883,7 +883,7 @@ export const DEEP_DIVE_EXTENSIONS: Record<string, DeepDiveExtension> = {
     relatedIds: ['forge-station-4', 'forge-station-5', 'forge-station-6', 'forge-station-7'],
     extraNeuroSteps: [
       'Physical-spatial separation of Stations 4–7 maps onto distinct prefrontal sub-routines so inhibitory risk evaluation cannot prematurely silence divergent exploration.',
-      'Sequences pre-linguistic insular somatic signals (Room 5) ahead of post-hoc verbal justification (Room 6) before sealing a 6-region ~200ms Lock Wall commitment (Room 7).',
+      'Sequences pre-linguistic insular somatic signals (Room 5) ahead of post-hoc verbal justification (Room 6) before sealing a 6-region Lock Wall commitment via integrated multi-channel encoding (Room 7).',
     ],
   },
   'forge-station-0': {
@@ -913,7 +913,7 @@ export const DEEP_DIVE_EXTENSIONS: Record<string, DeepDiveExtension> = {
   'forge-station-2': {
     causalChain: {
       before: 'Hidden sleep-debt fog or secondary pride quietly corrupts priority scoring',
-      shift: 'Single instant Mirror glance triggers burn (if nameable) or Mandatory Halt (if foggy)',
+      shift: 'One glance: if clouded and nameable, reset to Station 1 once (max 1 retry); two clouded looks or unnameable fog end the session',
       after: 'Only crisp, unclouded executive focus climbs Staircase 2 to Station 3',
     },
     whyNaiveFails:
@@ -986,7 +986,7 @@ export const DEEP_DIVE_EXTENSIONS: Record<string, DeepDiveExtension> = {
     causalChain: {
       before: 'Insights drift away tonight without changing real behavior tomorrow',
       shift: 'H4.4 chalk inscription + spoken sentence + <5m external trace on exact clock time',
-      after: '6 brain regions synchronize in ~200ms so action fires reliably inside 24h',
+      after: '6 brain regions align via integrated multi-channel encoding so action fires reliably inside 24h',
     },
     whyNaiveFails:
       'Passive resolutions ("think harder about finances") create zero motor or temporal implementation intention for your basal ganglia to execute.',
@@ -1069,7 +1069,7 @@ export const DEEP_DIVE_EXTENSIONS: Record<string, DeepDiveExtension> = {
       after: 'Consistent multi-year progression with zero burnout or false plateaus',
     },
     whyNaiveFails:
-      'Subjective self-rating misreads temporary sleep debt as broken talent or over-estimates readiness right before a Month 9 crash.',
+      'Subjective self-rating misreads temporary sleep debt as broken talent or pushes a track faster than its current fluency supports.',
     crewMembers: ['The Boss', 'All 8 Crew Audit'],
     phases: ['All Phases (1–8)'],
     relatedIds: ['boss-green', 'boss-yellow', 'boss-red', 'rule-gates'],

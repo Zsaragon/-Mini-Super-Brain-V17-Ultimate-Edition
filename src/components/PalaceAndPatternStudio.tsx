@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { getLocalIsoDate } from '../store/useCosStore';
 import {
   Check,
   Compass,
@@ -768,7 +769,7 @@ export const PatternAndKnowledgeStudio: React.FC<PalaceAndPatternProps> = ({
                 e.preventDefault();
                 if (!auditEvent.trim() || !auditRule.trim()) return;
                 onAddAudit({
-                  date: new Date().toISOString().slice(0, 10),
+                  date: getLocalIsoDate(),
                   eventSummary: auditEvent.trim(),
                   distortionPoint: auditDistortion.trim(),
                   biasName: auditBias.trim() || 'Unspecified Bias',

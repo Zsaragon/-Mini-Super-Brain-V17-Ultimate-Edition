@@ -204,10 +204,10 @@ export const EMOJI_KEY: EmojiKeyItem[] = [
   { emoji: '🏋️', meaning: 'NeuroMotor: Embodied movement and cross-hemispheric coordination', example: 'NeuroMotor Lab' },
   { emoji: '🚿', meaning: 'Brain Shower: Systematic multi-circuit maintenance sweeps', example: 'Ch. 9: The Brain Shower' },
   { emoji: '🔴🟡🟢', meaning: 'Scorecard Status: Traffic-light diagnostic feedback bands', example: 'Green = Met all targets' },
-  { emoji: '⛩️', meaning: 'Exit Gate: Mandatory phase transition checkpoints', example: 'EXIT GATES' },
+  { emoji: '⛩️', meaning: 'Exit Gate: Skill-track readiness self-checks', example: 'EXIT GATES' },
   { emoji: '🧩', meaning: 'Pattern / Glyph: Compressed visual icons and pattern recognition', example: 'PATTERN RECOGNITION' },
   { emoji: '👁️', meaning: 'Visualization: Mental imagery, Flame Seed, and Spirit Zone', example: '22:00–25:00 → Visualization Warmup' },
-  { emoji: '🔒', meaning: 'Non-Negotiable Rule: Absolute system constraints', example: 'NON-NEGOTIABLE' },
+  { emoji: '🔒', meaning: 'Core Principle: Key structural rule for reliable practice', example: 'CORE PRINCIPLE' },
   { emoji: '⚠️', meaning: 'Common Mistake: Frequent execution errors to avoid', example: 'COMMON MISTAKE' },
   { emoji: '💡', meaning: 'Insight: Key neuroplasticity principles and breakthroughs', example: 'INSIGHT' },
   { emoji: '🛠️', meaning: 'Troubleshooting: Diagnostic fixes for plateaus and bottlenecks', example: 'TROUBLESHOOTING' },
@@ -302,7 +302,7 @@ export const PHASES: PhaseOverviewData[] = [
       { day: 'Friday', warmup: 'H3.4 Reverse-Inhibition + H3.1 Chain', coreBlock: 'Speed Thinking + H4.4 Inner Scribe (5–7 min)', finisher: 'Palace Walk + H1.6 Card Exposure-Recall + Spirit Zone' },
       { day: 'Sat / Sun', warmup: 'Sunday Boss Test (Weekly Traffic-Light Audit)', coreBlock: 'H1.2 Delayed Free Recall (30-min block) + H1.3 Real-World List', finisher: 'H7.1 Category Fluency Baseline (60s timed)' },
     ],
-    nonNegotiableRule: 'Entering Phase 2 without solid GREEN Phase 1 Exit Gates causes a system stall around Month 9. Gates must be GREEN—not "mostly" green—before advancing.',
+    nonNegotiableRule: 'Phase 1 gates build speed and fluency, not permission to learn. Speed Thinking (1–250) and 100-word Recording are optional fluency tracks—use Phase 3 Learning Loops, Guided Forge Tower, and your 15-spot starter Palace anytime from Day 1.',
   },
   {
     id: 'phase-2',
@@ -364,9 +364,9 @@ export const PHASES: PhaseOverviewData[] = [
       { day: 'Week 1', warmup: 'Hardware Audit', coreBlock: 'Re-verify all 4 Phase 1 Boss Skills', finisher: 'H4.4 Inner Scribe Stage 3 transitions' },
       { day: 'Week 2', warmup: 'Emotional Audit', coreBlock: 'Timed P-H-I-S-L-C-S-B chains under mild pressure', finisher: 'Mental Incineration Closet + Bilateral Writing check' },
       { day: 'Week 3', warmup: 'H2.4 Focus Primer (15m)', coreBlock: 'Cross-system combo: Record 100w → Store in Palace → Decision Chain', finisher: 'H1.4 WRAP + H4.2 Draw-from-Memory baseline' },
-      { day: 'Week 4', warmup: 'Final Buffer Clearance', coreBlock: 'Full Audit across all P1 & P2 Exit Gates', finisher: '4 consecutive GREEN weeks unlocks Phase 3' },
+      { day: 'Week 4', warmup: 'Optional Consolidation Check-In', coreBlock: 'Calm audit of any P1 & P2 gates you want to polish', finisher: 'Ready to deepen your chosen track at your own pace' },
     ],
-    nonNegotiableRule: 'Only upon completing Month 12 with zero red or yellow flags across 4 consecutive weeks do you unlock Part 3 (Phase 3 Learning Systems).',
+    nonNegotiableRule: 'Month 12 is an optional consolidation check-in to polish your speed, palace, and decision habits—never a hard lock on Phase 3 Learning Loops or Guided Forge Tower.',
   },
   {
     id: 'phase-3',
@@ -472,7 +472,7 @@ export const PHASES: PhaseOverviewData[] = [
       { day: 'Friday', warmup: 'H6.2 Physical Rhythm + Fluency (12+/min)', coreBlock: 'H6.1 Walk + Arithmetic (5-min clean audit)', finisher: 'H2.4 Focus (60m) or Chunking + Recording audit' },
       { day: 'Sat / Sun', warmup: 'H5.4 Cooking Questions (live recipe + 5 questions)', coreBlock: 'High-Stakes Real Decision Mission (Closet → Glyphs → Oracle)', finisher: 'H6.4 Ecological Dual-Task (3–5 errands/wk)' },
     ],
-    nonNegotiableRule: 'Never enter Phase 6 if any Phase 5 Exit Gate is yellow or red. Building 5 palaces over 8 months collapses if visualization breaks under real-world stress.',
+    nonNegotiableRule: 'Multi-palace expansion works much better once 1 starter palace feels steady under distraction—not because of unrelated speed or N-Back gates. Use this phase to stress-test the habits you actually rely on.',
   },
   {
     id: 'phase-6',
@@ -593,7 +593,7 @@ export const EXIT_GATES: ExitGateDefinition[] = [
   { id: 'p2-maint', phaseId: 'phase-2', category: 'maintenance', title: 'Phase 1 Maintenance', target: 'Speed Thinking (1–250), Chunking (90%), Palace (98%), Recording (90%) all GREEN', crewHint: 'Keep your Phase 1 engine sharp while adding decision software.', neuroRationale: 'Prevents synaptic pruning of foundational white matter tracts.' },
 
   // Month 12 Buffer
-  { id: 'b12-green', phaseId: 'buffer-12', category: 'maintenance', title: '4-Week Continuous GREEN Buffer', target: 'All Phase 1 & Phase 2 Exit Gates maintained GREEN for 4 consecutive weeks', crewHint: 'Four straight Green Sundays prove your engine + steering wheel are rock solid.', neuroRationale: 'Basal ganglia proceduralization locked before scaling learning load.' },
+  { id: 'b12-green', phaseId: 'buffer-12', category: 'maintenance', title: '4-Week Optional Consolidation Check-In', target: 'Review any Phase 1 & Phase 2 skill gates you want to polish across 4 steady weeks', crewHint: 'An optional tune-up month whenever you want extra steadiness—never a blocker on Phase 3.', neuroRationale: 'Optional basal ganglia consolidation check-in without blocking Learning Loops.' },
 
   // Phase 3
   { id: 'p3-recall', phaseId: 'phase-3', category: 'core', title: 'Active Recall Rate (H3.1)', target: '70%+ accuracy consistently across subjects, including week-later retests', crewHint: 'Quiz yourself first and score 70%+ even a week later.', neuroRationale: 'Hippocampal CA3→CA1 pattern completion LTP.' },
@@ -614,7 +614,7 @@ export const EXIT_GATES: ExitGateDefinition[] = [
   { id: 'p4-cold', phaseId: 'phase-4', category: 'core', title: 'Cold-Start Visual Stability', target: 'All 4 glyphs remain sharp without needing Flame Seed warm-up first', crewHint: 'Summon crystal-clear glyphs even when caught off-guard.', neuroRationale: 'Autonomous striatal visual stability under zero priming.' },
   { id: 'p4-focus', phaseId: 'phase-4', category: 'hlab', title: 'Focus Endurance (H2.4)', target: '60-minute clean focus window achieved consistently', crewHint: 'One full hour of unbroken single-task focus.', neuroRationale: 'Extended attentional endurance substrate.' },
   { id: 'p4-hanoi', phaseId: 'phase-4', category: 'hlab', title: 'Tower of Hanoi Dual-Load (H5.1)', target: '5-disk puzzle solved in minimum 31 moves while retaining 5-item WRAP list', crewHint: 'Solve the 5-disk puzzle cleanly while holding 5 secret words.', neuroRationale: 'Recursive PFC planning under partial working memory load.' },
-  { id: 'p4-maint', phaseId: 'phase-4', category: 'maintenance', title: 'P1–P3 Maintenance Check', target: 'All P1, P2, and P3 Exit Gates remain GREEN', crewHint: 'Keep CPU, Memory, Decision Chain, and Learning tools sharp.', neuroRationale: 'Multi-circuit anti-pruning verification.' },
+  { id: 'p4-maint', phaseId: 'phase-4', category: 'maintenance', title: 'Core Track Check-In (Optional)', target: 'Check your written 8-Step Chain & starter Palace fluency alongside Glyphs', crewHint: 'Verify the core skills supporting fast Glyphs stay crisp.', neuroRationale: 'Targeted maintenance for directly linked circuits.' },
 
   // Phase 5
   { id: 'p5-h61', phaseId: 'phase-5', category: 'core', title: 'Dual-Task Fluidity (H6.1)', target: '5-min clean Walk + Backward 7s (zero gait pauses, zero math errors; 80%+ 10-min)', crewHint: 'Never slow your feet even when subtracting backward by 7s.', neuroRationale: 'Basal ganglia motor segregation from dlPFC arithmetic.' },
@@ -624,7 +624,7 @@ export const EXIT_GATES: ExitGateDefinition[] = [
   { id: 'p5-h44', phaseId: 'phase-5', category: 'hlab', title: 'Scribe Stability Under Stress (H4.4)', target: '10/10 (100%) recall after 30-min delay on Stage 4 inscription post-sprint/cold stress', crewHint: 'Write labels in your palace after a sprint and remember 10/10.', neuroRationale: 'Catecholamine-resistant motor-visual-fusiform inscription.' },
   { id: 'p5-h34', phaseId: 'phase-5', category: 'hlab', title: 'Upgraded Inhibition (H3.4)', target: 'Zero errors across 3 consecutive 2-min blocks at 1.5× speed or one-leg balance', crewHint: 'Count backward flawlessly at 1.5× speed or balancing on one foot.', neuroRationale: 'D2 indirect gating under vestibular/speed stress.' },
   { id: 'p5-glyphs', phaseId: 'phase-5', category: 'core', title: 'Stress-Proof Glyphs & Regulation', target: '20–30s glyphs on high-stakes situations matching calm baseline (1–2 variance) + Closet ≤5/10', crewHint: 'Cool your Alarm Bell below 5/10 and fire crisp glyphs under pressure.', neuroRationale: 'vmPFC→amygdala inhibition preserving striatal glyph routing.' },
-  { id: 'p5-maint', phaseId: 'phase-5', category: 'maintenance', title: 'P1–P4 Maintenance Check', target: 'All P1–P4 Exit Gates including 60-min H2.4 Focus remain GREEN', crewHint: 'Keep all engines running smoothly under pressure.', neuroRationale: 'Systemic maintenance prior to Phase 6 expansion.' },
+  { id: 'p5-maint', phaseId: 'phase-5', category: 'maintenance', title: 'Core Track Check-In (Optional)', target: 'Confirm your starter Palace & written 8-Step Chain stay steady under light distraction', crewHint: 'Keep your core palace and decision habits steady before expanding.', neuroRationale: 'Targeted readiness check prior to Phase 6 multi-palace expansion.' },
 
   // Phase 6
   { id: 'p6-palaces', phaseId: 'phase-6', category: 'architecture', title: '5 Palaces Solid', target: 'All 5 palace routes walkable from memory without physical cues or prompts', crewHint: 'Walk all 5 houses smoothly with your eyes closed.', neuroRationale: 'Five distinct hippocampal spatial context maps.' },
@@ -649,3 +649,59 @@ export const EXIT_GATES: ExitGateDefinition[] = [
   { id: 'p8-h82', phaseId: 'phase-8', category: 'core', title: 'Instructional Competence (H8.2)', target: 'Novice successfully trained in P1–P2 fundamentals and verified on live drills', crewHint: 'Teach someone else the system until they can actually use it.', neuroRationale: 'Generative pedagogical mastery.' },
   { id: 'p8-h83', phaseId: 'phase-8', category: 'maintenance', title: 'Lifelong Maintenance Anchor (H8.3)', target: '15–20 min Daily Brain Shower + 3×/wk H6.1 walk established as unbroken habit', crewHint: 'Keep your 15–20 minute daily tune-up alive for life.', neuroRationale: 'Lifelong trophic protection against synaptic pruning.' },
 ];
+
+export interface TrackReadinessRecommendation {
+  /** Short advisory copy explaining the true structural dependency (never a hard lock). */
+  reason: string;
+  /** Gate IDs recommended to verify first inside this track. */
+  recommendedGateIds: string[];
+}
+
+/**
+ * Modular skill-track readiness advisor (soft recommendations only).
+ * Day-1 tracks (Learning Loops / phase-3, Guided Decisions / phase-2 & Forge Tower,
+ * starter Palace / phase-1, and optional Month 12 Buffer) NEVER return a prerequisite warning.
+ * Only genuine structural progressions return a gentle "Recommended first" notice.
+ */
+export function getRecommendedPrerequisite(
+  phaseId: string,
+  verifiedGates: Record<string, string>
+): TrackReadinessRecommendation | null {
+  const unmet = (ids: string[]) => ids.filter((id) => !verifiedGates[id]);
+
+  if (phaseId === 'phase-4') {
+    const missing = unmet(['p2-mem', 'p2-speed']);
+    if (missing.length > 0) {
+      return {
+        reason:
+          'Recommended first: practice the written 8-Step Chain (Phase 2) before compressing it into 20–30s Glyphs. Optional fluency drills (Speed Thinking, Dual N-Back) are not required.',
+        recommendedGateIds: missing,
+      };
+    }
+  }
+
+  if (phaseId === 'phase-6') {
+    const missing = unmet(['p1-palace']);
+    if (missing.length > 0) {
+      return {
+        reason:
+          'Recommended first: lock 1 steady 15-spot starter Palace (Phase 1) before expanding into 5 Palaces and Sub-Zones. Unrelated speed or N-Back gates are not required.',
+        recommendedGateIds: missing,
+      };
+    }
+  }
+
+  if (phaseId === 'phase-7' || phaseId === 'phase-8') {
+    const missing = unmet(['p1-palace', 'p2-speed']);
+    if (missing.length > 0) {
+      return {
+        reason:
+          'Recommended first: steady your starter 15-spot Palace and written 8-Step Chain before integrating full-stack mastery drills.',
+        recommendedGateIds: missing,
+      };
+    }
+  }
+
+  return null;
+}
+

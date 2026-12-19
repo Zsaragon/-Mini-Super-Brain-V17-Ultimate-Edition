@@ -15,9 +15,14 @@ import {
   Unlock,
   Upload,
 } from 'lucide-react';
-import { EXIT_GATES, MANUAL_CHAPTERS, PHASES } from '../data/manualData';
+import {
+  EXIT_GATES,
+  MANUAL_CHAPTERS,
+  PHASES,
+  getRecommendedPrerequisite,
+} from '../data/manualData';
 import { DOMAIN_PALETTES, PHASE_VISUALS, TRAFFIC_BAND_VISUALS } from '../data/visualSemantics';
-import type { PacingDirective } from '../store/useCosStore';
+import { getLocalIsoDate, type PacingDirective } from '../store/useCosStore';
 import type {
   BossTestEntry,
   CosUserState,
@@ -82,7 +87,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
   }, [defaultTab]);
 
   // Daily Check form state (includes Rule 3 lifestyle pillars)
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = getLocalIsoDate();
   const [dailyDate, setDailyDate] = useState(todayStr);
   const [dailySymbol, setDailySymbol] = useState<DailySymbol>('full');
   const [dailyPhase, setDailyPhase] = useState(state.profile.activePhaseId);
@@ -141,9 +146,11 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
 
   // Weekly adherence calculation (last 7 days from dailyLogs)
   const weeklyStats = useMemo(() => {
-    const cutoff = new Date();
+    const now = new Date();
+    const localToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const cutoff = new Date(localToday);
     cutoff.setDate(cutoff.getDate() - 6);
-    const cutoffIso = cutoff.toISOString().slice(0, 10);
+    const cutoffIso = getLocalIsoDate(cutoff);
     const recent = state.dailyLogs.filter((d) => d.date >= cutoffIso);
     const completed = recent.filter((d) => d.symbol === 'full' || d.symbol === 'mini').length;
     const fullCount = recent.filter((d) => d.symbol === 'full').length;
@@ -159,9 +166,9 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
 
     // 28-day rolling consistency strip (oldest -> today)
     const days28 = Array.from({ length: 28 }, (_, i) => {
-      const d = new Date();
+      const d = new Date(localToday);
       d.setDate(d.getDate() - (27 - i));
-      const iso = d.toISOString().slice(0, 10);
+      const iso = getLocalIsoDate(d);
       const log = state.dailyLogs.find((x) => x.date === iso);
       return { iso, log };
     });
@@ -180,14 +187,9 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
 
   const totalGatesVerified = Object.keys(state.verifiedGates).length;
 
-  const isPhaseLocked = (phaseId: string) => {
-    if (state.profile.explorerMode) return false;
-    const orderedIds = PHASES.map((p) => p.id);
-    const idx = orderedIds.indexOf(phaseId);
-    if (idx <= 0) return false;
-    const prevId = orderedIds[idx - 1];
-    const prevGates = EXIT_GATES.filter((g) => g.phaseId === prevId);
-    return prevGates.some((g) => !state.verifiedGates[g.id]);
+  const getPhaseRecommendation = (phaseId: string) => {
+    if (state.profile.explorerMode) return null;
+    return getRecommendedPrerequisite(phaseId, state.verifiedGates);
   };
 
   const handleSaveDaily = (e: React.FormEvent) => {
@@ -898,32 +900,24 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
       {/* SUBTAB 2: FULL EXIT GATES CHECKLIST */}
       {subTab === 'gates' && (
         <div key="tab-gates" className="space-y-5 animate-cockpit-enter">
-          {/* Explorer Mode vs Strict Rule 2 Bar */}
+          {/* Track Readiness Mode Toggle: Free Access vs Guided Order */}
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-slate-700/60 bg-[var(--bg-surface)] p-4">
             <div className="flex items-start gap-3">
               {state.profile.explorerMode ? (
-                <Unlock className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
+                <Unlock className="h-5 w-5 text-emerald-400 shrink-0 mt-0.5" />
               ) : (
-                <Lock className="h-5 w-5 text-emerald-400 shrink-0 mt-0.5" />
+                <Lock className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
               )}
               <div>
                 <h3 className="text-sm font-semibold text-slate-100">
                   {state.profile.explorerMode
-                    ? isFoolMode
-                      ? 'Explorer Mode Active (Gentle Guide · Rule 2)'
-                      : 'Explorer Mode Active (Rule 2 Advisory)'
-                    : isFoolMode
-                      ? 'Steady Step-by-Step Guide (Rule 2)'
-                      : 'Strict Progression Lock Enforced (Rule 2)'}
+                    ? 'Free Access (All Tracks)'
+                    : 'Guided Order (Recommended Readiness)'}
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
                   {state.profile.explorerMode
-                    ? isFoolMode
-                      ? 'You can peek ahead and check off any phase freely. As a calm rule of thumb, keep earlier check-ins green before pushing live practice into the next stage.'
-                      : 'You can inspect and verify gates in any phase freely. Remember Rule 2: never advance your live active training phase while any earlier Exit Gate is still Yellow or Red.'
-                    : isFoolMode
-                      ? 'Later stages stay tucked away gently until every earlier check-in turns GREEN—so each step rests on a solid floor.'
-                      : 'Phases remain locked until 100% of preceding Exit Gates are verified GREEN.'}
+                    ? 'All tracks are open from Day 1—Learning Loops, Guided Decisions (Forge Tower), and your starter 15-spot Palace. Exit Gates work as readiness self-checks for each track.'
+                    : 'Shows soft "Recommended first" notes only on true stacked skills (like 20–30s Glyphs and 5 Palaces). Phase 3 Learning Loops and Forge Tower stay open, and every gate stays clickable.'}
                 </p>
               </div>
             </div>
@@ -931,13 +925,11 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
             <button
               type="button"
               onClick={onToggleExplorerMode}
-              className="rounded-md border border-[var(--border-frame)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-[var(--accent-primary)]"
+              className="rounded-md border border-[var(--border-frame)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-[var(--accent-primary)] whitespace-nowrap shrink-0"
             >
               {state.profile.explorerMode
-                ? isFoolMode
-                  ? 'Turn On Step-by-Step Lock'
-                  : 'Enable Strict Phase Lock'
-                : 'Enable Explorer Mode'}
+                ? 'Switch to Guided Order'
+                : 'Switch to Free Access'}
             </button>
           </div>
 
@@ -946,12 +938,12 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
             {PHASES.map((phase) => {
               const pGates = EXIT_GATES.filter((g) => g.phaseId === phase.id);
               const done = pGates.filter((g) => Boolean(state.verifiedGates[g.id])).length;
-              const locked = isPhaseLocked(phase.id);
+              const rec = getPhaseRecommendation(phase.id);
               const selected = gatePhaseFilter === phase.id;
               const allGreen = pGates.length > 0 && done === pGates.length;
               const pVis = PHASE_VISUALS[phase.id] || { emoji: '⚡', color: 'sky' as const, stageTag: 'Phase' };
               const pal = DOMAIN_PALETTES[pVis.color];
-              const gateStatusEmoji = allGreen ? '✅' : locked ? '🔒' : done > 0 ? '🟡' : '⛩️';
+              const gateStatusEmoji = allGreen ? '✅' : rec ? '🧭' : done > 0 ? '🟡' : '⛩️';
               return (
                 <button
                   key={phase.id}
@@ -992,7 +984,7 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <DeepDiveButton id={filterPhaseMeta.id} compact label="Why this phase works" />
-                  {state.profile.activePhaseId !== filterPhaseMeta.id && !isPhaseLocked(filterPhaseMeta.id) && (
+                  {state.profile.activePhaseId !== filterPhaseMeta.id && (
                     <button
                       type="button"
                       onClick={() => onSetActivePhase(filterPhaseMeta.id)}
@@ -1012,30 +1004,30 @@ export const ScorecardAndGates: React.FC<ScorecardAndGatesProps> = ({
                 </div>
               )}
 
-              {isPhaseLocked(filterPhaseMeta.id) && (
-                <div className="flex items-center gap-2 rounded-md border border-amber-500/40 bg-amber-950/30 p-3 text-xs text-amber-200">
-                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
-                  <span>
-                    Strict Progression Lock active: complete all Exit Gates in the previous phase before checking off gates here.
-                  </span>
-                </div>
-              )}
+              {(() => {
+                const softRec = getPhaseRecommendation(filterPhaseMeta.id);
+                if (!softRec) return null;
+                return (
+                  <div className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-950/25 p-3 text-xs text-amber-200">
+                    <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400 mt-0.5" />
+                    <span>{softRec.reason}</span>
+                  </div>
+                );
+              })()}
 
               <div className="space-y-2.5">
                 {gatesForFilter.map((gate) => {
                   const checkedAt = state.verifiedGates[gate.id];
-                  const locked = isPhaseLocked(gate.phaseId);
                   return (
                     <button
                       key={gate.id}
                       type="button"
-                      disabled={locked}
                       onClick={() => onToggleGate(gate.id)}
                       className={`flex w-full items-start gap-3 rounded-md border p-3.5 text-left transition-colors ${
                         checkedAt
                           ? 'border-emerald-500/40 bg-emerald-950/20'
                           : 'border-slate-800 bg-[var(--bg-canvas)] hover:border-slate-600'
-                      } disabled:opacity-50`}
+                      }`}
                     >
                       <CheckCircle2
                         className={`h-5 w-5 shrink-0 mt-0.5 ${

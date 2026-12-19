@@ -1,15 +1,17 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   ArrowUp,
   Bookmark,
   BookmarkCheck,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   Compass,
   FileText,
   Layers,
-  Lock,
   Plus,
   Search,
   Sparkles,
@@ -23,7 +25,9 @@ import {
   GLOBAL_BENCHMARKS,
   MANUAL_CHAPTERS,
   PHASES,
+  getRecommendedPrerequisite,
 } from '../data/manualData';
+import { getLocalIsoDate } from '../store/useCosStore';
 import {
   DIAGNOSTIC_MATRIX,
   FAQ_ITEMS,
@@ -81,15 +85,27 @@ import type {
 const ForgeTowerStudio = lazy(() =>
   import('./ForgeTowerStudio').then((m) => ({ default: m.ForgeTowerStudio }))
 );
-import {
-  MockScheduleAndSequenceTrainer,
-  PhaseRitualAndSupportRunner,
-  SpeedReadingTrainer,
-  StudyLoopRunner,
-  TimedSudokuTrainer,
-  TrailMakingTrainer,
-  WorkingMemoryArithmeticSuite,
-} from './ExtendedDrills';
+const MockScheduleAndSequenceTrainer = lazy(() =>
+  import('./ExtendedDrills').then((m) => ({ default: m.MockScheduleAndSequenceTrainer }))
+);
+const PhaseRitualAndSupportRunner = lazy(() =>
+  import('./ExtendedDrills').then((m) => ({ default: m.PhaseRitualAndSupportRunner }))
+);
+const SpeedReadingTrainer = lazy(() =>
+  import('./ExtendedDrills').then((m) => ({ default: m.SpeedReadingTrainer }))
+);
+const StudyLoopRunner = lazy(() =>
+  import('./ExtendedDrills').then((m) => ({ default: m.StudyLoopRunner }))
+);
+const TimedSudokuTrainer = lazy(() =>
+  import('./ExtendedDrills').then((m) => ({ default: m.TimedSudokuTrainer }))
+);
+const TrailMakingTrainer = lazy(() =>
+  import('./ExtendedDrills').then((m) => ({ default: m.TrailMakingTrainer }))
+);
+const WorkingMemoryArithmeticSuite = lazy(() =>
+  import('./ExtendedDrills').then((m) => ({ default: m.WorkingMemoryArithmeticSuite }))
+);
 const CategoryFluencyTrainer = lazy(() =>
   import('./InteractiveDrills').then((m) => ({ default: m.CategoryFluencyTrainer }))
 );
@@ -126,26 +142,46 @@ const TowerOfHanoiTrainer = lazy(() =>
 const VisualizationTimer = lazy(() =>
   import('./InteractiveDrills').then((m) => ({ default: m.VisualizationTimer }))
 );
-import {
-  AppliedDualTaskLab,
-  AuditoryAndListeningLab,
-  CardExposureTrainer,
-  SpatialDrawAndScribeLab,
-  VisualDiffAndSequenceLab,
-  WrapAndNarrativeLab,
-} from './MasteryLabs';
+const AppliedDualTaskLab = lazy(() =>
+  import('./MasteryLabs').then((m) => ({ default: m.AppliedDualTaskLab }))
+);
+const AuditoryAndListeningLab = lazy(() =>
+  import('./MasteryLabs').then((m) => ({ default: m.AuditoryAndListeningLab }))
+);
+const CardExposureTrainer = lazy(() =>
+  import('./MasteryLabs').then((m) => ({ default: m.CardExposureTrainer }))
+);
+const SpatialDrawAndScribeLab = lazy(() =>
+  import('./MasteryLabs').then((m) => ({ default: m.SpatialDrawAndScribeLab }))
+);
+const VisualDiffAndSequenceLab = lazy(() =>
+  import('./MasteryLabs').then((m) => ({ default: m.VisualDiffAndSequenceLab }))
+);
+const WrapAndNarrativeLab = lazy(() =>
+  import('./MasteryLabs').then((m) => ({ default: m.WrapAndNarrativeLab }))
+);
 import { DeepDiveButton, DeepDiveText } from './DeepDive';
 const PalaceArchitect = lazy(() =>
   import('./PalaceAndPatternStudio').then((m) => ({ default: m.PalaceArchitect }))
 );
-import {
-  AcademicToolkitPanel,
-  InterleavedPracticeLab,
-  MajorSystemTrainer,
-  NamesFacesTrainer,
-  SpacedFlashcardLab,
-  WakefulRestTrainer,
-} from './ExpansionDrills';
+const AcademicToolkitPanel = lazy(() =>
+  import('./ExpansionDrills').then((m) => ({ default: m.AcademicToolkitPanel }))
+);
+const InterleavedPracticeLab = lazy(() =>
+  import('./ExpansionDrills').then((m) => ({ default: m.InterleavedPracticeLab }))
+);
+const MajorSystemTrainer = lazy(() =>
+  import('./ExpansionDrills').then((m) => ({ default: m.MajorSystemTrainer }))
+);
+const NamesFacesTrainer = lazy(() =>
+  import('./ExpansionDrills').then((m) => ({ default: m.NamesFacesTrainer }))
+);
+const SpacedFlashcardLab = lazy(() =>
+  import('./ExpansionDrills').then((m) => ({ default: m.SpacedFlashcardLab }))
+);
+const WakefulRestTrainer = lazy(() =>
+  import('./ExpansionDrills').then((m) => ({ default: m.WakefulRestTrainer }))
+);
 import { NinjaDragonBackdrop, OrnateCornerHardware } from './OrnateFrame';
 import {
   FOOL_HLAB_GUIDES,
@@ -192,6 +228,12 @@ interface ManualReaderProps {
   onAddCornellNote?: (entry: Omit<CornellNoteEntry, 'id' | 'createdAt'>) => void;
   onDeleteCornellNote?: (id: string) => void;
 }
+
+const inlineDrillFallback = (
+  <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-center text-xs text-slate-400">
+    Loading interactive drill…
+  </div>
+);
 
 const SectionHeading: React.FC<{ kicker?: string; title: string; subtitle?: string }> = ({
   kicker,
@@ -471,13 +513,9 @@ const PhaseExitGateInline: React.FC<{
   const gates = EXIT_GATES.filter((g) => g.phaseId === phaseId);
   const doneCount = gates.filter((g) => Boolean(verifiedGates[g.id])).length;
 
-  const isLocked = useMemo(() => {
-    if (explorerMode) return false;
-    const order = PHASES.map((p) => p.id);
-    const idx = order.indexOf(phaseId);
-    if (idx <= 0) return false;
-    const prevId = order[idx - 1];
-    return EXIT_GATES.filter((g) => g.phaseId === prevId).some((g) => !verifiedGates[g.id]);
+  const softRec = useMemo(() => {
+    if (explorerMode) return null;
+    return getRecommendedPrerequisite(phaseId, verifiedGates);
   }, [explorerMode, phaseId, verifiedGates]);
 
   return (
@@ -487,19 +525,24 @@ const PhaseExitGateInline: React.FC<{
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-            {isFoolMode ? '🤝 Friendly Check-In (Before Moving On)' : '⛩️ Mandatory Checkpoint · Rule 2'}
+            {isFoolMode ? '🤝 Friendly Track Check-In' : '⛩️ Skill-Track Readiness Check'}
           </p>
           <h4 className="text-base font-semibold text-slate-100">
             {doneCount === gates.length && gates.length > 0 ? '✅ ' : '🟡 '}
             {isFoolMode ? 'Checkpoint List' : 'Phase Exit Gates'} ({doneCount}/{gates.length} GREEN)
           </h4>
         </div>
-        {isLocked && (
+        {softRec && (
           <span className="inline-flex items-center gap-1.5 text-xs text-amber-300">
-            <Lock className="h-3.5 w-3.5" /> {isFoolMode ? 'Finish earlier check-ins first' : '🔒 Complete previous phase gates to unlock'}
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> Recommended first
           </span>
         )}
       </div>
+      {softRec && (
+        <div className="rounded-md border border-amber-500/35 bg-amber-950/20 px-3 py-2 text-xs text-amber-200">
+          {softRec.reason}
+        </div>
+      )}
       {isFoolMode && (
         <p className="text-xs text-slate-300 leading-relaxed">{FOOL_MODE_CORE.gatesWhy}</p>
       )}
@@ -519,13 +562,12 @@ const PhaseExitGateInline: React.FC<{
             <button
               key={gate.id}
               type="button"
-              disabled={isLocked}
               onClick={() => onToggleGate(gate.id)}
               className={`flex items-start gap-2.5 rounded-md border p-3 text-left transition-colors ${
                 done
                   ? 'border-emerald-500/40 bg-emerald-950/20'
                   : 'border-slate-800 bg-[var(--bg-canvas)] hover:border-slate-600'
-              } disabled:opacity-50`}
+              }`}
             >
               <CheckCircle2
                 className={`h-4 w-4 shrink-0 mt-0.5 ${done ? 'text-emerald-400' : 'text-slate-600'}`}
@@ -1081,19 +1123,76 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
               <div className="space-y-2.5 pt-1">
                 <ThompsonReassuranceBanner
                   headline={FOOL_MODE_CORE.welcomeHeadline}
-                  body="Every single number, minute, protocol, and checkpoint is still right here—we simply took out the frightening tone and tucked the dense brain biology into optional Science Notes."
+                  body="Every single number, minute, protocol, and checkpoint is still right here—we simply took out the frightening tone and tucked the dense brain biology into Science note buttons."
                   compact
                 />
                 <OneRuleAnchor compact />
               </div>
             )}
 
+            {/* Start Any Track Today — Compact 3-button Day-1 selector */}
+            <div
+              className={`rounded-md border px-3.5 py-3 space-y-2 ${
+                isNinjaBlack
+                  ? 'border-[#6E5630] bg-[#14110F]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span
+                  className={`text-[11px] font-semibold uppercase tracking-wider ${
+                    isNinjaBlack ? 'text-[#E6D3B3]' : 'text-sky-300'
+                  }`}
+                >
+                  Start Any Track Today
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onSelectChapter('part-2b-phase-3')}
+                    className={`rounded-md border px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                      isNinjaBlack
+                        ? 'border-[#8A6D3B] bg-[#1E1A16] text-[#F2EAE0] hover:border-[#D4B475]'
+                        : 'border-emerald-500/40 bg-emerald-950/25 text-emerald-200 hover:border-emerald-400'
+                    }`}
+                  >
+                    Learning Loops
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onSelectChapter('part-7-forge-tower')}
+                    className={`rounded-md border px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                      isNinjaBlack
+                        ? 'border-[#8A6D3B] bg-[#1E1A16] text-[#F2EAE0] hover:border-[#D4B475]'
+                        : 'border-amber-500/40 bg-amber-950/25 text-amber-200 hover:border-amber-400'
+                    }`}
+                  >
+                    Guided Decisions
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onSelectChapter('part-1b-phase-1')}
+                    className={`rounded-md border px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                      isNinjaBlack
+                        ? 'border-[#8A6D3B] bg-[#1E1A16] text-[#F2EAE0] hover:border-[#D4B475]'
+                        : 'border-sky-500/40 bg-sky-950/25 text-sky-200 hover:border-sky-400'
+                    }`}
+                  >
+                    Practical Memory
+                  </button>
+                </div>
+              </div>
+              <p className={`text-[11px] leading-relaxed ${isNinjaBlack ? 'text-[#A99882]' : 'text-slate-400'}`}>
+                No Phase 1 wait required: jump into Learning Loops (H1.7, H3.1–H3.3, H3.5–H3.6), written Forge Tower (≤5/10 check), or your starter 15-spot Palace (plus H1.8 &amp; H4.5). Speed Thinking (1–250), Dual N-Back, Bilateral Writing, and 100-word Recording are optional fluency tracks.
+              </p>
+            </div>
+
             {/* Quick Daily Check-In Widget directly inside Overview */}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 onAddDailyLog({
-                  date: new Date().toISOString().slice(0, 10),
+                  date: getLocalIsoDate(),
                   symbol: quickSym,
                   phaseId: state.profile.activePhaseId,
                   modality,
@@ -1412,8 +1511,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             {isFoolMode && (
               <ScienceNotesDrawer
                 key="part1a-pillars-sci"
-                title="For the Curious (Science Notes)"
-                leadIn="Optional — the exact biology terms behind these 3 simple ideas."
+                leadIn="The exact biology terms behind these 3 simple ideas."
                 defaultOpen={false}
               >
                 <div className="space-y-2 text-slate-300 leading-relaxed">
@@ -1452,14 +1550,14 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             </SemanticCallout>
             <SemanticCallout
               kind="rule"
-              title={isFoolMode ? '🤝 Rule 2 · Solid Steps Before Speed' : '⛩️ Rule 2 · Strict Exit Gate Progression'}
+              title={isFoolMode ? '🤝 Rule 2 · Check Readiness Per Track' : '⛩️ Rule 2 · Skill-Track Readiness Checks'}
               deepDiveId="rule-gates"
             >
               <DeepDiveText
                 text={
                   isFoolMode
-                    ? 'Pause before moving to the next phase while any checkpoint is still 🟡 Yellow or 🔴 Red. Skipping shaky basics causes avoidable stalls around Month 9—taking one extra week now saves months later.'
-                    : 'NEVER advance to the next phase while any Exit Gate is 🟡 Yellow or 🔴 Red. Entering Phase 2 without solid Phase 1 speeds causes a system stall around Month 9.'
+                    ? 'Use each check-in to measure readiness inside its own track before stacking harder habits (like 5 Palaces or 20–30s Glyphs). You never have to wait on speed or N-Back drills to use Learning Loops or Guided Forge Tower.'
+                    : 'Use Exit Gates as readiness checks for true dependencies (1 steady Palace before 5 Palaces; written 8-Step Chain before 20–30s Glyphs). Learning Loops, Guided Forge Tower, and your starter Palace stay open from Day 1—optional speed and N-Back tracks never block them.'
                 }
               />
             </SemanticCallout>
@@ -1765,11 +1863,13 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             kicker="Phase 1 H-Lab Interactive Drills"
             title="H1.1–1.6, H2.1–2.3, H3.1–3.3 & H4.4 Inner Scribe"
           />
-          <WrapAndNarrativeLab modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
-          <CardExposureTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
-          <TrailMakingTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
-          <WorkingMemoryArithmeticSuite modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
-          <SpatialDrawAndScribeLab modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          <Suspense fallback={inlineDrillFallback}>
+            <WrapAndNarrativeLab modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+            <CardExposureTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+            <TrailMakingTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+            <WorkingMemoryArithmeticSuite modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+            <SpatialDrawAndScribeLab modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          </Suspense>
 
           {/* Visualization Warmups */}
           <SectionHeading
@@ -1777,7 +1877,9 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             title="Flame Seed, Spirit Zone Bubble & Inner Symphony"
             subtitle="Builds background imagery stability and phonological gating prior to Phases 3 and 5."
           />
-          <VisualizationTimer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          <Suspense fallback={inlineDrillFallback}>
+            <VisualizationTimer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          </Suspense>
 
           {/* Post-Encoding Cool-Down & Social Transfer (H1.7 & H1.8) */}
           <SectionHeading
@@ -1785,16 +1887,18 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             title="H1.7 Wakeful Rest & H1.8 Names & Faces Rapid Lock"
             subtitle="Protect post-encoding sharp-wave ripples with a mandatory 5–10m quiet rest buffer, and lock real names via permanent landmarks."
           />
-          <WakefulRestTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
-          <NamesFacesTrainer
-            modality={modality}
-            soundEnabled={soundEnabled}
-            onLogDrill={onLogDrill}
-            entries={state.namesFacesLogs}
-            onAddEntry={onAddNameFaceEntry}
-            onMarkRecall={onMarkNameFaceRecall}
-            onDeleteEntry={onDeleteNameFaceEntry}
-          />
+          <Suspense fallback={inlineDrillFallback}>
+            <WakefulRestTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+            <NamesFacesTrainer
+              modality={modality}
+              soundEnabled={soundEnabled}
+              onLogDrill={onLogDrill}
+              entries={state.namesFacesLogs}
+              onAddEntry={onAddNameFaceEntry}
+              onMarkRecall={onMarkNameFaceRecall}
+              onDeleteEntry={onDeleteNameFaceEntry}
+            />
+          </Suspense>
 
           {/* Phase 1 Normalized 3.8–3.10 Reference */}
           <SectionHeading
@@ -1903,8 +2007,10 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             ))}
           </div>
 
-          <DualNBackTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
-          <PhaseRitualAndSupportRunner modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          <Suspense fallback={inlineDrillFallback}>
+            <DualNBackTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+            <PhaseRitualAndSupportRunner modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          </Suspense>
 
           <PhaseExitGateInline
             phaseId="phase-2"
@@ -2000,14 +2106,16 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             ))}
           </div>
 
-          <StudyLoopRunner
-            modality={modality}
-            soundEnabled={soundEnabled}
-            onLogDrill={onLogDrill}
-            onSaveStudySession={onSaveStudySession}
-          />
-          <SpeedReadingTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
-          <FocusBlockTimer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          <Suspense fallback={inlineDrillFallback}>
+            <StudyLoopRunner
+              modality={modality}
+              soundEnabled={soundEnabled}
+              onLogDrill={onLogDrill}
+              onSaveStudySession={onSaveStudySession}
+            />
+            <SpeedReadingTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+            <FocusBlockTimer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          </Suspense>
 
           {/* H3.5 Spaced Flashcard Loop & H3.6 Interleaved Practice */}
           <SectionHeading
@@ -2015,17 +2123,19 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             title="H3.5 Handwritten Flashcard Loop & H3.6 Interleaved Practice"
             subtitle="Track multi-week Day 1/2/4/7/14 forgetting curves via handwritten blind recall, and mix unlabeled problem types with a 2-item cap."
           />
-          <SpacedFlashcardLab
-            modality={modality}
-            soundEnabled={soundEnabled}
-            onLogDrill={onLogDrill}
-            cards={state.flashcards}
-            onAddCard={onAddFlashcard}
-            onReviewCard={onReviewFlashcard}
-            onDeleteCard={onDeleteFlashcard}
-          />
-          <InterleavedPracticeLab modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
-          <WakefulRestTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          <Suspense fallback={inlineDrillFallback}>
+            <SpacedFlashcardLab
+              modality={modality}
+              soundEnabled={soundEnabled}
+              onLogDrill={onLogDrill}
+              cards={state.flashcards}
+              onAddCard={onAddFlashcard}
+              onReviewCard={onReviewFlashcard}
+              onDeleteCard={onDeleteFlashcard}
+            />
+            <InterleavedPracticeLab modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+            <WakefulRestTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          </Suspense>
 
           <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-2 text-xs">
             <div className="font-semibold text-amber-300">5.6 Phase 3 Diagnostic Troubleshooting</div>
@@ -2173,8 +2283,10 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             </table>
           </div>
 
-          <TowerOfHanoiTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
-          <MockScheduleAndSequenceTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          <Suspense fallback={inlineDrillFallback}>
+            <TowerOfHanoiTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+            <MockScheduleAndSequenceTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          </Suspense>
 
           <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-2 text-xs">
             <div className="font-semibold text-amber-300">6.7 Phase 4 Diagnostic Troubleshooting</div>
@@ -2269,9 +2381,11 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             </div>
           </div>
 
-          <ReverseInhibitionTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
-          <AuditoryAndListeningLab modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
-          <AppliedDualTaskLab modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          <Suspense fallback={inlineDrillFallback}>
+            <ReverseInhibitionTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+            <AuditoryAndListeningLab modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+            <AppliedDualTaskLab modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          </Suspense>
 
           <PhaseExitGateInline
             phaseId="phase-5"
@@ -2401,9 +2515,11 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             initialPalaceNumber={2}
           />
 
-          <CorsiGridTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
-          <VisualDiffAndSequenceLab modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
-          <MajorSystemTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          <Suspense fallback={inlineDrillFallback}>
+            <CorsiGridTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+            <VisualDiffAndSequenceLab modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+            <MajorSystemTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          </Suspense>
 
           <div className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-2 text-xs">
             <div className="font-semibold text-rose-300">8.8 Phase 6 Diagnostic Troubleshooting</div>
@@ -2468,9 +2584,11 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             </div>
           </div>
 
-          <TimedSudokuTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
-          <CategoryFluencyTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
-          <PhaseRitualAndSupportRunner modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          <Suspense fallback={inlineDrillFallback}>
+            <TimedSudokuTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+            <CategoryFluencyTrainer modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+            <PhaseRitualAndSupportRunner modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          </Suspense>
 
           <div className="rounded-md border border-slate-800 bg-[var(--bg-surface)] p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="text-xs text-slate-300">
@@ -2582,7 +2700,9 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             </div>
           </div>
 
-          <PhaseRitualAndSupportRunner modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          <Suspense fallback={inlineDrillFallback}>
+            <PhaseRitualAndSupportRunner modality={modality} soundEnabled={soundEnabled} onLogDrill={onLogDrill} />
+          </Suspense>
 
           <PhaseExitGateInline
             phaseId="phase-8"
@@ -2603,7 +2723,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             <div className="space-y-2.5">
               <ThompsonReassuranceBanner
                 headline="39 small sandboxes—pick one calm tool at a time."
-                body="You never run all of these at once. Each protocol solves one ordinary everyday headache, keeps its exact score target intact, and tucks the brain wiring neatly inside optional Science Notes."
+                body="You never run all of these at once. Each protocol solves one ordinary everyday headache, keeps its exact score target intact, and tucks the brain wiring neatly inside Science note buttons."
                 compact
               />
               <OneRuleAnchor compact />
@@ -2767,7 +2887,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                 {isFoolMode && (
                   <ScienceNotesDrawer
                     key={`hlab-sci-${lab.code}`}
-                    leadIn="Optional — open whenever you want the brain science behind this protocol."
+                    leadIn="The brain science behind this protocol."
                     defaultOpen={false}
                   >
                     <p className="text-slate-300 leading-relaxed">
@@ -2818,7 +2938,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
       {chapterId === 'part-6-appendix' && (
         <div className="space-y-8">
           <SectionHeading
-            kicker={isFoolMode ? 'Chapter 11 · For the Curious (Optional Science Notes)' : 'Chapter 11 · Microcircuit Neurobiology'}
+            kicker={isFoolMode ? 'Chapter 11 · Science Notes' : 'Chapter 11 · Microcircuit Neurobiology'}
             title={isFoolMode ? 'How the Brain Wiring Works (Read Only When Curious)' : 'Synaptic Mechanics Inside the COS'}
           />
 
@@ -2831,8 +2951,8 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
               />
               <ScienceNotesDrawer
                 key="part6-microcircuit-notes"
-                title="For the Curious · 11.1–11.6 Deep Science Notes (Optional)"
-                leadIn="Receptors, brain waves, and microcircuit mechanics—kept completely intact whenever you want to peek inside."
+                title="Science notes (11.1–11.6)"
+                leadIn="Receptors, brain waves, and microcircuit mechanics."
                 defaultOpen={false}
               >
                 <div className="grid gap-3 md:grid-cols-2 text-xs">
@@ -2863,9 +2983,9 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                       body: 'Exact affect labeling ("Ashamed", never "kinda bad") recruits ventromedial PFC to fire intercalated GABAergic amygdala neurons, suppressing catecholamine overload above 5/10 heat.',
                     },
                     {
-                      title: '11.6 ~200ms 6-Region Synchrony (Lock Wall)',
+                      title: '11.6 6-Region Integrated Encoding (Lock Wall)',
                       plain: 'Plain English: Writing one real next step wakes up words, pictures, feeling, and action together so it sticks.',
-                      body: 'Forge Tower Station 7 co-fires Hippocampus + vmPFC + Motor Cortex + Broca’s Area + Basal Ganglia + Insula inside one ~200ms theta-gamma binding window so external action outlasts late-night doubt.',
+                      body: 'Forge Tower Station 7 engages Hippocampus + vmPFC + Motor Cortex + Broca’s Area + Basal Ganglia + Insula together through integrated multi-channel encoding (think of ~200ms as an optional analogy, not a literal stopwatch) so external action outlasts late-night doubt.',
                     },
                   ].map((item) => (
                     <div key={item.title} className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5">
@@ -2901,8 +3021,8 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                   body: 'Exact affect labeling ("Ashamed", never "kinda bad") recruits ventromedial PFC to fire intercalated GABAergic amygdala neurons, suppressing catecholamine overload above 5/10 heat.',
                 },
                 {
-                  title: '11.6 ~200ms 6-Region Synchrony (Lock Wall)',
-                  body: 'Forge Tower Station 7 co-fires Hippocampus + vmPFC + Motor Cortex + Broca’s Area + Basal Ganglia + Insula inside one ~200ms theta-gamma binding window so external action outlasts late-night doubt.',
+                  title: '11.6 6-Region Integrated Encoding (Lock Wall)',
+                  body: 'Forge Tower Station 7 engages Hippocampus + vmPFC + Motor Cortex + Broca’s Area + Basal Ganglia + Insula together through integrated multi-channel encoding (think of ~200ms as an optional analogy, not a literal stopwatch) so external action outlasts late-night doubt.',
                 },
               ].map((item) => (
                 <div key={item.title} className="rounded-lg border border-slate-800 bg-[var(--bg-surface)] p-4 space-y-1.5">
@@ -3124,14 +3244,16 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
           />
 
           {academicMode ? (
-            <AcademicToolkitPanel
-              academicMode={academicMode}
-              onToggleAcademicMode={() => onToggleAcademicMode?.()}
-              cornellNotes={state.cornellNotes}
-              onAddCornellNote={onAddCornellNote}
-              onDeleteCornellNote={onDeleteCornellNote}
-              onAddFlashcard={onAddFlashcard}
-            />
+            <Suspense fallback={inlineDrillFallback}>
+              <AcademicToolkitPanel
+                academicMode={academicMode}
+                onToggleAcademicMode={() => onToggleAcademicMode?.()}
+                cornellNotes={state.cornellNotes}
+                onAddCornellNote={onAddCornellNote}
+                onDeleteCornellNote={onDeleteCornellNote}
+                onAddFlashcard={onAddFlashcard}
+              />
+            </Suspense>
           ) : (
             <div className="rounded-lg border border-violet-500/35 bg-[var(--bg-surface)] p-5 flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-1 max-w-2xl">
@@ -3188,16 +3310,23 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                 ? FOOL_MODE_CORE.forgeIntro
                 : lens === 'crew'
                   ? 'Forge Tower is a 3-layer, 7-room mental citadel where emotional cooling, Mirror Gate clarity check, root needs, wild options (ACT/STOP/WAIT), 3-year body gut checks, Six Hats analysis, and real-world stone lock commitment each get their own locked room.'
-                  : 'Forge Tower v2.1 integrates Phases 1–7 into a three-layer segregated decision palace: Layer 1 Substrate (Entry Gate ≤5/10 + Incinerator), Layer 2 Anchor (Room 2 Clear/Clouded Mirror Gate + Phonological ROOT Compass), and Layer 3 Architecture (Three-Wall Flood with Double Fear 3-second pause, Insular Temporal Corridor, Hexagonal Six-Hat Table, and ~200ms 6-Region Lock Wall).'}
+                  : 'Forge Tower v2.1 integrates Phases 1–7 into a three-layer segregated decision palace: Layer 1 Substrate (Entry Gate ≤5/10 + Incinerator), Layer 2 Anchor (Room 2 Clear/Clouded Mirror Gate + Phonological ROOT Compass), and Layer 3 Architecture (Three-Wall Flood with Double Fear 3-second pause, Insular Temporal Corridor, Hexagonal Six-Hat Table, and integrated multi-channel 6-Region Lock Wall).'}
             </p>
             {isFoolMode && (
               <OneRuleAnchor compact />
             )}
             <div className="grid gap-2 sm:grid-cols-3 text-xs pt-1">
-              <div className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3">
-                <div className="font-semibold text-sky-300">6 Tower Prerequisites</div>
-                <p className="text-slate-400 mt-0.5 leading-relaxed">
-                  {FORGE_TOWER_PREREQUISITES.join(' · ')}.
+              <div className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3 space-y-1">
+                <div className="font-semibold text-emerald-300">Needed on Day 1</div>
+                <p className="text-slate-300 leading-relaxed">
+                  {FORGE_TOWER_PREREQUISITES.dayOne.join(' · ')}
+                </p>
+                <div className="font-semibold text-sky-300 pt-1">Optional Eyes-Closed Mastery Boosters</div>
+                <p className="text-slate-400 leading-relaxed">
+                  {FORGE_TOWER_PREREQUISITES.boosters.join(' · ')}.
+                </p>
+                <p className="text-[11px] text-amber-200/90 pt-1">
+                  Pass rule: one direction per pass; reset cleanly to Station 1 or 3 if a gate trips.
                 </p>
               </div>
               <div className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3">
@@ -3207,9 +3336,9 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                 </p>
               </div>
               <div className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3">
-                <div className="font-semibold text-emerald-300">Room 2 Halt &amp; Bypass Shaft</div>
+                <div className="font-semibold text-emerald-300">Room 2 Mirror Rule &amp; Bypass Shaft</div>
                 <p className="text-slate-400 mt-0.5">
-                  Trigger Mandatory Halt at Room 2 if emotional fog is unnameable, or pull the Bypass Shaft anytime you spot you are arguing the wrong question. Audit 30-day satisfaction &amp; Safety-bias drift inside the Studio below.
+                  One look only: if clouded and nameable, reset to Station 1 once (max 1 retry). Two clouded looks or unnameable fog end the session cleanly. Pull the Bypass Shaft anytime you spot you are arguing the wrong question.
                 </p>
               </div>
             </div>
@@ -3236,11 +3365,11 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
               </table>
             </div>
 
-            {/* 6 Synchronized Brain Regions (~200ms) + Full Alex Walkthrough + 6-Point Cheat Sheet */}
+            {/* 6 Integrated Brain Regions + 6-Point Cheat Sheet */}
             <div className="grid gap-3 md:grid-cols-2 text-xs">
               <div className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3.5 space-y-1.5">
                 <div className="font-semibold text-sky-300">
-                  6 Synchronized Brain Regions (~200ms Lock-Wall Binding Window)
+                  6 Brain Regions (Integrated Multi-Channel Encoding)
                 </div>
                 {FORGE_6_REGIONS.map((r) => (
                   <p key={r.region} className="text-slate-300">
@@ -3256,14 +3385,40 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
               </div>
             </div>
 
-            <div className="rounded border border-slate-800 bg-[var(--bg-canvas)] p-3.5 space-y-1.5 text-xs">
-              <div className="font-semibold text-amber-300">
-                Complete Alex Walkthrough (Gate + Stations 1–7)
+            {/* Collapsed-by-default atmospheric narrative & full walkthrough drawer */}
+            <details className="group rounded border border-slate-800 bg-[var(--bg-canvas)] text-xs">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 font-semibold text-amber-300 hover:bg-slate-800/30">
+                <span className="inline-flex items-center gap-1.5">
+                  <ChevronRight className="w-3.5 h-3.5 transition-transform group-open:hidden" />
+                  <ChevronDown className="w-3.5 h-3.5 hidden transition-transform group-open:inline" />
+                  <span>Full Room Walkthrough</span>
+                </span>
+                <span className="text-[11px] font-normal text-slate-400">
+                  Room atmosphere &amp; Alex’s complete Gate–Station 7 story
+                </span>
+              </summary>
+              <div className="border-t border-slate-800 p-3.5 space-y-4">
+                <div className="space-y-1.5">
+                  <div className="font-semibold text-sky-300">Room-by-Room Atmosphere</div>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {FORGE_TOWER_STATIONS.map((st) => (
+                      <p key={st.station} className="text-slate-300 leading-relaxed">
+                        <strong className="text-slate-100">{st.name}:</strong>{' '}
+                        <span className="italic text-slate-400">{st.spatialEnv}</span>
+                      </p>
+                    ))}
+                  </div>
+                </div>
+                <div className="space-y-1.5 border-t border-slate-800/80 pt-3">
+                  <div className="font-semibold text-amber-300">
+                    Complete Alex Walkthrough (Gate + Stations 1–7)
+                  </div>
+                  {FORGE_ALEX_WALKTHROUGH.map((step) => (
+                    <p key={step} className="text-slate-300 leading-relaxed">{step}</p>
+                  ))}
+                </div>
               </div>
-              {FORGE_ALEX_WALKTHROUGH.map((step) => (
-                <p key={step} className="text-slate-300 leading-relaxed">{step}</p>
-              ))}
-            </div>
+            </details>
           </div>
 
           <div className="grid gap-3 md:grid-cols-2">
@@ -3290,7 +3445,6 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                   </span>
                   <span className="text-slate-400 font-normal">{st.subtitle}</span>
                 </div>
-                <p className="text-slate-400 italic">{st.spatialEnv}</p>
                 <ul className="space-y-1 text-slate-300 list-disc list-inside">
                   {st.protocol.map((p, idx) => (
                     <li key={idx}>

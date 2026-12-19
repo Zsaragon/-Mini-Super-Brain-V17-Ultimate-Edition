@@ -1695,6 +1695,15 @@ export const AppliedDualTaskLab: React.FC<LabProps> = ({ modality, soundEnabled,
     return () => window.clearTimeout(id);
   }, [cookRunning, cookLeft, cookInterval, soundEnabled]);
 
+  const beatRef = useRef<1 | 2>(1);
+  const metroSoundRef = useRef(soundEnabled);
+  useEffect(() => {
+    metroSoundRef.current = soundEnabled;
+  }, [soundEnabled]);
+  useEffect(() => {
+    beatRef.current = beat;
+  }, [beat]);
+
   useEffect(() => {
     if (!metroOn) return;
     if (h62Sec <= 0) {
@@ -1702,15 +1711,14 @@ export const AppliedDualTaskLab: React.FC<LabProps> = ({ modality, soundEnabled,
       return;
     }
     const id = window.setTimeout(() => {
+      const nb: 1 | 2 = beatRef.current === 1 ? 2 : 1;
+      beatRef.current = nb;
       setH62Sec((s) => s - 1);
-      setBeat((b) => {
-        const nb = b === 1 ? 2 : 1;
-        if (soundEnabled) playTone(nb === 1 ? 520 : 400, 45, 0.04);
-        return nb;
-      });
+      setBeat(nb);
+      if (metroSoundRef.current) playTone(nb === 1 ? 520 : 400, 45, 0.04);
     }, 1000);
     return () => window.clearTimeout(id);
-  }, [metroOn, h62Sec, soundEnabled]);
+  }, [metroOn, h62Sec]);
 
   const submitRhythmWord = (e: React.FormEvent) => {
     e.preventDefault();

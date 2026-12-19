@@ -1,9 +1,9 @@
 export const PART_1A_DIRECTIVES = [
   {
     num: '01',
-    title: 'Zero Skipped Foundations',
+    title: 'Sequence True Dependencies',
     detail:
-      'Every advanced Phase (Glyphs, 5 Palaces, Forge Tower) runs directly on Phase 1–2 hardware. Build the engine before adding horsepower.',
+      'Start Learning Loops, Guided Forge Tower, and your first 15-spot Palace on Day 1. Save true stacked skills—like 20–30s Glyphs or 5 Palaces—until the simpler habit underneath feels steady.',
   },
   {
     num: '02',
@@ -15,7 +15,7 @@ export const PART_1A_DIRECTIVES = [
     num: '03',
     title: 'Exit Gates Over Calendars',
     detail:
-      'Month numbers are estimates; Exit Gates are law. Stay in a phase until every gate is reliably GREEN on Sunday Boss Tests.',
+      'Month numbers are estimates; Exit Gates are honest readiness checks for each skill track—never a reason to delay useful Day-1 tools.',
   },
   {
     num: '04',
@@ -29,7 +29,7 @@ export const PART_1A_VOICE_TRAITS = [
   'Direct & Practical: No academic fluff—every paragraph tells you exactly what to do, for how many seconds, and how to measure it.',
   'Honest About Friction: Strain, the 100-Wall, and dropped chunks are normal signals of myelination in progress—never signs to quit.',
   'Dual-Lens Translation: Accessible Brain Crew metaphors for effortless intuitive recall alongside exact neuro-engineering mechanisms.',
-  'Strict on Gates, Kind on Bad Days: Mini sessions (10 min) protect streaks on hectic days, while Exit Gates hold the quality bar.',
+  'Clear on Readiness, Kind on Bad Days: Mini sessions (10 min) protect streaks on hectic days, while Exit Gates measure readiness per track.',
   'Transfer-First Design: Every lab must show up in school/work learning, real-life decisions, conflict resolution, and money/time habits.',
 ];
 
@@ -134,7 +134,7 @@ export const PHASE1_PROTOCOL_STEPS = {
     },
     {
       issue: 'Tempted to Build Palace 2 Early',
-      fix: 'Locked forbidden rule: 15 solid bathroom spots at 98% accuracy beats 50 half-built leaky rooms. Finish all Phase 1–5 gates before Palace 2.',
+      fix: 'Recommended focus: lock 1 solid 15-spot palace at ~90%+ before expanding into Palace 2—no need to finish unrelated speed or N-Back gates first.',
     },
   ],
   recordingLadder: [

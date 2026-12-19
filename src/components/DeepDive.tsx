@@ -1,7 +1,14 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Pin, PinOff, Search, X } from 'lucide-react';
-import { DEEP_DIVE_ENTRIES, DEEP_DIVE_TERM_PATTERNS } from '../data/deepDiveData';
+import {
+  DEEP_DIVE_ENTRY_COLORS,
+  DEEP_DIVE_TERM_PATTERNS,
+  getCachedDeepDiveEntries,
+  hasDeepDiveEntry,
+  loadDeepDiveEntries,
+} from '../data/deepDiveIndex';
+import type { DeepDiveEntry } from '../data/deepDiveCoreData';
 import { JARGON_PLAIN_MAP } from '../data/foolModeData';
 import { DOMAIN_PALETTES } from '../data/visualSemantics';
 import type { ViewLens } from '../types/cos';
@@ -20,6 +27,7 @@ interface DeepDiveContextValue {
   lens: ViewLens;
   activeId: string | null;
   pinned: boolean;
+  ensureLoaded: () => void;
   openOnHover: (id: string, el: HTMLElement) => void;
   scheduleClose: () => void;
   cancelClose: () => void;
@@ -65,6 +73,47 @@ export const DeepDiveProvider: React.FC<{
   const openTimerRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  const mountedRef = useRef(true);
+  const [loadedEntries, setLoadedEntries] = useState<Record<string, DeepDiveEntry> | null>(
+    () => getCachedDeepDiveEntries()
+  );
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const ensureLoaded = useCallback(() => {
+    if (getCachedDeepDiveEntries()) {
+      setLoadedEntries((prev) => prev ?? getCachedDeepDiveEntries());
+      return;
+    }
+    loadDeepDiveEntries()
+      .then((data) => {
+        if (mountedRef.current) setLoadedEntries(data);
+      })
+      .catch(() => {
+        // Retry automatically on next user hover/click
+      });
+  }, []);
+
+  // Warm the Deep-Dive chunk softly during idle time so first hover feels instant
+  useEffect(() => {
+    if (!deepDiveMode || loadedEntries) return;
+    if (typeof window === 'undefined') return;
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (handle: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const handle = win.requestIdleCallback(() => ensureLoaded(), { timeout: 2500 });
+      return () => win.cancelIdleCallback?.(handle);
+    }
+    const timer = window.setTimeout(() => ensureLoaded(), 1800);
+    return () => window.clearTimeout(timer);
+  }, [deepDiveMode, ensureLoaded, loadedEntries]);
 
   const clearTimers = useCallback(() => {
     if (openTimerRef.current !== null) {
@@ -111,7 +160,8 @@ export const DeepDiveProvider: React.FC<{
 
   const openOnHover = useCallback(
     (id: string, el: HTMLElement) => {
-      if (!DEEP_DIVE_ENTRIES[id]) return;
+      if (!hasDeepDiveEntry(id)) return;
+      ensureLoaded();
       if (pinned && activeId !== id) return;
       cancelClose();
       if (openTimerRef.current !== null) {
@@ -124,7 +174,7 @@ export const DeepDiveProvider: React.FC<{
         setAnchorRect(rect);
       }, 120);
     },
-    [activeId, cancelClose, pinned]
+    [activeId, cancelClose, ensureLoaded, pinned]
   );
 
   const scheduleClose = useCallback(() => {
@@ -142,7 +192,8 @@ export const DeepDiveProvider: React.FC<{
 
   const togglePin = useCallback(
     (id: string, el: HTMLElement) => {
-      if (!DEEP_DIVE_ENTRIES[id]) return;
+      if (!hasDeepDiveEntry(id)) return;
+      ensureLoaded();
       clearTimers();
       if (pinned && activeId === id) {
         setPinned(false);
@@ -155,24 +206,26 @@ export const DeepDiveProvider: React.FC<{
       setAnchorRect(readAnchorRect(el));
       setPinned(true);
     },
-    [activeId, clearTimers, pinned]
+    [activeId, clearTimers, ensureLoaded, pinned]
   );
 
   const openPinned = useCallback(
     (id: string, el: HTMLElement) => {
-      if (!DEEP_DIVE_ENTRIES[id]) return;
+      if (!hasDeepDiveEntry(id)) return;
+      ensureLoaded();
       clearTimers();
       setActiveId(id);
       setHistoryIds([]);
       setAnchorRect(readAnchorRect(el));
       setPinned(true);
     },
-    [clearTimers]
+    [clearTimers, ensureLoaded]
   );
 
   const jumpToRelated = useCallback(
     (nextId: string) => {
-      if (!DEEP_DIVE_ENTRIES[nextId] || nextId === activeId) return;
+      if (!hasDeepDiveEntry(nextId) || nextId === activeId) return;
+      ensureLoaded();
       cancelClose();
       if (activeId) {
         setHistoryIds((prev) => [...prev, activeId]);
@@ -181,7 +234,7 @@ export const DeepDiveProvider: React.FC<{
       setPinned(true);
       dialogRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [activeId, cancelClose]
+    [activeId, cancelClose, ensureLoaded]
   );
 
   const goBack = useCallback(() => {
@@ -189,7 +242,7 @@ export const DeepDiveProvider: React.FC<{
       if (prev.length === 0) return prev;
       const nextStack = [...prev];
       const previousId = nextStack.pop();
-      if (previousId && DEEP_DIVE_ENTRIES[previousId]) {
+      if (previousId && hasDeepDiveEntry(previousId)) {
         setActiveId(previousId);
       }
       return nextStack;
@@ -210,6 +263,7 @@ export const DeepDiveProvider: React.FC<{
       lens,
       activeId,
       pinned,
+      ensureLoaded,
       openOnHover,
       scheduleClose,
       cancelClose,
@@ -217,10 +271,11 @@ export const DeepDiveProvider: React.FC<{
       openPinned,
       close,
     }),
-    [activeId, cancelClose, close, deepDiveMode, lens, openOnHover, openPinned, pinned, scheduleClose, togglePin]
+    [activeId, cancelClose, close, deepDiveMode, ensureLoaded, lens, openOnHover, openPinned, pinned, scheduleClose, togglePin]
   );
 
-  const activeEntry = activeId ? DEEP_DIVE_ENTRIES[activeId] : null;
+  const activeEntry = activeId && loadedEntries ? loadedEntries[activeId] ?? null : null;
+  const isLoadingActive = Boolean(activeId && !activeEntry && hasDeepDiveEntry(activeId));
   const effectiveLens = localLens ?? lens;
   const isMobile = viewport.w < 768;
 
@@ -249,18 +304,50 @@ export const DeepDiveProvider: React.FC<{
     };
   }, [anchorRect, isMobile, viewport.h, viewport.w]);
 
-  const pal = activeEntry ? DOMAIN_PALETTES[activeEntry.color] : DOMAIN_PALETTES.sky;
+  const activeColor = activeId ? DEEP_DIVE_ENTRY_COLORS[activeId] ?? 'sky' : 'sky';
+  const pal = activeEntry ? DOMAIN_PALETTES[activeEntry.color] : DOMAIN_PALETTES[activeColor];
   const resolvedRelated = useMemo(
     () =>
-      (activeEntry?.relatedIds ?? [])
-        .map((rid) => DEEP_DIVE_ENTRIES[rid])
-        .filter((e): e is NonNullable<typeof e> => Boolean(e)),
-    [activeEntry]
+      loadedEntries
+        ? (activeEntry?.relatedIds ?? [])
+            .map((rid) => loadedEntries[rid])
+            .filter((e): e is NonNullable<typeof e> => Boolean(e))
+        : [],
+    [activeEntry, loadedEntries]
   );
 
   return (
     <DeepDiveContext.Provider value={ctxValue}>
       {children}
+
+      {isLoadingActive &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <>
+            {pinned && isMobile && (
+              <div
+                className="fixed inset-0 z-[65] bg-black/55 backdrop-blur-[1px]"
+                onClick={close}
+                aria-hidden="true"
+              />
+            )}
+            <div
+              role="status"
+              aria-live="polite"
+              style={isMobile ? undefined : desktopStyle}
+              onMouseEnter={cancelClose}
+              onMouseLeave={scheduleClose}
+              className={`theme-deepdive-popover ${
+                isMobile
+                  ? 'fixed inset-x-3 bottom-20 z-[70]'
+                  : 'z-[70]'
+              } rounded-xl border ${pal.border} bg-[var(--bg-elevated)] p-4 text-xs text-slate-300 shadow-2xl shadow-black/60`}
+            >
+              Loading explanation…
+            </div>
+          </>,
+          document.body
+        )}
 
       {activeEntry &&
         typeof document !== 'undefined' &&
@@ -456,8 +543,7 @@ export const DeepDiveProvider: React.FC<{
                       <div className="pt-1.5">
                         <ScienceNotesDrawer
                           key={`dd-sci-${activeEntry.id}`}
-                          title="For the Curious (Science Notes)"
-                          leadIn="Optional — peek inside for the step-by-step brain mechanics behind this idea."
+                          leadIn="Step-by-step brain mechanics behind this idea."
                           defaultOpen={false}
                         >
                           <ol className="space-y-1.5">
@@ -581,7 +667,7 @@ export const DeepDiveTrigger: React.FC<{
   alwaysInteractive?: boolean;
 }> = ({ id, children, alwaysInteractive = false }) => {
   const ctx = useDeepDive();
-  const hasEntry = Boolean(DEEP_DIVE_ENTRIES[id]);
+  const hasEntry = hasDeepDiveEntry(id);
 
   if (!ctx || !hasEntry || (!ctx.deepDiveMode && !alwaysInteractive)) {
     return <>{children}</>;
@@ -623,7 +709,8 @@ export const DeepDiveButton: React.FC<{
   className?: string;
 }> = ({ id, label = 'Why it works', compact = false, className = '' }) => {
   const ctx = useDeepDive();
-  const entry = DEEP_DIVE_ENTRIES[id];
+  const hasEntry = hasDeepDiveEntry(id);
+  const entryColor = DEEP_DIVE_ENTRY_COLORS[id];
 
   const [holding, setHolding] = useState(false);
   const [hintRect, setHintRect] = useState<AnchorRect | null>(null);
@@ -700,10 +787,10 @@ export const DeepDiveButton: React.FC<{
     };
   }, [hintRect]);
 
-  if (!ctx || !entry) return null;
+  if (!ctx || !hasEntry) return null;
 
   const isOpen = ctx.activeId === id;
-  const pal = DOMAIN_PALETTES[entry.color];
+  const pal = DOMAIN_PALETTES[entryColor ?? 'sky'];
 
   const beginHold = () => {
     clearHoldTimer();
@@ -730,9 +817,11 @@ export const DeepDiveButton: React.FC<{
         type="button"
         aria-label={`${label} — press and hold to open explanation`}
         aria-expanded={isOpen}
+        onMouseEnter={() => ctx.ensureLoaded()}
         onPointerDown={(e) => {
           if (e.button !== 0 && e.pointerType === 'mouse') return;
           e.stopPropagation();
+          ctx.ensureLoaded();
           pointerStartRef.current = {
             x: e.clientX,
             y: e.clientY,

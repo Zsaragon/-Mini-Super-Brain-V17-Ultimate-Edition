@@ -54,7 +54,12 @@ const ThemeSwitcherModal = lazy(() =>
   import('./components/ThemeSwitcherModal').then((m) => ({ default: m.ThemeSwitcherModal }))
 );
 import { useAndroidBackButton } from './hooks/useAndroidBackButton';
-import { EXIT_GATES, MANUAL_CHAPTERS, PHASES } from './data/manualData';
+import {
+  EXIT_GATES,
+  MANUAL_CHAPTERS,
+  PHASES,
+  getRecommendedPrerequisite,
+} from './data/manualData';
 import {
   APPENDIX_A_TOOLS,
   DIAGNOSTIC_MATRIX,
@@ -62,7 +67,12 @@ import {
   GLOSSARY_TERMS,
   HLAB_PROTOCOLS,
 } from './data/referenceData';
-import { useCosStore } from './store/useCosStore';
+import {
+  getChapterScrollPosition,
+  getLocalIsoDate,
+  saveChapterScrollPosition,
+  useCosStore,
+} from './store/useCosStore';
 import { softenLabel } from './data/foolModeData';
 import { CHAPTER_VISUALS, DOMAIN_PALETTES, WORKSPACE_THEMES } from './data/visualSemantics';
 import type { ManualChapterId, WorkspaceTab } from './types/cos';
@@ -112,7 +122,6 @@ function AppShell({ store }: { store: ReturnType<typeof useCosStore> }) {
     toggleAcademicMode,
     setLastWorkspaceTab,
     setLastChapterId,
-    setChapterScrollPosition,
     updateReaderPrefs,
     setTheme,
     toggleBookmark,
@@ -217,7 +226,7 @@ function AppShell({ store }: { store: ReturnType<typeof useCosStore> }) {
     if (!restoredInitialScrollRef.current) {
       restoredInitialScrollRef.current = true;
       if (workspaceTab !== 'manual') return;
-      const savedY = state.profile.chapterScrollPositions?.[chapterId] ?? 0;
+      const savedY = getChapterScrollPosition(chapterId);
       if (savedY > 0) {
         window.requestAnimationFrame(() => {
           window.scrollTo({ top: savedY, behavior: 'auto' });
@@ -227,21 +236,21 @@ function AppShell({ store }: { store: ReturnType<typeof useCosStore> }) {
     }
 
     if (returningToManual) {
-      const savedY = state.profile.chapterScrollPositions?.[chapterId] ?? 0;
+      const savedY = getChapterScrollPosition(chapterId);
       window.requestAnimationFrame(() => {
         window.scrollTo({ top: savedY, behavior: 'auto' });
       });
     }
-  }, [chapterId, state.profile.chapterScrollPositions, workspaceTab]);
+  }, [chapterId, workspaceTab]);
 
-  // Persist manual reading scroll position (debounced)
+  // Persist manual reading scroll position (debounced, without triggering React re-renders)
   useEffect(() => {
     if (workspaceTab !== 'manual') return;
     let timer: number | null = null;
     const onScroll = () => {
       if (timer !== null) window.clearTimeout(timer);
       timer = window.setTimeout(() => {
-        setChapterScrollPosition(chapterId, window.scrollY || 0);
+        saveChapterScrollPosition(chapterId, window.scrollY || 0);
       }, 250);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -249,7 +258,7 @@ function AppShell({ store }: { store: ReturnType<typeof useCosStore> }) {
       window.removeEventListener('scroll', onScroll);
       if (timer !== null) window.clearTimeout(timer);
     };
-  }, [chapterId, setChapterScrollPosition, workspaceTab]);
+  }, [chapterId, workspaceTab]);
 
   // Global Cmd+K / Ctrl+K shortcut for Command Palette
   useEffect(() => {
@@ -445,9 +454,10 @@ function AppShell({ store }: { store: ReturnType<typeof useCosStore> }) {
 
   const handleOneTapDailyLog = useCallback(
     (symbol: 'full' | 'mini' | 'rest') => {
+      const todayLocalIso = getLocalIsoDate();
       const durationMinutes = symbol === 'full' ? 30 : symbol === 'mini' ? 15 : 0;
       const createdId = addDailyLog({
-        date: streakMetrics.todayIso,
+        date: todayLocalIso,
         symbol,
         phaseId: activePhase.id,
         modality,
@@ -465,7 +475,7 @@ function AppShell({ store }: { store: ReturnType<typeof useCosStore> }) {
             : symbol === 'mini'
             ? '🔸 Mini session logged'
             : '⭕ Rest day logged',
-        detail: `${streakMetrics.todayIso}${durationMinutes > 0 ? ` · ${durationMinutes}m` : ''} · Tap Details to edit sleep/notes`,
+        detail: `${todayLocalIso}${durationMinutes > 0 ? ` · ${durationMinutes}m` : ''} · Tap Details to edit sleep/notes`,
         actionLabel: 'Undo',
         onAction: () => {
           deleteDailyLog(createdId);
@@ -473,7 +483,7 @@ function AppShell({ store }: { store: ReturnType<typeof useCosStore> }) {
         },
       });
     },
-    [activePhase.id, addDailyLog, deleteDailyLog, modality, showToast, streakMetrics.todayIso]
+    [activePhase.id, addDailyLog, deleteDailyLog, modality, showToast]
   );
 
   useEffect(() => {
@@ -757,13 +767,9 @@ function AppShell({ store }: { store: ReturnType<typeof useCosStore> }) {
     },
   ];
 
-  const isPhaseLockedStrict = (phaseId: string) => {
-    if (state.profile.explorerMode) return false;
-    const orderedIds = PHASES.map((p) => p.id);
-    const idx = orderedIds.indexOf(phaseId);
-    if (idx <= 0) return false;
-    const prevId = orderedIds[idx - 1];
-    return EXIT_GATES.filter((g) => g.phaseId === prevId).some((g) => !state.verifiedGates[g.id]);
+  const getPhaseSoftRec = (phaseId: string) => {
+    if (state.profile.explorerMode) return null;
+    return getRecommendedPrerequisite(phaseId, state.verifiedGates);
   };
 
   const isNinjaBlack = activeTheme === 'ninja-black';
@@ -869,16 +875,20 @@ function AppShell({ store }: { store: ReturnType<typeof useCosStore> }) {
                   { done: 0, total: 0, allGreen: true }
                 )
               : null;
-          const locked =
-            linkedPhases.length > 0 && linkedPhases.every((p) => isPhaseLockedStrict(p.id));
+          const recommendedNote =
+            linkedPhases.length > 0
+              ? linkedPhases
+                  .map((p) => getPhaseSoftRec(p.id))
+                  .find((r) => r !== null) ?? null
+              : null;
           const vis = CHAPTER_VISUALS[chap.id];
           const pal = DOMAIN_PALETTES[vis.color];
           const statusEmoji = !gateStats
             ? null
             : gateStats.allGreen
             ? '✅'
-            : locked
-            ? '🔒'
+            : recommendedNote
+            ? '🧭'
             : gateStats.done > 0
             ? '🟡'
             : '⛩️';
@@ -914,17 +924,18 @@ function AppShell({ store }: { store: ReturnType<typeof useCosStore> }) {
                 </span>
                 {gateStats && (
                   <span
+                    title={recommendedNote?.reason}
                     className={`inline-flex items-center gap-1 font-mono-tabular ${
                       isNinjaBlack
                         ? gateStats.allGreen
                           ? 'text-[#D4B475]'
-                          : locked
-                            ? 'text-[#7C6D5A]'
+                          : recommendedNote
+                            ? 'text-[#C99B63]'
                             : 'text-[#C99B63]'
                         : gateStats.allGreen
                           ? 'text-emerald-400'
-                          : locked
-                            ? 'text-slate-500'
+                          : recommendedNote
+                            ? 'text-amber-300/90'
                             : 'text-amber-300'
                     }`}
                   >

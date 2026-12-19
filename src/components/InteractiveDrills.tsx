@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { getLocalIsoDate } from '../store/useCosStore';
 import {
   CheckCircle2,
   Flame,
@@ -99,6 +100,11 @@ export const SpeedThinkingTrainer: React.FC<DrillBaseProps> = ({
   useWakeLock(running);
 
   const startRef = useRef<number | null>(null);
+  const beatRef = useRef(0);
+  const soundEnabledRef = useRef(soundEnabled);
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
 
   useEffect(() => {
     if (!running) return;
@@ -115,16 +121,15 @@ export const SpeedThinkingTrainer: React.FC<DrillBaseProps> = ({
     if (!running || !metronomeOn) return;
     const intervalMs = Math.max(150, Math.round(60000 / bpm));
     const id = window.setInterval(() => {
-      setBeatCount((c) => {
-        const next = c + 1;
-        if (soundEnabled) {
-          playTone(next % 2 === 1 ? 620 : 460, 40, 0.05);
-        }
-        return next;
-      });
+      const next = beatRef.current + 1;
+      beatRef.current = next;
+      setBeatCount(next);
+      if (soundEnabledRef.current) {
+        playTone(next % 2 === 1 ? 620 : 460, 40, 0.05);
+      }
     }, intervalMs);
     return () => window.clearInterval(id);
-  }, [running, metronomeOn, bpm, soundEnabled]);
+  }, [running, metronomeOn, bpm]);
 
   const seconds = elapsedMs / 1000;
   const targetThreshold =
@@ -888,10 +893,15 @@ export const DualNBackTrainer: React.FC<DrillBaseProps> = ({
     setRunning(true);
   };
 
+  const soundEnabledRef = useRef(soundEnabled);
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
+
   useEffect(() => {
     if (!running || stepIndex < 0) return;
     const current = stimuli[stepIndex];
-    if (soundEnabled && current) {
+    if (soundEnabledRef.current && current) {
       speakLetter(current.letter);
     }
     const timer = window.setTimeout(() => {
@@ -916,7 +926,7 @@ export const DualNBackTrainer: React.FC<DrillBaseProps> = ({
     }, 2400);
 
     return () => window.clearTimeout(timer);
-  }, [running, stepIndex, stimuli, nLevel, soundEnabled]);
+  }, [running, stepIndex, stimuli, nLevel]);
 
   const handleMatch = (kind: 'pos' | 'audio') => {
     if (!running || stepIndex < nLevel) return;
@@ -940,10 +950,9 @@ export const DualNBackTrainer: React.FC<DrillBaseProps> = ({
     }
   };
 
-  const accuracyPct =
-    stats.totalTargets + stats.falseAlarms > 0
-      ? Math.max(0, Math.round((stats.hits / (stats.totalTargets + stats.falseAlarms)) * 100))
-      : 100;
+  const totalScored = stats.totalTargets + stats.falseAlarms;
+  const accuracyPct: number | null =
+    totalScored > 0 ? Math.max(0, Math.round((stats.hits / totalScored) * 100)) : null;
 
   const activeStim = running && stepIndex >= 0 ? stimuli[stepIndex] : null;
 
@@ -1033,8 +1042,17 @@ export const DualNBackTrainer: React.FC<DrillBaseProps> = ({
         {finished && (
           <div className="w-full max-w-sm rounded-md bg-[var(--bg-canvas)] p-4 border border-slate-800 text-center space-y-2 animate-result-lock">
             <div className="font-mono-tabular text-lg font-semibold text-slate-100">
-              {accuracyPct >= 75 ? '🟢 ' : '🟡 '}
-              Accuracy: <span className={accuracyPct >= 75 ? 'text-emerald-400' : 'text-amber-400'}>{accuracyPct}%</span>
+              {accuracyPct === null ? (
+                <span>No targets</span>
+              ) : (
+                <>
+                  {accuracyPct >= 75 ? '🟢 ' : '🟡 '}
+                  Accuracy:{' '}
+                  <span className={accuracyPct >= 75 ? 'text-emerald-400' : 'text-amber-400'}>
+                    {accuracyPct}%
+                  </span>
+                </>
+              )}
             </div>
             <p className="text-xs text-slate-400">
               Hits: {stats.hits}/{stats.totalTargets} · False Alarms: {stats.falseAlarms}
@@ -1046,10 +1064,13 @@ export const DualNBackTrainer: React.FC<DrillBaseProps> = ({
                     drillId: 'dual-nback',
                     drillName: `H2.2 Dual ${nLevel}-Back`,
                     modality,
-                    scoreLabel: `${accuracyPct}% (${stats.hits}/${stats.totalTargets})`,
-                    numericValue: accuracyPct,
-                    accuracyPct,
-                    passedGate: nLevel === 3 && accuracyPct >= 75,
+                    scoreLabel:
+                      accuracyPct === null
+                        ? `No targets (${stats.hits}/${stats.totalTargets})`
+                        : `${accuracyPct}% (${stats.hits}/${stats.totalTargets})`,
+                    numericValue: accuracyPct ?? 0,
+                    accuracyPct: accuracyPct ?? undefined,
+                    passedGate: accuracyPct !== null && nLevel === 3 && accuracyPct >= 75,
                   });
                   setFinished(false);
                 }}
@@ -2060,7 +2081,7 @@ export const DecisionChainAndGlyphRunner: React.FC<{
           e.preventDefault();
           if (!decisionPrompt.trim() || !choice.trim()) return;
           onSaveQuickDecision({
-            date: new Date().toISOString().slice(0, 10),
+            date: getLocalIsoDate(),
             mode: mode === 'chain' ? '8-Step Chain' : mode === 'glyphs' ? '4-Glyph' : 'Dice Oracle',
             decision: decisionPrompt.trim(),
             mainNeed,
@@ -2135,21 +2156,25 @@ export const FocusBlockTimer: React.FC<DrillBaseProps> = ({ modality, soundEnabl
   const [elapsedSec, setElapsedSec] = useState(0);
   const [drifts, setDrifts] = useState<number[]>([]);
   const [logged, setLogged] = useState(false);
+  const soundEnabledRef = useRef(soundEnabled);
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
   useWakeLock(running);
 
   useEffect(() => {
     if (!running) return;
     const id = window.setInterval(() => {
-      setElapsedSec((s) => {
-        if (s + 1 >= targetMins * 60) {
-          setRunning(false);
-          if (soundEnabled) playTone(700, 140, 0.06);
-        }
-        return s + 1;
-      });
+      setElapsedSec((s) => s + 1);
     }, 1000);
     return () => window.clearInterval(id);
-  }, [running, targetMins, soundEnabled]);
+  }, [running]);
+
+  useEffect(() => {
+    if (!running || elapsedSec < targetMins * 60) return;
+    setRunning(false);
+    if (soundEnabledRef.current) playTone(700, 140, 0.06);
+  }, [running, elapsedSec, targetMins]);
 
   const timeToFirstDrift = drifts.length > 0 ? drifts[0] : elapsedSec;
   const remaining = Math.max(0, targetMins * 60 - elapsedSec);
@@ -2364,15 +2389,15 @@ export const DrillWorkbench: React.FC<{
   });
 
   const togglePin = (id: string) => {
-    setPinnedIds((prev) => {
-      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [id, ...prev].slice(0, 8);
-      try {
-        window.localStorage.setItem('msb_v17_pinned_drills', JSON.stringify(next));
-      } catch {
-        // Ignore storage errors
-      }
-      return next;
-    });
+    const next = pinnedIds.includes(id)
+      ? pinnedIds.filter((x) => x !== id)
+      : [id, ...pinnedIds].slice(0, 8);
+    setPinnedIds(next);
+    try {
+      window.localStorage.setItem('msb_v17_pinned_drills', JSON.stringify(next));
+    } catch {
+      // Ignore storage errors
+    }
   };
 
   useEffect(() => {

@@ -30,6 +30,51 @@ import type {
 
 const STORAGE_KEY = 'msb_v17_cos_state_v1';
 const THEME_STORAGE_KEY = 'msb_v17_theme';
+const SCROLL_POSITIONS_KEY = 'msb_v17_scroll_positions_v1';
+
+export function getLocalIsoDate(date: Date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function makeId(prefix: string): string {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
+function readAllScrollPositions(): Partial<Record<ManualChapterId, number>> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(SCROLL_POSITIONS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? (parsed as Partial<Record<ManualChapterId, number>>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeAllScrollPositions(positions: Partial<Record<ManualChapterId, number>>): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(SCROLL_POSITIONS_KEY, JSON.stringify(positions));
+  } catch {
+    // Ignore storage quota errors cleanly
+  }
+}
+
+export function getChapterScrollPosition(chapterId: ManualChapterId): number {
+  const positions = readAllScrollPositions();
+  const val = positions[chapterId];
+  return typeof val === 'number' && Number.isFinite(val) ? Math.max(0, val) : 0;
+}
+
+export function saveChapterScrollPosition(chapterId: ManualChapterId, scrollY: number): void {
+  const positions = readAllScrollPositions();
+  positions[chapterId] = Math.max(0, Math.round(scrollY));
+  writeAllScrollPositions(positions);
+}
 
 function isValidTheme(val: unknown): val is AppThemeId {
   return val === 'cyber-blue' || val === 'ninja-black' || val === 'gilded-ronin';
@@ -151,6 +196,15 @@ function loadInitialState(): CosUserState {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_STATE;
     const parsed = JSON.parse(raw) as Partial<CosUserState>;
+    const legacyScrolls = parsed.profile?.chapterScrollPositions;
+    if (
+      legacyScrolls &&
+      typeof legacyScrolls === 'object' &&
+      Object.keys(legacyScrolls).length > 0 &&
+      !window.localStorage.getItem(SCROLL_POSITIONS_KEY)
+    ) {
+      writeAllScrollPositions(legacyScrolls);
+    }
     return {
       ...DEFAULT_STATE,
       ...parsed,
@@ -161,7 +215,7 @@ function loadInitialState(): CosUserState {
         academicMode: parsed.profile?.academicMode ?? false,
         lastWorkspaceTab: parsed.profile?.lastWorkspaceTab ?? 'manual',
         lastChapterId: parsed.profile?.lastChapterId ?? 'overview',
-        chapterScrollPositions: parsed.profile?.chapterScrollPositions ?? {},
+        chapterScrollPositions: {},
         readerPrefs: {
           ...DEFAULT_READER_PREFS,
           ...(parsed.profile?.readerPrefs || {}),
@@ -176,7 +230,7 @@ function loadInitialState(): CosUserState {
           typeof parsed.profile?.lastBackupAt === 'string' ? parsed.profile.lastBackupAt : undefined,
       },
       palaces: parsed.palaces && parsed.palaces.length > 0 ? parsed.palaces : DEFAULT_PALACES,
-      patterns: parsed.patterns && parsed.patterns.length > 0 ? parsed.patterns : SEED_PATTERNS,
+      patterns: Array.isArray(parsed.patterns) ? parsed.patterns : SEED_PATTERNS,
       knowledgeNodes: parsed.knowledgeNodes ?? DEFAULT_STATE.knowledgeNodes,
       mentalModels: Array.isArray(parsed.mentalModels) ? parsed.mentalModels : DEFAULT_STATE.mentalModels,
       studySessions: Array.isArray(parsed.studySessions) ? parsed.studySessions : [],
@@ -254,6 +308,151 @@ export function evaluatePacingDirective(bossTests: BossTestEntry[]): PacingDirec
   };
 }
 
+export interface StreakMetrics {
+  todayIso: string;
+  todayLogged: boolean;
+  todaySymbol: DailyLogEntry['symbol'] | null;
+  currentStreak: number;
+  trainingDaysLast7: number;
+}
+
+export function calculateStreakMetrics(
+  dailyLogs: DailyLogEntry[],
+  now: Date = new Date()
+): StreakMetrics {
+  const todayIso = getLocalIsoDate(now);
+  const byDate = new Map<string, DailyLogEntry>();
+  dailyLogs.forEach((entry) => {
+    if (!byDate.has(entry.date)) {
+      byDate.set(entry.date, entry);
+    }
+  });
+
+  const todayEntry = byDate.get(todayIso) || null;
+
+  // Calculate consecutive logged days ending today (or yesterday if today not logged yet)
+  let currentStreak = 0;
+  const cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (!todayEntry) {
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  for (let i = 0; i < 365; i += 1) {
+    const iso = getLocalIsoDate(cursor);
+    if (byDate.has(iso)) {
+      currentStreak += 1;
+      cursor.setDate(cursor.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+
+  const cutoff7 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  cutoff7.setDate(cutoff7.getDate() - 6);
+  const cutoff7Iso = getLocalIsoDate(cutoff7);
+  const trainingDaysLast7 = new Set(
+    dailyLogs
+      .filter((d) => d.date >= cutoff7Iso && (d.symbol === 'full' || d.symbol === 'mini'))
+      .map((d) => d.date)
+  ).size;
+
+  return {
+    todayIso,
+    todayLogged: Boolean(todayEntry),
+    todaySymbol: todayEntry?.symbol ?? null,
+    currentStreak,
+    trainingDaysLast7,
+  };
+}
+
+const LEITNER_BOXES: SpacedBoxDay[] = [1, 2, 4, 7, 14];
+
+export function computeNextFlashcardReview(
+  card: SpacedCardEntry,
+  rating: 'easy' | 'good' | 'fair' | 'hard',
+  handwrittenChecked: boolean,
+  reviewedAtIso: string = new Date().toISOString()
+): SpacedCardEntry {
+  const idx = LEITNER_BOXES.indexOf(card.boxDay);
+  const safeIdx = idx >= 0 ? idx : 0;
+  let nextBox: SpacedBoxDay = card.boxDay;
+  if (rating === 'easy') {
+    nextBox = LEITNER_BOXES[Math.min(LEITNER_BOXES.length - 1, safeIdx + 2)];
+  } else if (rating === 'good') {
+    nextBox = LEITNER_BOXES[Math.min(LEITNER_BOXES.length - 1, safeIdx + 1)];
+  } else if (rating === 'fair') {
+    nextBox = card.boxDay;
+  } else {
+    nextBox = 1; // Hard resets to Day 1 loop with error rewrite
+  }
+  return {
+    ...card,
+    boxDay: nextBox,
+    handwrittenChecked,
+    reviewCount: card.reviewCount + 1,
+    correctCount: rating === 'hard' ? card.correctCount : card.correctCount + 1,
+    lastReviewedAt: reviewedAtIso,
+  };
+}
+
+export function parseAndNormalizeBackup(rawText: string):
+  | {
+      ok: true;
+      state: CosUserState;
+      scrollPositions: Partial<Record<ManualChapterId, number>> | null;
+    }
+  | { ok: false; message: string } {
+  try {
+    const parsed = JSON.parse(rawText) as Partial<CosUserState>;
+    if (!parsed || typeof parsed !== 'object' || !parsed.profile) {
+      return { ok: false, message: 'Invalid backup file: missing profile object.' };
+    }
+    const scrollPositions =
+      parsed.profile.chapterScrollPositions &&
+      typeof parsed.profile.chapterScrollPositions === 'object'
+        ? parsed.profile.chapterScrollPositions
+        : null;
+    return {
+      ok: true,
+      scrollPositions,
+      state: {
+        ...DEFAULT_STATE,
+        ...parsed,
+        profile: {
+          ...DEFAULT_STATE.profile,
+          ...parsed.profile,
+          deepDiveMode: parsed.profile.deepDiveMode ?? true,
+          academicMode: parsed.profile.academicMode ?? false,
+          lastWorkspaceTab: parsed.profile.lastWorkspaceTab ?? 'manual',
+          lastChapterId: parsed.profile.lastChapterId ?? 'overview',
+          chapterScrollPositions: {},
+          readerPrefs: {
+            ...DEFAULT_READER_PREFS,
+            ...(parsed.profile.readerPrefs || {}),
+          },
+          theme: isValidTheme(parsed.profile.theme) ? parsed.profile.theme : 'cyber-blue',
+        },
+        palaces: Array.isArray(parsed.palaces) && parsed.palaces.length > 0 ? parsed.palaces : DEFAULT_PALACES,
+        patterns: Array.isArray(parsed.patterns) ? parsed.patterns : SEED_PATTERNS,
+        dailyLogs: Array.isArray(parsed.dailyLogs) ? parsed.dailyLogs : [],
+        bossTests: Array.isArray(parsed.bossTests) ? parsed.bossTests : [],
+        drillHistory: Array.isArray(parsed.drillHistory) ? parsed.drillHistory : [],
+        forgeRuns: Array.isArray(parsed.forgeRuns) ? parsed.forgeRuns : [],
+        quickDecisions: Array.isArray(parsed.quickDecisions) ? parsed.quickDecisions : [],
+        blindspotAudits: Array.isArray(parsed.blindspotAudits) ? parsed.blindspotAudits : [],
+        fieldNotes: Array.isArray(parsed.fieldNotes) ? parsed.fieldNotes : [],
+        knowledgeNodes: Array.isArray(parsed.knowledgeNodes) ? parsed.knowledgeNodes : DEFAULT_STATE.knowledgeNodes,
+        mentalModels: Array.isArray(parsed.mentalModels) ? parsed.mentalModels : DEFAULT_STATE.mentalModels,
+        studySessions: Array.isArray(parsed.studySessions) ? parsed.studySessions : [],
+        flashcards: Array.isArray(parsed.flashcards) ? parsed.flashcards : DEFAULT_STATE.flashcards,
+        namesFacesLogs: Array.isArray(parsed.namesFacesLogs) ? parsed.namesFacesLogs : [],
+        cornellNotes: Array.isArray(parsed.cornellNotes) ? parsed.cornellNotes : [],
+      },
+    };
+  } catch {
+    return { ok: false, message: 'Could not parse JSON backup file.' };
+  }
+}
+
 export function useCosStore() {
   const [state, setState] = useState<CosUserState>(loadInitialState);
 
@@ -277,50 +476,10 @@ export function useCosStore() {
 
   const pacingDirective = useMemo(() => evaluatePacingDirective(state.bossTests), [state.bossTests]);
 
-  const streakMetrics = useMemo(() => {
-    const todayIso = new Date().toISOString().slice(0, 10);
-    const byDate = new Map<string, DailyLogEntry>();
-    state.dailyLogs.forEach((entry) => {
-      if (!byDate.has(entry.date)) {
-        byDate.set(entry.date, entry);
-      }
-    });
-
-    const todayEntry = byDate.get(todayIso) || null;
-
-    // Calculate consecutive logged days ending today (or yesterday if today not logged yet)
-    let currentStreak = 0;
-    const cursor = new Date();
-    if (!todayEntry) {
-      cursor.setDate(cursor.getDate() - 1);
-    }
-    for (let i = 0; i < 365; i += 1) {
-      const iso = cursor.toISOString().slice(0, 10);
-      if (byDate.has(iso)) {
-        currentStreak += 1;
-        cursor.setDate(cursor.getDate() - 1);
-      } else {
-        break;
-      }
-    }
-
-    const cutoff7 = new Date();
-    cutoff7.setDate(cutoff7.getDate() - 6);
-    const cutoff7Iso = cutoff7.toISOString().slice(0, 10);
-    const trainingDaysLast7 = new Set(
-      state.dailyLogs
-        .filter((d) => d.date >= cutoff7Iso && (d.symbol === 'full' || d.symbol === 'mini'))
-        .map((d) => d.date)
-    ).size;
-
-    return {
-      todayIso,
-      todayLogged: Boolean(todayEntry),
-      todaySymbol: todayEntry?.symbol ?? null,
-      currentStreak,
-      trainingDaysLast7,
-    };
-  }, [state.dailyLogs]);
+  const streakMetrics = useMemo(
+    () => calculateStreakMetrics(state.dailyLogs),
+    [state.dailyLogs]
+  );
 
   const setLens = (lens: ViewLens) =>
     setState((s) => ({ ...s, profile: { ...s.profile, lens } }));
@@ -390,17 +549,9 @@ export function useCosStore() {
   const setLastChapterId = (lastChapterId: ManualChapterId) =>
     setState((s) => ({ ...s, profile: { ...s.profile, lastChapterId } }));
 
-  const setChapterScrollPosition = (chapterId: ManualChapterId, scrollY: number) =>
-    setState((s) => ({
-      ...s,
-      profile: {
-        ...s.profile,
-        chapterScrollPositions: {
-          ...(s.profile.chapterScrollPositions || {}),
-          [chapterId]: Math.max(0, Math.round(scrollY)),
-        },
-      },
-    }));
+  const setChapterScrollPosition = (chapterId: ManualChapterId, scrollY: number) => {
+    saveChapterScrollPosition(chapterId, scrollY);
+  };
 
   const updateReaderPrefs = (patch: Partial<ReaderPrefs>) =>
     setState((s) => ({
@@ -545,7 +696,7 @@ export function useCosStore() {
     setState((s) => ({
       ...s,
       quickDecisions: [
-        { ...entry, id: `qd-${Date.now()}` },
+        { ...entry, id: makeId('qd') },
         ...s.quickDecisions,
       ],
     }));
@@ -554,7 +705,7 @@ export function useCosStore() {
     setState((s) => ({
       ...s,
       patterns: [
-        { ...entry, id: `pat-${Date.now()}`, createdAt: new Date().toISOString() },
+        { ...entry, id: makeId('pat'), createdAt: new Date().toISOString() },
         ...s.patterns,
       ],
     }));
@@ -574,7 +725,7 @@ export function useCosStore() {
   const addBlindspotAudit = (entry: Omit<BlindspotAuditEntry, 'id'>) =>
     setState((s) => ({
       ...s,
-      blindspotAudits: [{ ...entry, id: `audit-${Date.now()}` }, ...s.blindspotAudits],
+      blindspotAudits: [{ ...entry, id: makeId('audit') }, ...s.blindspotAudits],
     }));
 
   const addFieldNote = (chapterId: ManualChapterId, sectionTitle: string, content: string) =>
@@ -582,7 +733,7 @@ export function useCosStore() {
       ...s,
       fieldNotes: [
         {
-          id: `note-${Date.now()}`,
+          id: makeId('note'),
           chapterId,
           sectionTitle,
           content,
@@ -607,7 +758,7 @@ export function useCosStore() {
   const addKnowledgeNode = (node: Omit<KnowledgeMapNode, 'id'>) =>
     setState((s) => ({
       ...s,
-      knowledgeNodes: [{ ...node, id: `kn-${Date.now()}` }, ...s.knowledgeNodes],
+      knowledgeNodes: [{ ...node, id: makeId('kn') }, ...s.knowledgeNodes],
     }));
 
   const deleteKnowledgeNode = (id: string): KnowledgeMapNode | null => {
@@ -628,7 +779,7 @@ export function useCosStore() {
     setState((s) => ({
       ...s,
       mentalModels: [
-        { ...model, id: `mm-${Date.now()}`, createdAt: new Date().toISOString() },
+        { ...model, id: makeId('mm'), createdAt: new Date().toISOString() },
         ...s.mentalModels,
       ],
     }));
@@ -650,7 +801,7 @@ export function useCosStore() {
   const addStudySession = (session: Omit<StudySessionEntry, 'id'>) =>
     setState((s) => ({
       ...s,
-      studySessions: [{ ...session, id: `study-${Date.now()}` }, ...s.studySessions],
+      studySessions: [{ ...session, id: makeId('study') }, ...s.studySessions],
     }));
 
   const deleteStudySession = (id: string) =>
@@ -677,34 +828,12 @@ export function useCosStore() {
     }));
 
   const reviewFlashcard = (id: string, rating: 'easy' | 'good' | 'fair' | 'hard', handwrittenChecked: boolean) =>
-    setState((s) => {
-      const boxes: SpacedBoxDay[] = [1, 2, 4, 7, 14];
-      return {
-        ...s,
-        flashcards: (s.flashcards || []).map((c) => {
-          if (c.id !== id) return c;
-          const idx = boxes.indexOf(c.boxDay);
-          let nextBox: SpacedBoxDay = c.boxDay;
-          if (rating === 'easy') {
-            nextBox = boxes[Math.min(boxes.length - 1, idx + 2)];
-          } else if (rating === 'good') {
-            nextBox = boxes[Math.min(boxes.length - 1, idx + 1)];
-          } else if (rating === 'fair') {
-            nextBox = c.boxDay;
-          } else {
-            nextBox = 1; // Hard resets to Day 1 loop with error rewrite
-          }
-          return {
-            ...c,
-            boxDay: nextBox,
-            handwrittenChecked,
-            reviewCount: c.reviewCount + 1,
-            correctCount: rating === 'hard' ? c.correctCount : c.correctCount + 1,
-            lastReviewedAt: new Date().toISOString(),
-          };
-        }),
-      };
-    });
+    setState((s) => ({
+      ...s,
+      flashcards: (s.flashcards || []).map((c) =>
+        c.id === id ? computeNextFlashcardReview(c, rating, handwrittenChecked) : c
+      ),
+    }));
 
   const deleteFlashcard = (id: string): SpacedCardEntry | null => {
     const removed = (state.flashcards || []).find((c) => c.id === id) || null;
@@ -776,14 +905,18 @@ export function useCosStore() {
     const stampedAt = new Date().toISOString();
     const nextState: CosUserState = {
       ...state,
-      profile: { ...state.profile, lastBackupAt: stampedAt },
+      profile: {
+        ...state.profile,
+        chapterScrollPositions: readAllScrollPositions(),
+        lastBackupAt: stampedAt,
+      },
     };
     const payload = JSON.stringify(nextState, null, 2);
     const blob = new Blob([payload], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `mini-super-brain-v17-backup-${stampedAt.slice(0, 10)}.json`;
+    a.download = `mini-super-brain-v17-backup-${getLocalIsoDate()}.json`;
     a.click();
     URL.revokeObjectURL(url);
     setState((s) => ({ ...s, profile: { ...s.profile, lastBackupAt: stampedAt } }));
@@ -793,7 +926,11 @@ export function useCosStore() {
     const stampedAt = new Date().toISOString();
     const nextState: CosUserState = {
       ...state,
-      profile: { ...state.profile, lastBackupAt: stampedAt },
+      profile: {
+        ...state.profile,
+        chapterScrollPositions: readAllScrollPositions(),
+        lastBackupAt: stampedAt,
+      },
     };
     const payload = JSON.stringify(nextState, null, 2);
     try {
@@ -826,51 +963,23 @@ export function useCosStore() {
   };
 
   const importBackupJson = (rawText: string): { ok: boolean; message: string } => {
-    try {
-      const parsed = JSON.parse(rawText) as Partial<CosUserState>;
-      if (!parsed || typeof parsed !== 'object' || !parsed.profile) {
-        return { ok: false, message: 'Invalid backup file: missing profile object.' };
-      }
-      setState({
-        ...DEFAULT_STATE,
-        ...parsed,
-        profile: {
-          ...DEFAULT_STATE.profile,
-          ...parsed.profile,
-          deepDiveMode: parsed.profile.deepDiveMode ?? true,
-          academicMode: parsed.profile.academicMode ?? false,
-          lastWorkspaceTab: parsed.profile.lastWorkspaceTab ?? 'manual',
-          lastChapterId: parsed.profile.lastChapterId ?? 'overview',
-          chapterScrollPositions: parsed.profile.chapterScrollPositions ?? {},
-          readerPrefs: {
-            ...DEFAULT_READER_PREFS,
-            ...(parsed.profile.readerPrefs || {}),
-          },
-          theme: isValidTheme(parsed.profile.theme) ? parsed.profile.theme : 'cyber-blue',
-        },
-        palaces: Array.isArray(parsed.palaces) && parsed.palaces.length > 0 ? parsed.palaces : DEFAULT_PALACES,
-        patterns: Array.isArray(parsed.patterns) ? parsed.patterns : SEED_PATTERNS,
-        dailyLogs: Array.isArray(parsed.dailyLogs) ? parsed.dailyLogs : [],
-        bossTests: Array.isArray(parsed.bossTests) ? parsed.bossTests : [],
-        drillHistory: Array.isArray(parsed.drillHistory) ? parsed.drillHistory : [],
-        forgeRuns: Array.isArray(parsed.forgeRuns) ? parsed.forgeRuns : [],
-        quickDecisions: Array.isArray(parsed.quickDecisions) ? parsed.quickDecisions : [],
-        blindspotAudits: Array.isArray(parsed.blindspotAudits) ? parsed.blindspotAudits : [],
-        fieldNotes: Array.isArray(parsed.fieldNotes) ? parsed.fieldNotes : [],
-        knowledgeNodes: Array.isArray(parsed.knowledgeNodes) ? parsed.knowledgeNodes : DEFAULT_STATE.knowledgeNodes,
-        mentalModels: Array.isArray(parsed.mentalModels) ? parsed.mentalModels : DEFAULT_STATE.mentalModels,
-        studySessions: Array.isArray(parsed.studySessions) ? parsed.studySessions : [],
-        flashcards: Array.isArray(parsed.flashcards) ? parsed.flashcards : DEFAULT_STATE.flashcards,
-        namesFacesLogs: Array.isArray(parsed.namesFacesLogs) ? parsed.namesFacesLogs : [],
-        cornellNotes: Array.isArray(parsed.cornellNotes) ? parsed.cornellNotes : [],
-      });
-      return { ok: true, message: 'Backup restored successfully.' };
-    } catch {
-      return { ok: false, message: 'Could not parse JSON backup file.' };
+    const result = parseAndNormalizeBackup(rawText);
+    if (!result.ok) {
+      return result;
     }
+    if (result.scrollPositions) {
+      writeAllScrollPositions(result.scrollPositions);
+    }
+    setState(result.state);
+    return { ok: true, message: 'Backup restored successfully.' };
   };
 
   const resetAllData = () => {
+    try {
+      window.localStorage.removeItem(SCROLL_POSITIONS_KEY);
+    } catch {
+      // Ignore storage access errors cleanly
+    }
     setState(DEFAULT_STATE);
   };
 

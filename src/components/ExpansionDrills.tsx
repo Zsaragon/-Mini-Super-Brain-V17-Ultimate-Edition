@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { makeId } from '../store/useCosStore';
 import {
   BookOpen,
   CheckCircle2,
@@ -70,39 +71,56 @@ export const WakefulRestTrainer: React.FC<ExpansionDrillBaseProps> = ({
 
   useWakeLock(phase === 'resting' || phase === 'seal');
 
+  const soundEnabledRef = useRef(soundEnabled);
+  const chimeTimerRef = useRef<number | null>(null);
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
+  useEffect(() => {
+    return () => {
+      if (chimeTimerRef.current !== null) {
+        window.clearTimeout(chimeTimerRef.current);
+      }
+    };
+  }, []);
+
   useEffect(() => {
     if (phase !== 'resting') return;
     const id = window.setInterval(() => {
-      setRemainingSec((prev) => {
-        if (prev <= 1) {
-          if (soundEnabled) {
-            playTone(528, 220, 0.08);
-            window.setTimeout(() => playTone(660, 260, 0.08), 240);
-          }
-          setPhase('seal');
-          setSealSec(60);
-          return 0;
-        }
-        return prev - 1;
-      });
+      setRemainingSec((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
     return () => window.clearInterval(id);
-  }, [phase, soundEnabled]);
+  }, [phase]);
 
   useEffect(() => {
     if (phase !== 'seal') return;
     const id = window.setInterval(() => {
-      setSealSec((prev) => {
-        if (prev <= 1) {
-          if (soundEnabled) playTone(740, 220, 0.07);
-          setPhase('complete');
-          return 0;
-        }
-        return prev - 1;
-      });
+      setSealSec((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
     return () => window.clearInterval(id);
-  }, [phase, soundEnabled]);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase === 'resting' && remainingSec === 0) {
+      if (soundEnabledRef.current) {
+        playTone(528, 220, 0.08);
+        if (chimeTimerRef.current !== null) {
+          window.clearTimeout(chimeTimerRef.current);
+        }
+        chimeTimerRef.current = window.setTimeout(() => {
+          chimeTimerRef.current = null;
+          playTone(660, 260, 0.08);
+        }, 240);
+      }
+      setSealSec(60);
+      setPhase('seal');
+      return;
+    }
+    if (phase === 'seal' && sealSec === 0) {
+      if (soundEnabledRef.current) playTone(740, 220, 0.07);
+      setPhase('complete');
+    }
+  }, [phase, remainingSec, sealSec]);
 
   const startRest = (mins: number, customSec?: number) => {
     setRemainingSec(customSec ?? mins * 60);
@@ -370,7 +388,7 @@ export const NamesFacesTrainer: React.FC<
       onAddEntry(payload);
     } else {
       setLocalEntries((prev) => [
-        { ...payload, id: `nf-${Date.now()}`, createdAt: new Date().toISOString() },
+        { ...payload, id: makeId('nf'), createdAt: new Date().toISOString() },
         ...prev,
       ]);
     }
@@ -679,7 +697,7 @@ export const SpacedFlashcardLab: React.FC<
       setLocalCards((prev) => [
         {
           ...payload,
-          id: `local-fc-${Date.now()}`,
+          id: makeId('local-fc'),
           handwrittenChecked: false,
           correctCount: 0,
           reviewCount: 0,
@@ -1071,22 +1089,25 @@ export const InterleavedPracticeLab: React.FC<ExpansionDrillBaseProps> = ({
   const [logged, setLogged] = useState(false);
 
   const prompt = INTERLEAVED_BANK[deckIndex % INTERLEAVED_BANK.length];
+  const callSoundRef = useRef(soundEnabled);
+  useEffect(() => {
+    callSoundRef.current = soundEnabled;
+  }, [soundEnabled]);
   useWakeLock(timerActive);
 
   useEffect(() => {
     if (!timerActive) return;
     const id = window.setInterval(() => {
-      setCallSecLeft((prev) => {
-        if (prev <= 1) {
-          setTimerActive(false);
-          if (soundEnabled) playTone(620, 120, 0.05);
-          return 0;
-        }
-        return prev - 1;
-      });
+      setCallSecLeft((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
     return () => window.clearInterval(id);
-  }, [timerActive, soundEnabled]);
+  }, [timerActive]);
+
+  useEffect(() => {
+    if (!timerActive || callSecLeft !== 0) return;
+    setTimerActive(false);
+    if (callSoundRef.current) playTone(620, 120, 0.05);
+  }, [timerActive, callSecLeft]);
 
   const start3sStrategyCall = () => {
     setCallSecLeft(3);
@@ -2158,8 +2179,7 @@ export const AcademicToolkitPanel: React.FC<{
                     {whyLine && (
                       <ScienceNotesDrawer
                         key={`appA-sci-${tool.id}`}
-                        title="For the Curious (Science Notes)"
-                        leadIn="Optional — the brain wiring behind this academic tool."
+                        leadIn="The brain wiring behind this academic tool."
                         defaultOpen={false}
                       >
                         <p className="text-slate-300 leading-relaxed">{whyLine}</p>

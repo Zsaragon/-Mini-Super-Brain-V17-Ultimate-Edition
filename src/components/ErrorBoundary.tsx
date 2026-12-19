@@ -1,5 +1,6 @@
 import React from 'react';
 import { Download, RotateCcw, ShieldAlert } from 'lucide-react';
+import { getLocalIsoDate } from '../store/useCosStore';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -31,7 +32,7 @@ export class ErrorBoundary extends React.Component<
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `mini-super-brain-v17-recovery-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `mini-super-brain-v17-recovery-${getLocalIsoDate()}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
