@@ -1,9 +1,13 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Brain, X } from 'lucide-react';
 import dragonSealImg from '../assets/images/ninja_dragon_seal_1797592575059.webp';
 import dragonWatermarkImg from '../assets/images/ninja_dragon_watermark_1797592575089.webp';
 import type { AppThemeId } from '../types/cos';
+
+const SecretV17ManualModal = lazy(() => import('./SecretV17ManualModal'));
+const SEAL_HOLD_MS = 7000;
+const SEAL_DRAG_THRESHOLD_PX = 10;
 
 interface OrnateCornerHardwareProps {
   variant?: 'hero' | 'card' | 'compact';
@@ -285,13 +289,26 @@ export const NinjaDragonBackdrop: React.FC<NinjaDragonBackdropProps> = ({
   const [sealImgError, setSealImgError] = useState(false);
   const [tapCount, setTapCount] = useState(0);
   const [secretOpen, setSecretOpen] = useState(false);
+  const [manualOpen, setManualOpen] = useState(false);
   const [scrollIndex, setScrollIndex] = useState<number>(0);
   const [unlocks, setUnlocks] = useState<number>(() => readStoredScrollIndex());
   const resetTimerRef = useRef<number | null>(null);
+  const holdTimerRef = useRef<number | null>(null);
+  const holdTriggeredRef = useRef<boolean>(false);
+  const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  const clearHoldTimer = () => {
+    if (holdTimerRef.current !== null) {
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    pointerStartRef.current = null;
+  };
 
   useEffect(() => {
     return () => {
       if (resetTimerRef.current !== null) window.clearTimeout(resetTimerRef.current);
+      if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
     };
   }, []);
 
@@ -310,7 +327,36 @@ export const NinjaDragonBackdrop: React.FC<NinjaDragonBackdropProps> = ({
   const isHero = variant === 'hero';
   const isModal = variant === 'modal';
 
+  const handleSealPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    clearHoldTimer();
+    holdTriggeredRef.current = false;
+    pointerStartRef.current = { x: e.clientX, y: e.clientY };
+    holdTimerRef.current = window.setTimeout(() => {
+      holdTriggeredRef.current = true;
+      pointerStartRef.current = null;
+      holdTimerRef.current = null;
+      if (resetTimerRef.current !== null) window.clearTimeout(resetTimerRef.current);
+      setTapCount(0);
+      playDragonChime();
+      setManualOpen(true);
+    }, SEAL_HOLD_MS);
+  };
+
+  const handleSealPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (!pointerStartRef.current) return;
+    const dx = e.clientX - pointerStartRef.current.x;
+    const dy = e.clientY - pointerStartRef.current.y;
+    if (Math.hypot(dx, dy) > SEAL_DRAG_THRESHOLD_PX) {
+      clearHoldTimer();
+    }
+  };
+
   const handleSealTap = () => {
+    if (holdTriggeredRef.current) {
+      holdTriggeredRef.current = false;
+      return;
+    }
     if (resetTimerRef.current !== null) window.clearTimeout(resetTimerRef.current);
 
     const next = tapCount + 1;
@@ -381,16 +427,23 @@ export const NinjaDragonBackdrop: React.FC<NinjaDragonBackdropProps> = ({
         )}
       </div>
 
-      {/* Upper-Right Interactive Circular Calligraphic Gold Dragon Medallion Seal (Hero only, silent until 7th tap) */}
+      {/* Upper-Right Interactive Circular Calligraphic Gold Dragon Medallion Seal (Hero only, silent until 7th tap or 7s hold) */}
       {showSeal && (
         <button
           type="button"
           onClick={handleSealTap}
+          onPointerDown={handleSealPointerDown}
+          onPointerMove={handleSealPointerMove}
+          onPointerUp={clearHoldTimer}
+          onPointerLeave={clearHoldTimer}
+          onPointerCancel={clearHoldTimer}
+          onContextMenu={(e) => e.preventDefault()}
           aria-label="Auspicious dragon medallion seal"
-          className="absolute right-3.5 top-3 sm:right-5 sm:top-4 z-20 h-16 w-16 sm:h-20 sm:w-20 rounded-full flex items-center justify-center cursor-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4AF6A]/70"
+          className="absolute right-3.5 top-3 sm:right-5 sm:top-4 z-20 h-16 w-16 sm:h-20 sm:w-20 rounded-full flex items-center justify-center cursor-default select-none touch-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4AF6A]/70"
           style={{
             background:
               'radial-gradient(circle, rgba(212,175,106,0.16) 0%, rgba(74,18,21,0.08) 65%, transparent 78%)',
+            WebkitTouchCallout: 'none',
           }}
         >
           {!sealImgError ? (
@@ -516,6 +569,22 @@ export const NinjaDragonBackdrop: React.FC<NinjaDragonBackdropProps> = ({
               </div>
             </div>
           </div>,
+          document.body
+        )}
+
+      {/* Hidden Complete v17 Manual (Fool Edition) — silently unlocked after holding seal for 7 seconds */}
+      {manualOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <Suspense
+            fallback={
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D0908] text-xs text-[#D4AF6A]">
+                Opening archive...
+              </div>
+            }
+          >
+            <SecretV17ManualModal onClose={() => setManualOpen(false)} />
+          </Suspense>,
           document.body
         )}
     </>
